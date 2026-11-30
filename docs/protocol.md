@@ -1,7 +1,7 @@
 # Study protocol
 
 This file fixes the question, the methods and the measures before any result exists.
-Changes after the first result are listed at the bottom with their reason.
+Changes are listed at the bottom with their reason.
 
 ## 1. The situation
 
@@ -27,23 +27,30 @@ movements can be recorded as new training data.
 
 "The same amount" is counted in **expert steps**: one step is one hand movement chosen by the expert.
 
-## 3. The three collection methods
+## 3. The collection methods
 
-All three record exactly the same number of expert steps, under the same mix of room appearances.
+All methods record exactly the same number of expert steps, under the same mix of room
+appearances.
 
 | Method | Who starts the attempt | When the expert takes over |
 |---|---|---|
 | Whole attempts | expert | from the first step |
-| Random time | policy | at a step drawn at random |
-| Monitor | policy | when the monitor fires |
+| Novelty monitor | policy | when the monitor fires at the novelty threshold |
+| Failure monitor | policy | when the monitor fires at the failure threshold |
+| Random time | policy | in attempts and at steps drawn at random |
+
+The monitor is the same in both monitor methods. Only the threshold differs (section 4).
+The novelty threshold asks "is this picture unlike the training pictures?".
+The failure threshold is higher and asks "is this attempt likely to fail?".
 
 "Whole attempts" is the common practice of showing the expert the changed rooms from the start.
-"Random time" is the control that separates two explanations. If "Monitor" beats "Whole attempts"
-but not "Random time", the benefit comes from the expert starting in states the policy reached,
-not from the monitor.
 
-In "Random time", takeover steps are drawn from the takeover steps observed under "Monitor"
-with the same policy, so both methods take over equally early on average.
+"Random time" is the control for "Failure monitor". It takes over in the same share of attempts,
+at steps drawn from the takeover steps observed under "Failure monitor" with the same policy, but
+it picks the attempts and the steps at random. If "Failure monitor" beats "Whole attempts" but
+not "Random time", the benefit comes from the expert starting in states the policy reached, not
+from the monitor's choice of attempts and moments. If the policy finishes the task before the
+drawn step, nothing is recorded for that attempt.
 
 ## 4. Setup
 
@@ -55,8 +62,14 @@ with the same policy, so both methods take over equally early on average.
 - Policy: Diffusion Policy (Chi et al., 2023) with a convolutional picture encoder.
 - Expert: a scripted controller that reads the true object position from the simulator.
 - Monitor: random network distillation (Burda et al., 2018) on the policy's picture features.
-  The threshold is set on held-out successful attempts in the training room so that 5 percent of
-  those steps are above it. The monitor fires after 3 consecutive steps above the threshold.
+  The monitor fires after 3 consecutive steps above the threshold. It is not consulted during
+  the first 16 steps of an attempt, which are the policy's first two plans.
+- Novelty threshold: the lowest value at which the monitor fires in at most 5 percent of 200
+  held-out successful policy attempts in the training look.
+- Failure threshold: set on 100 policy attempts in collection looks (20 per kind of unfamiliar
+  look) whose outcome is known. It is the value at which "the monitor fired" best matches "the
+  attempt failed" (highest balanced accuracy). This method uses 100 success-or-failure labels
+  that no other method uses, and every result says so.
 
 ### Room appearances ("looks")
 
@@ -74,25 +87,30 @@ collection never used, so a method cannot win by having seen the test looks.
 ## 5. Procedure, per seed
 
 1. Record expert attempts in the training look. Train the first policy on them.
-2. Fit the monitor and set its threshold.
+2. Fit the monitor and set its two thresholds.
 3. For each method and each budget (4,000 and 8,000 expert steps): run collection until the
    budget is spent. Collection attempts use the mix a deployed robot would meet: one attempt in
    six is in the training look, and the other five in six are split equally between the five
    kinds of unfamiliar look (lighting, surfaces, camera position, camera sensor, several at
-   once). All three methods are given the same sequence of starting conditions and looks.
+   once). All methods are given the same sequence of starting conditions and looks.
 4. Continue training the first policy on the old data plus the new data, for the same number of
-   training updates in every method. A fourth run continues training with no new data.
+   training updates in every method. One more run continues training with no new data.
 5. Test each resulting policy on 200 attempts in the training look and 200 attempts in unfamiliar
    test looks. The 400 starting conditions are the same for every policy.
 
-First result: 3 seeds, the 4,000 budget. Full study: 5 seeds, both budgets.
+Seed 0 is the pilot. Design decisions were made while looking at it, so it is not part of any
+reported comparison. First result: seeds 1 to 3, the 4,000 budget. Full study: seeds 1 to 5,
+both budgets.
 
 ## 6. Measures
 
 - Main measure: success rate on the 200 unfamiliar test attempts.
-- Main comparison: Monitor minus Random time, and Monitor minus Whole attempts, as differences in
-  success rate with a 95 percent interval (bootstrap over seeds and test attempts, paired by
-  starting condition).
+- Main comparisons: Failure monitor minus Whole attempts, and Failure monitor minus Random time,
+  as differences in success rate with a 95 percent interval (bootstrap over seeds and test
+  attempts, paired by starting condition).
+- Secondary comparisons, reported the same way: Novelty monitor minus Whole attempts, and Failure
+  monitor minus Novelty monitor. No correction is made for the number of comparisons, so the
+  secondary ones are read as descriptions.
 - Also reported: success in the training look (to see whether new data harms it), how often the
   monitor fires in each look, how often the expert succeeds after taking over, and how many
   attempts each method needed to spend its budget.
@@ -113,11 +131,13 @@ that produced it.
 
 ## 8. What would count as each outcome
 
-- Monitor better than both: the monitor selects useful moments.
-- Monitor equal to Random time, both better than Whole attempts: starting from the policy's own
+Read for "Failure monitor":
+
+- Better than both Whole attempts and Random time: the monitor selects useful attempts and moments.
+- Equal to Random time, both better than Whole attempts: starting from the policy's own
   states is what helps. The monitor adds nothing at this budget.
-- All three equal: at this budget the choice of collection method does not matter.
-- Monitor worse: the monitor concentrates data on a narrow set of looks. The per-look firing
+- All equal: at this budget the choice of collection method does not matter.
+- Worse: the monitor concentrates data on a narrow set of looks. The per-look firing
   rates will show whether that is the cause.
 
 All four are results and are reported the same way.
@@ -130,6 +150,25 @@ All four are results and are reported the same way.
    on one renderer loses on another.
 4. The camera sensor model rewritten as a GPU kernel, with its speed measured.
 
-## Changes after the first result
+## Changes
 
-None.
+### After the pilot seed's first policy and monitor, before any collection run
+
+The first policy of the pilot seed succeeded in 199 of 200 training-look test attempts and in
+108 of 200 unfamiliar ones. Watching the monitor on 150 of its attempts showed three things that
+the first version of this protocol did not allow for.
+
+1. The first steps of every attempt scored high, in the training look as well. With the
+   threshold set so that 5 percent of training-look steps were above it, the monitor fired by
+   step 2 in 30 of 50 training-look attempts. Change: the monitor is not consulted during the
+   first 16 steps, and the novelty threshold is set per attempt (fires in at most 5 percent of
+   successful training-look attempts) instead of per step.
+2. At that threshold the monitor fired in every unfamiliar attempt, including all 40 attempts in
+   camera and sensor looks, every one of which the policy completed. "Monitor" would have taken over at the
+   start of every unfamiliar attempt and been almost the same method as "Whole attempts".
+3. The size of the score did follow failure. Taking each attempt's average score after
+   the opening steps, the median over failed attempts was 13 to 22 times the threshold, depending
+   on the kind of look. Over unfamiliar attempts that succeeded it was 1 to 6 times the threshold. Change: a second, higher threshold set on attempts with known
+   outcome ("Failure monitor") is added as a method, and "Random time" becomes its control.
+
+Seed 0, on which this was seen, became the pilot and is excluded from reported comparisons.

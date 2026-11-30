@@ -1,0 +1,44 @@
+# Every number the study scripts use (docs/protocol.md). Scripts write under runs/<study_seed>/.
+
+task: PickPlaceCan
+horizon: 400 # control steps per attempt (20 seconds)
+workers: 4 # simulator processes; each holds a few GB of memory
+
+base:
+  # Expert attempts in the training look. Only successful ones are kept; tries stop once this
+  # many have succeeded or after max_tries.
+  successful_attempts: 200
+  max_tries: 400
+  expert_noise_std: 0.05
+
+# Policies trained on the base data. `first` is the study's first policy; any further entry is a
+# configuration tried when `first` falls short, kept so every tried configuration stays on record.
+policies:
+  first:
+    updates: 30000
+    lr: 1.0e-4
+
+test:
+  # The fixed test list: the same conditions for every policy and every study seed.
+  full:
+    training_look: 200
+    per_family: 40
+  # A first look before the full test: the first part of every group of the full list.
+  reduced:
+    training_look: 50
+    per_family: 10
+
+monitor:
+  fit:
+    hidden: 256
+    output_dim: 64
+    epochs: 20
+    batch_size: 256
+    learning_rate: 1.0e-3
+  calibration_attempts: 50 # policy attempts in the training look on calibration seeds
+  false_alarm_rate: 0.05 # share of successful calibration steps above the threshold
+  consecutive: 3 # steps in a row above the threshold before the monitor fires
+  collect_per_family: 10 # monitored attempts per look family from the collect split
+  # The report also counts firing only after the opening steps of an attempt (two policy plans),
+  # where training-look attempts score above the threshold far more often than later on.
+  report_opening_steps: 16
