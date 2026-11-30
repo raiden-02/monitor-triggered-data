@@ -94,6 +94,9 @@ First result: 3 seeds, the 4,000 budget. Full study: 5 seeds, both budgets.
   monitor fires in each look, how often the expert succeeds after taking over, and how many
   attempts each method needed to spend its budget.
 
+The difference is also listed for each seed separately. With 3 to 5 seeds the interval is too
+narrow when seeds disagree, and the per-seed list shows whether they do.
+
 A difference whose interval includes zero is reported as "no difference measured".
 Every number in the write-up is produced by a script in this repository from stored run files.
 
