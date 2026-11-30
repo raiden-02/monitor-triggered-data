@@ -1,0 +1,68 @@
+# Value ranges for unfamiliar looks (docs/protocol.md section 4).
+#
+# Every family has a `collect` split and a `test` split. For every parameter listed under a split,
+# the collect values and the test values never overlap, so no test look can be reproduced by a
+# collection look. `mtd.looks.load_look_config` checks this on load.
+#
+# A numeric range is [low, high] or a list of such bands, e.g. [[0.5, 0.7], [1.4, 1.7]] for
+# "darker or brighter than training". Values are drawn uniformly over the union of the bands.
+
+lighting:
+  # The main light is directional: moving it changes the direction the light comes from.
+  # The offset is drawn in a uniformly random direction with a length in this range, in metres.
+  collect:
+    position_offset_m: [0.5, 0.9]
+    diffuse_scale: [[0.5, 0.7], [1.4, 1.7]]
+    ambient_scale: [[0.3, 0.6], [2.0, 3.0]]
+    # Colour of the light: hue is free, saturation 0 is white.
+    tint_saturation: [0.10, 0.20]
+  test:
+    position_offset_m: [0.9, 1.4]
+    diffuse_scale: [[0.38, 0.5], [1.7, 2.1]]
+    ambient_scale: [[0.1, 0.3], [3.0, 4.5]]
+    tint_saturation: [0.20, 0.32]
+
+surfaces:
+  # Each surface look repaints the table (the floor under the bins in PickPlaceCan), the bins and
+  # the object with a two-colour pattern. Pattern sets and hue bands differ between splits.
+  collect:
+    patterns: [checker, stripes]
+    hue: [0.0, 0.5]
+  test:
+    patterns: [blotches, waves]
+    hue: [0.5, 1.0]
+  shared:
+    saturation: [0.35, 0.75]
+    # Brightness of the lighter colour; the darker colour is 35 to 60 percent of it.
+    value: [0.55, 0.95]
+    dark_ratio: [0.35, 0.6]
+
+camera:
+  # Offsets of the fixed agentview camera. Both are drawn in a uniformly random direction with a
+  # length in these ranges. Rotation is about the camera's own right, up and viewing axes.
+  collect:
+    position_offset_m: [0.03, 0.06]
+    rotation_offset_deg: [2.5, 4.5]
+  test:
+    position_offset_m: [0.06, 0.10]
+    rotation_offset_deg: [4.5, 7.0]
+
+sensor:
+  collect:
+    gain: [[0.55, 0.75], [1.35, 1.6]]
+    shot_noise: [0.02, 0.035]
+    read_noise: [0.003, 0.006]
+    blur_sigma: [0.5, 0.8]
+    k1: [[-0.15, -0.06], [0.06, 0.15]]
+    vignette: [0.2, 0.35]
+  test:
+    gain: [[0.45, 0.55], [1.6, 1.9]]
+    shot_noise: [0.035, 0.055]
+    read_noise: [0.006, 0.01]
+    blur_sigma: [0.8, 1.2]
+    k1: [[-0.3, -0.15], [0.15, 0.3]]
+    vignette: [0.35, 0.5]
+
+mixed:
+  # A mixed look changes this many of the four families at once, each drawn from the same split.
+  families: [2, 4]
