@@ -75,8 +75,11 @@ collection never used, so a method cannot win by having seen the test looks.
 
 1. Record expert attempts in the training look. Train the first policy on them.
 2. Fit the monitor and set its threshold.
-3. For each method and each budget (4,000 and 8,000 expert steps): run collection in unfamiliar
-   looks until the budget is spent.
+3. For each method and each budget (4,000 and 8,000 expert steps): run collection until the
+   budget is spent. Collection attempts use the mix a deployed robot would meet: one attempt in
+   six is in the training look, and the other five in six are split equally between the five
+   kinds of unfamiliar look (lighting, surfaces, camera position, camera sensor, several at
+   once). All three methods are given the same sequence of starting conditions and looks.
 4. Continue training the first policy on the old data plus the new data, for the same number of
    training updates in every method. A fourth run continues training with no new data.
 5. Test each resulting policy on 200 attempts in the training look and 200 attempts in unfamiliar
