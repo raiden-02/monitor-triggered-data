@@ -81,9 +81,9 @@ def test_study_condition_sets_do_not_share_seeds():
     calibration = {c.seed for c in calibration_conditions(config, 0)}
     collect = condition_set(config, 0, "collect_looks")
     test = {c.seed for c in condition_set(config, 0, "test_full")}
-    assert len(calibration) == config["monitor"]["calibration_attempts"]
+    assert len(calibration) == config["monitor"]["novelty"]["attempts"]
     assert Counter(c.family for c in collect) == dict.fromkeys(
-        FAMILIES, config["monitor"]["collect_per_family"]
+        FAMILIES, config["monitor"]["failure"]["per_family"]
     )
     collect_seeds = {c.seed for c in collect}
     assert calibration.isdisjoint(collect_seeds)

@@ -9,7 +9,15 @@ import numpy as np
 import pytest
 from scipy.stats import rankdata
 
-from mtd.monitor import FiringRule, RNDMonitor, calibrate, fit
+from mtd.monitor import (
+    FiringRule,
+    RNDMonitor,
+    calibrate,
+    failure_threshold,
+    fit,
+    novelty_threshold,
+    sustained_peak,
+)
 
 DIM = 256
 LATENT_DIM = 16
@@ -146,3 +154,71 @@ def test_same_seed_gives_the_same_monitor(source):
 def test_score_checks_the_feature_dimension(monitor):
     with pytest.raises(ValueError, match="D="):
         monitor.score(np.zeros((4, DIM + 1), dtype=np.float32))
+
+
+def test_firing_rule_ignores_the_opening_steps():
+    rule = FiringRule(threshold=1.0, consecutive=3, opening_steps=4)
+    fired = [rule.update(2.0) for _ in range(8)]
+    # Steps 0 to 3 are not consulted; the run of three starts at step 4.
+    assert fired == [False] * 6 + [True, True]
+    rule.reset()
+    assert [rule.update(2.0) for _ in range(7)] == [False] * 6 + [True]
+
+
+def test_sustained_peak_is_where_the_firing_rule_stops_firing():
+    rng = np.random.default_rng(3)
+    for _ in range(200):
+        scores = rng.exponential(size=int(rng.integers(1, 40)))
+        peak = sustained_peak(scores, consecutive=3, opening_steps=5)
+        for threshold in (*rng.exponential(size=5), peak, np.nextafter(peak, -np.inf)):
+            if not np.isfinite(threshold):
+                continue
+            rule = FiringRule(threshold, consecutive=3, opening_steps=5)
+            fires = any(rule.update(s) for s in scores)
+            assert fires == (threshold < peak)
+
+
+def test_sustained_peak_of_a_short_attempt_never_fires():
+    assert sustained_peak(np.ones(6), consecutive=3, opening_steps=4) == -np.inf
+
+
+def test_novelty_threshold_is_the_lowest_with_at_most_the_given_share_firing():
+    peaks = np.arange(100.0)
+    threshold = novelty_threshold(peaks, false_alarm_rate=0.05)
+    assert np.mean(peaks > threshold) <= 0.05
+    # One step lower, a sixth attempt would fire.
+    assert np.mean(peaks > np.nextafter(threshold, -np.inf)) > 0.05
+    assert threshold == 94.0
+
+
+def test_novelty_threshold_counts_attempts_too_short_to_fire():
+    peaks = np.array([-np.inf] * 10 + [1.0, 2.0])
+    assert novelty_threshold(peaks, false_alarm_rate=0.1) == 1.0
+
+
+def test_failure_threshold_maximises_balanced_accuracy():
+    # Failures peak high, successes low, with one overlap on each side.
+    peaks = np.array([1.0, 2.0, 3.0, 9.0, 4.0, 7.0, 8.0, 2.5])
+    failed = np.array([False, False, False, False, True, True, True, True])
+    result = failure_threshold(peaks, failed)
+    assert result.threshold == 3.0
+    # At 3: fires in 4, 7, 8 of the failures (not 2.5) and in 9 of the successes.
+    assert result.sensitivity == 0.75 and result.specificity == 0.75
+    assert result.balanced_accuracy == 0.75
+
+
+def test_failure_threshold_breaks_ties_towards_the_higher_threshold():
+    # Thresholds 1 and 2 both separate perfectly; the higher one is chosen.
+    peaks = np.array([0.0, 1.0, 2.0, 3.0])
+    failed = np.array([False, False, True, True])
+    result = failure_threshold(peaks, failed)
+    assert result.threshold == 1.0 and result.balanced_accuracy == 1.0
+    tied = failure_threshold(np.array([0.0, 1.0, 5.0, 6.0]), np.array([True, False, True, False]))
+    assert tied.threshold == 6.0 and tied.balanced_accuracy == 0.5
+
+
+def test_failure_threshold_needs_both_outcomes():
+    with pytest.raises(ValueError):
+        failure_threshold(np.ones(4), np.ones(4, bool))
+    with pytest.raises(ValueError):
+        failure_threshold(np.ones(4), np.zeros(3, bool))

@@ -21,7 +21,9 @@ from mtd.dataset import (
 from mtd.policy.model import Normalizer
 
 
-def make_attempt(length: int, takeover: int, seed: int = 0, method: str = "monitor") -> Attempt:
+def make_attempt(
+    length: int, takeover: int, seed: int = 0, method: str = "failure_monitor"
+) -> Attempt:
     """An attempt whose arrays encode their own step number, so windows can be checked exactly."""
     rng = np.random.default_rng(seed)
     steps = np.arange(length, dtype=np.float32)
@@ -138,7 +140,7 @@ def test_combined_files_trace_and_count(tmp_path):
         assert source.step >= source.info.takeover_step
     source = windows.trace(11)  # after 8 from v-a and 3 from v-b attempt 0
     assert (source.dataset_version, source.attempt, source.step) == ("v-b", "000001", 4)
-    assert source.info.method == "monitor" and source.info.seed == 3
+    assert source.info.method == "failure_monitor" and source.info.seed == 3
     assert source.info.look["light"] == 0.5
     with DatasetReader(tmp_path / "b.hdf5") as reader:
         assert reader.expert_step_count() == 6

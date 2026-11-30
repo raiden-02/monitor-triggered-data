@@ -4,7 +4,7 @@ Reads, from runs/<study_seed>/policies/<name>/: eval_<set>_monitor.json and its 
 test set and the collect-split looks, and calibration.json. Writes outputs/first_policy.png and
 outputs/first_policy.json. Per look family: the policy's success rate, the share of attempts in
 which the monitor fires, and the same share counting only firing after the opening steps
-(`report_opening_steps`). Also: step-level ROC areas (unfamiliar-look steps against
+(`opening_steps`). Also: step-level ROC areas (unfamiliar-look steps against
 training-look test steps) and, per step of the opening, the share of training-look steps above
 the threshold.
 
@@ -98,7 +98,7 @@ def main() -> None:
 
     monitor_settings = load_config()["monitor"]
     consecutive = monitor_settings["consecutive"]
-    opening = monitor_settings["report_opening_steps"]
+    opening = monitor_settings["opening_steps"]
 
     test = json.loads((folder / "eval_test_reduced_monitor.json").read_text())
     collect = json.loads((folder / "eval_collect_looks_monitor.json").read_text())

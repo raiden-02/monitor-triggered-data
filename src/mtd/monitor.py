@@ -10,12 +10,22 @@ The input is the policy's feature vector for one control step (pictures and hand
 Features are standardised per dimension with the mean and spread of the fit data, then clipped,
 so one unusually large dimension cannot dominate the score.
 
+The firing rule watches one attempt's scores: it ignores the opening steps, then fires once the
+score has been above the threshold for a few steps in a row. Whether the rule fires in an attempt
+at a threshold depends only on the attempt's *sustained peak* (`sustained_peak`): the highest
+score that stays reached for that many steps in a row after the opening. The rule fires exactly
+when the threshold lies below it, which turns both ways of setting a threshold into a choice
+among the sustained peaks of the calibration attempts:
+
+- `novelty_threshold`: fires in at most a given share of successful training-look attempts.
+- `failure_threshold`: firing best matches failing, over attempts whose outcome is known.
+
 Typical use:
 
     monitor = fit(train_features, seed=0)
-    threshold = calibrate(monitor.score(held_out_familiar_features), false_alarm_rate=0.05)
-    monitor = monitor.with_threshold(threshold)
-    rule = FiringRule(monitor.threshold)
+    peaks = [sustained_peak(monitor.score(f), consecutive=3, opening_steps=16) for f in attempts]
+    monitor = monitor.with_threshold(novelty_threshold(peaks, false_alarm_rate=0.05))
+    rule = FiringRule(monitor.threshold, consecutive=3, opening_steps=16)
     for features in attempt:
         if rule.update(monitor.score(features[None])[0]):
             ...  # the expert takes over
@@ -221,24 +231,99 @@ class FiringRule:
     """Fires once the score has been above `threshold` for `consecutive` steps in a row.
 
     Requiring several steps in a row ignores single-step spikes (a blurred frame, a motion
-    glitch). Call `reset` at the start of every attempt. Once fired, `update` keeps returning
-    True for as long as the scores stay above the threshold.
+    glitch). The first `opening_steps` scores of an attempt are not consulted: while the policy
+    makes its first plans, every attempt scores high, in the training look as well. Call `reset`
+    at the start of every attempt and `update` once per step from step 0. Once fired, `update`
+    keeps returning True for as long as the scores stay above the threshold.
     """
 
     threshold: float
     consecutive: int = 3
+    opening_steps: int = 0
     _run: int = field(default=0, init=False, repr=False)
+    _step: int = field(default=0, init=False, repr=False)
 
     def __post_init__(self) -> None:
         if self.consecutive < 1:
             raise ValueError("consecutive must be at least 1")
+        if self.opening_steps < 0:
+            raise ValueError("opening_steps must not be negative")
 
     def reset(self) -> None:
+        """Start a new attempt."""
         self._run = 0
+        self._step = 0
 
     def update(self, score: float) -> bool:
-        self._run = self._run + 1 if score > self.threshold else 0
+        """Take the next step's score; True when the rule fires at this step."""
+        consulted = self._step >= self.opening_steps
+        self._step += 1
+        self._run = self._run + 1 if consulted and score > self.threshold else 0
         return self._run >= self.consecutive
+
+
+def sustained_peak(scores: np.ndarray, consecutive: int, opening_steps: int) -> float:
+    """The highest score held for `consecutive` steps in a row after the opening steps.
+
+    A `FiringRule` with the same settings fires in this attempt exactly when its threshold is
+    below this value. Returns -inf when the attempt is too short for the rule to ever fire.
+    """
+    scores = np.asarray(scores, dtype=np.float64)[opening_steps:]
+    if scores.size < consecutive:
+        return -math.inf
+    windows = np.lib.stride_tricks.sliding_window_view(scores, consecutive)
+    return float(windows.min(axis=1).max())
+
+
+def novelty_threshold(peaks: np.ndarray, false_alarm_rate: float) -> float:
+    """The lowest threshold at which the rule fires in at most `false_alarm_rate` of attempts.
+
+    `peaks` are the `sustained_peak` values of successful training-look attempts the monitor was
+    not fitted on.
+    """
+    return calibrate(peaks, false_alarm_rate)
+
+
+@dataclass(frozen=True)
+class FailureThreshold:
+    """The failure threshold and how well "the rule fired" matches "the attempt failed" at it."""
+
+    threshold: float
+    balanced_accuracy: float  # mean of sensitivity and specificity
+    sensitivity: float  # share of failed attempts in which the rule fired
+    specificity: float  # share of successful attempts in which it did not
+
+
+def failure_threshold(peaks: np.ndarray, failed: np.ndarray) -> FailureThreshold:
+    """The threshold at which firing best matches failing: highest balanced accuracy.
+
+    `peaks` are the attempts' `sustained_peak` values and `failed` whether each attempt failed.
+    The candidates are the observed peaks (between two neighbouring peaks every threshold fires
+    in the same attempts). Ties go to the higher threshold, which fires less often.
+    Balanced accuracy weighs failed and successful attempts equally, so a rule that always or
+    never fires scores 0.5 however rare failures are.
+    """
+    peaks = np.asarray(peaks, dtype=np.float64).ravel()
+    failed = np.asarray(failed, dtype=bool).ravel()
+    if peaks.shape != failed.shape:
+        raise ValueError("one failure label per attempt")
+    if failed.all() or not failed.any():
+        raise ValueError("failure_threshold needs both failed and successful attempts")
+    candidates = np.unique(peaks[np.isfinite(peaks)])
+    if candidates.size == 0:
+        raise ValueError("no attempt is long enough for the rule to fire")
+    fires = peaks[None, :] > candidates[:, None]  # (candidates, attempts)
+    sensitivity = fires[:, failed].mean(axis=1)
+    specificity = 1.0 - fires[:, ~failed].mean(axis=1)
+    balanced = (sensitivity + specificity) / 2
+    # The last candidate with the best value: candidates are sorted ascending.
+    best = int(np.flatnonzero(balanced == balanced.max())[-1])
+    return FailureThreshold(
+        threshold=float(candidates[best]),
+        balanced_accuracy=float(balanced[best]),
+        sensitivity=float(sensitivity[best]),
+        specificity=float(specificity[best]),
+    )
 
 
 def _normalise(

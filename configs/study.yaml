@@ -35,10 +35,26 @@ monitor:
     epochs: 20
     batch_size: 256
     learning_rate: 1.0e-3
-  calibration_attempts: 50 # policy attempts in the training look on calibration seeds
-  false_alarm_rate: 0.05 # share of successful calibration steps above the threshold
   consecutive: 3 # steps in a row above the threshold before the monitor fires
-  collect_per_family: 10 # monitored attempts per look family from the collect split
-  # The report also counts firing only after the opening steps of an attempt (two policy plans),
-  # where training-look attempts score above the threshold far more often than later on.
-  report_opening_steps: 16
+  # Steps at the start of every attempt (the policy's first two plans) that the monitor does not
+  # consult: every attempt scores high there, in the training look as well.
+  opening_steps: 16
+  novelty:
+    # Policy attempts in the training look on calibration seeds; the threshold lets the monitor
+    # fire in at most this share of the successful ones.
+    attempts: 200
+    false_alarm_rate: 0.05
+  failure:
+    # Policy attempts per unfamiliar look family, collect split, on calibration seeds after the
+    # novelty attempts; the threshold is where firing best matches failing.
+    per_family: 20
+
+collect:
+  budgets: [4000, 8000] # expert steps per collection run
+  # A method that has not spent its budget after this many conditions stops with an error.
+  max_conditions: 2000
+
+continue:
+  # Continued training of the first policy on base data plus one collected file (or none).
+  updates: 10000
+  lr: 1.0e-4

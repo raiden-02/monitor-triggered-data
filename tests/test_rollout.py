@@ -88,7 +88,7 @@ def test_monitor_scores_policy_steps_and_feeds_the_takeover_rule():
         env,
         2,
         TRAINING,
-        method="monitor",
+        method="failure_monitor",
         expert_noise_std=0.0,
         policy=policy,
         takeover=fires_above_threshold,
@@ -108,7 +108,7 @@ def test_embed_is_called_before_act_for_the_same_step():
         StubEnv(done_after=5),
         0,
         TRAINING,
-        method="monitor",
+        method="failure_monitor",
         expert_noise_std=0.0,
         policy=policy,
         monitor=StubMonitor(),
@@ -123,7 +123,7 @@ def test_monitor_without_threshold_records_nan_threshold():
         StubEnv(done_after=3),
         0,
         TRAINING,
-        method="monitor",
+        method="failure_monitor",
         expert_noise_std=0.0,
         policy=StubPolicy(),
         monitor=StubMonitor(threshold=None),
@@ -135,14 +135,19 @@ def test_monitor_without_threshold_records_nan_threshold():
 def test_takeover_or_monitor_without_policy_is_refused():
     with pytest.raises(ValueError, match="needs a policy"):
         run_attempt(
-            StubEnv(), 0, TRAINING, method="monitor", expert_noise_std=0.0, monitor=StubMonitor()
+            StubEnv(),
+            0,
+            TRAINING,
+            method="failure_monitor",
+            expert_noise_std=0.0,
+            monitor=StubMonitor(),
         )
     with pytest.raises(ValueError, match="needs a policy"):
         run_attempt(
             StubEnv(),
             0,
             TRAINING,
-            method="monitor",
+            method="failure_monitor",
             expert_noise_std=0.0,
             takeover=lambda step, score: True,
         )
@@ -153,7 +158,7 @@ def test_recorded_attempt_round_trips_through_the_dataset(tmp_path):
         StubEnv(horizon=30, done_after=12),
         5,
         TRAINING,
-        method="monitor",
+        method="failure_monitor",
         expert_noise_std=0.05,
         policy=StubPolicy(),
         takeover=lambda step, score: step >= 4,

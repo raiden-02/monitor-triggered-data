@@ -23,6 +23,15 @@ uv sync
 uv run pytest
 ```
 
+## Running the study
+
+One command runs every stage for the given seeds and budgets and can be restarted after a stop:
+
+```
+uv run python scripts/run_study.py --study-seeds 1 2 3 --budgets 4000 8000
+uv run python scripts/report_seed.py --study-seeds 1 2 3 --budget 4000
+```
+
 ## Licence
 
 MIT.

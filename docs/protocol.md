@@ -99,8 +99,8 @@ collection never used, so a method cannot win by having seen the test looks.
    test looks. The 400 starting conditions are the same for every policy.
 
 Seed 0 is the pilot. Design decisions were made while looking at it, so it is not part of any
-reported comparison. First result: seeds 1 to 3, the 4,000 budget. Full study: seeds 1 to 5,
-both budgets.
+reported comparison. First result: seeds 1 to 3, both budgets. Full study: seeds 1 to 5, both
+budgets.
 
 ## 6. Measures
 
@@ -111,9 +111,11 @@ both budgets.
 - Secondary comparisons, reported the same way: Novelty monitor minus Whole attempts, and Failure
   monitor minus Novelty monitor. No correction is made for the number of comparisons, so the
   secondary ones are read as descriptions.
-- Also reported: success in the training look (to see whether new data harms it), how often the
-  monitor fires in each look, how often the expert succeeds after taking over, and how many
-  attempts each method needed to spend its budget.
+- Also reported: success in the training look (to see whether new data harms it), success in
+  each kind of unfamiliar look, how often the monitor fires in each look, the step at which the
+  expert took over, how each method's expert steps were divided over the kinds of look, how often
+  the expert succeeds after taking over, and how many attempts each method needed to spend its
+  budget.
 
 The difference is also listed for each seed separately. With 3 to 5 seeds the interval is too
 narrow when seeds disagree, and the per-seed list shows whether they do.
@@ -172,3 +174,39 @@ the first version of this protocol did not allow for.
    outcome ("Failure monitor") is added as a method, and "Random time" becomes its control.
 
 Seed 0, on which this was seen, became the pilot and is excluded from reported comparisons.
+
+### After the pilot seed's collection runs, before any study seed
+
+The pilot seed ran all four methods at the 4,000 budget, and "Whole attempts" also at 8,000 and
+16,000 expert steps. Successes on the 200 unfamiliar test attempts:
+
+| Policy | Unfamiliar | Lighting | Surfaces | Mixed |
+|---|---|---|---|---|
+| No new data | 106 | 24 of 40 | 1 of 40 | 6 of 40 |
+| Whole attempts, 4,000 | 125 | 38 | 2 | 10 |
+| Novelty monitor, 4,000 | 126 | 38 | 2 | 9 |
+| Failure monitor, 4,000 | 124 | 37 | 1 | 8 |
+| Random time, 4,000 | 124 | 34 | 1 | 10 |
+| Whole attempts, 8,000 | 138 | 39 | 10 | 15 |
+| Whole attempts, 16,000 | 139 | 39 | 10 | 15 |
+
+Camera and sensor looks were at 36 of 40 or more for every policy, the one with no new data
+included.
+
+What this showed, and what was decided:
+
+1. At 4,000 expert steps every method gained the same amount, almost all of it in lighting looks.
+   Surface looks did not improve under any method. They started to improve at 8,000.
+   Decision: the first result reports both budgets for seeds 1 to 3, not the 4,000 budget alone.
+2. To see whether surface looks stay low because test surfaces differ too much from collection
+   surfaces, four pilot policies were also run on 20 new starting conditions per kind of look
+   drawn from the collection ranges. Surface successes there were 0 of 20 (no new data), 2 (whole
+   attempts, 4,000), 3 (failure monitor, 4,000) and 6 (whole attempts, 8,000), close to the test
+   results. The cause is the amount of data, not the distance between the two sets of ranges.
+   Decision: the look ranges and the test list stay as they are.
+3. Success did not grow from 8,000 to 16,000 expert steps. Decision: the budgets stay at 4,000
+   and 8,000, and continued training stays at 10,000 updates.
+4. "Failure monitor" spent 3,363 of its 4,000 expert steps in surface and mixed looks, the two
+   kinds the policy fails in, and took over at a median of step 70. Its data therefore holds no
+   expert steps for the first part of an attempt in those looks. Section 6 now also reports the
+   takeover step and the division of expert steps over the kinds of look.

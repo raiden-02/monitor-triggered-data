@@ -25,7 +25,7 @@ from torch.utils.data import Dataset
 
 from mtd.contract import ACTION_DIM, CAMERAS, IMAGE_SIZE, PROPRIO_DIM, TASKS
 
-METHODS: tuple[str, ...] = ("base", "whole", "random_time", "monitor")
+METHODS: tuple[str, ...] = ("base", "whole", "novelty_monitor", "failure_monitor", "random_time")
 ACTOR_POLICY = 0
 ACTOR_EXPERT = 1
 
@@ -40,7 +40,9 @@ class AttemptInfo:
 
     `policy_version` and `monitor_version` are empty strings when that program did not run,
     `threshold` is NaN when no monitor ran, and `takeover_step` is -1 when the expert never
-    took control (0 when the expert drove the whole attempt).
+    took control (0 when the expert drove the whole attempt). `cut` marks an attempt whose
+    stored steps stop early because the collection budget ran out; `success` is still the
+    outcome of the attempt as it was run.
     """
 
     seed: int
@@ -52,6 +54,7 @@ class AttemptInfo:
     takeover_step: int
     success: bool
     task: str
+    cut: bool = False
 
 
 @dataclass(frozen=True)
@@ -186,6 +189,8 @@ class DatasetReader:
             takeover_step=int(attrs["takeover_step"]),
             success=bool(attrs["success"]),
             task=str(attrs["task"]),
+            # Files of attempts that are never cut (the base data) do not store the attribute.
+            cut=bool(attrs.get("cut", False)),
         )
 
     def array(self, name: str, key: str) -> np.ndarray:

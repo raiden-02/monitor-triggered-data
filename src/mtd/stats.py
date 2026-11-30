@@ -29,6 +29,7 @@ Two known limits of resampling at both levels, worth saying next to any result:
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -120,6 +121,14 @@ def paired_difference(
     boot = _bootstrap_means(per_attempt, seed, resamples)
     interval = _percentile_interval(per_attempt.mean(), boot)
     return Comparison(interval.estimate, interval.low, interval.high, _verdict(interval))
+
+
+def quartiles(values: Sequence[float]) -> dict | None:
+    """Count, median and quartiles of a list of numbers, or None for an empty list."""
+    if len(values) == 0:
+        return None
+    q1, median, q3 = np.percentile(values, [25, 50, 75])
+    return {"count": len(values), "q1": float(q1), "median": float(median), "q3": float(q3)}
 
 
 def _bootstrap_means(values: np.ndarray, seed: int, resamples: int) -> np.ndarray:

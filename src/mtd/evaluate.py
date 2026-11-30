@@ -99,9 +99,11 @@ def evaluate(
         return list(pool.map(_run_condition, conditions))
 
 
-def first_fire_step(scores: np.ndarray, threshold: float, consecutive: int) -> int:
+def first_fire_step(
+    scores: np.ndarray, threshold: float, consecutive: int, opening_steps: int = 0
+) -> int:
     """The step at which a `FiringRule` watching these scores first fires, or -1 if never."""
-    rule = FiringRule(threshold, consecutive)
+    rule = FiringRule(threshold, consecutive, opening_steps)
     for step, score in enumerate(scores):
         if rule.update(float(score)):
             return step
@@ -126,7 +128,10 @@ def step_auroc(familiar: np.ndarray, unfamiliar: np.ndarray) -> float:
 
 
 def family_summary(
-    results: Sequence[ConditionResult], threshold: float | None, consecutive: int
+    results: Sequence[ConditionResult],
+    threshold: float | None,
+    consecutive: int,
+    opening_steps: int = 0,
 ) -> dict[str, dict]:
     """Per look family: success rate with its Wilson interval and, given a threshold, the share
     of attempts in which the monitor fires and the median step at which it first fires."""
@@ -142,7 +147,7 @@ def family_summary(
             "success_interval": [rate.low, rate.high],
         }
         if threshold is not None:
-            fires = [first_fire_step(r.scores, threshold, consecutive) for r in mine]
+            fires = [first_fire_step(r.scores, threshold, consecutive, opening_steps) for r in mine]
             fired = [step for step in fires if step >= 0]
             row["fire_rate"] = len(fired) / len(mine)
             row["median_first_fire_step"] = float(np.median(fired)) if fired else None

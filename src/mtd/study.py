@@ -4,8 +4,12 @@ Layout of one study seed's files:
 
     runs/<study_seed>/base.hdf5, base.json            expert attempts in the training look
     runs/<study_seed>/policies/<name>/policy.pt       a trained policy and its loss log
-    runs/<study_seed>/policies/<name>/monitor.pt      the monitor fitted on that policy's features
     runs/<study_seed>/policies/<name>/eval_*.json     evaluation results
+    runs/<study_seed>/policies/first/monitor_<kind>.pt the monitor fitted on the first policy's
+                                                      features, at its novelty or failure threshold
+    runs/<study_seed>/collect/<method>_<budget>.*     one collection run: data and summary
+    runs/<study_seed>/policies/<method>_<budget>/     the first policy continued on base + that data
+    runs/<study_seed>/policies/no_new_data/           the first policy continued on base data only
 """
 
 from __future__ import annotations
@@ -49,10 +53,38 @@ def policy_dir(study_seed: int, name: str) -> Path:
     return run_dir(study_seed) / "policies" / name
 
 
+# Design decisions were made while looking at this seed, so it is never part of a reported
+# comparison (protocol section 5).
+PILOT_SEED = 0
+# The study's first policy: the one every collection method runs and every continued policy
+# starts from.
+FIRST_POLICY = "first"
+# The continued policy trained on base data alone, the reference every method is compared with.
+NO_NEW_DATA = "no_new_data"
+THRESHOLD_KINDS: tuple[str, ...] = ("novelty", "failure")
+
+
 def calibration_conditions(config: dict[str, Any], study_seed: int) -> list[Condition]:
-    """Training-look conditions on which the monitor's threshold is set."""
-    count = config["monitor"]["calibration_attempts"]
+    """Training-look conditions on which the novelty threshold is set."""
+    count = config["monitor"]["novelty"]["attempts"]
     return stage_conditions(study_seed, "calibration", [(TRAINING, count)])
+
+
+def monitor_path(study_seed: int, kind: str) -> Path:
+    """The first policy's monitor at its novelty or failure threshold."""
+    if kind not in THRESHOLD_KINDS:
+        raise ValueError(f"unknown threshold kind {kind!r}, expected one of {THRESHOLD_KINDS}")
+    return policy_dir(study_seed, FIRST_POLICY) / f"monitor_{kind}.pt"
+
+
+def collect_dir(study_seed: int) -> Path:
+    """Folder for one study seed's collection runs."""
+    return run_dir(study_seed) / "collect"
+
+
+def collected_name(method: str, budget: int) -> str:
+    """Name of one collection run, and of the policy continued on its data."""
+    return f"{method}_{budget}"
 
 
 def condition_set(config: dict[str, Any], study_seed: int, name: str) -> list[Condition]:
@@ -60,7 +92,7 @@ def condition_set(config: dict[str, Any], study_seed: int, name: str) -> list[Co
 
     test_reduced, test_full: the fixed test list (`configs/study.yaml` test sizes).
     collect_looks: unfamiliar looks from the collect split, per family, on calibration-stage
-        seeds after the calibration conditions, to watch the monitor on looks the test never uses.
+        seeds after the novelty conditions: the attempts the failure threshold is set on.
     """
     if name == "test_reduced":
         sizes = config["test"]["reduced"]
@@ -69,8 +101,8 @@ def condition_set(config: dict[str, Any], study_seed: int, name: str) -> list[Co
         sizes = config["test"]["full"]
         return evaluation_conditions(sizes["training_look"], sizes["per_family"])
     if name == "collect_looks":
-        calibration = config["monitor"]["calibration_attempts"]
-        per_family = config["monitor"]["collect_per_family"]
+        calibration = config["monitor"]["novelty"]["attempts"]
+        per_family = config["monitor"]["failure"]["per_family"]
         groups = [(TRAINING, calibration), *((family, per_family) for family in FAMILIES)]
         return stage_conditions(study_seed, "calibration", groups)[calibration:]
     raise ValueError(f"unknown condition set {name!r}, expected one of {CONDITION_SETS}")
