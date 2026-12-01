@@ -12,8 +12,8 @@ It was written before any result existed.
 
 ## Status
 
-First result: three of the five planned seeds, at both budgets. Full numbers, the checks and the
-open points are in [docs/results.md](docs/results.md).
+The full study is complete: five seeds, at both budgets. Full numbers, the checks and the open
+points are in [docs/results.md](docs/results.md).
 
 ![Successes on the unfamiliar test attempts](docs/figures/unfamiliar_success.png)
 
@@ -24,8 +24,9 @@ Each dot is one seed. Each policy ran the same 200 test attempts in unfamiliar l
   information.
 - The failure monitor put 82 percent of its expert steps into the looks the policy fails in
   most, and the policy still fails in one of them.
-- A monitor that takes over earlier, at the first unfamiliar picture, came out ahead at 8,000
-  expert steps in all three seeds. With three seeds this is a description, not a conclusion.
+- A monitor that takes over earlier, at the first unfamiliar picture, has the highest mean at
+  both budgets. Its lead over whole attempts is about 3 points and is not established: the
+  interval sits at the edge of zero.
 
 ## Setup
 
@@ -41,10 +42,10 @@ uv run pytest
 One command runs every stage for the given seeds and budgets and can be restarted after a stop:
 
 ```
-uv run python scripts/run_study.py --study-seeds 1 2 3 --budgets 4000 8000
-uv run python scripts/report_seed.py --study-seeds 1 2 3 --budget 4000
-uv run python scripts/report_seed.py --study-seeds 1 2 3 --budget 8000
-uv run python scripts/plot_result.py --study-seeds 1 2 3 --budgets 4000 8000
+uv run python scripts/run_study.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
+uv run python scripts/report_seed.py --study-seeds 1 2 3 4 5 --budget 4000
+uv run python scripts/report_seed.py --study-seeds 1 2 3 4 5 --budget 8000
+uv run python scripts/plot_result.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
 ```
 
 The reports print every table of the results page. The last command draws its figures.
