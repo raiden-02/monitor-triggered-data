@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
+import h5py
 import numpy as np
 import pytest
 import torch
@@ -70,6 +72,31 @@ def test_round_trip(tmp_path):
             np.testing.assert_array_equal(getattr(loaded, key), getattr(attempt, key))
         assert np.isnan(loaded.monitor_score).all()
         assert reader.expert_step_count() == 7
+
+
+def test_fired_step_round_trip_and_default(tmp_path):
+    rerun = make_attempt(6, 0, method="failure_restart")
+    rerun = Attempt(**{**rerun.__dict__, "info": replace(rerun.info, fired_step=31)})
+    write(tmp_path / "a.hdf5", "v-a", [rerun, make_attempt(5, 2, seed=1)])
+    with h5py.File(tmp_path / "a.hdf5", "r+") as file:
+        # Stands for a file whose attempts do not store the attribute.
+        del file["attempts/000001"].attrs["fired_step"]
+    with DatasetReader(tmp_path / "a.hdf5") as reader:
+        assert reader.info("000000") == rerun.info
+        assert reader.info("000001").fired_step == -1
+
+
+def test_fired_step_needs_an_expert_attempt_from_step_0(tmp_path):
+    takeover_later = make_attempt(6, 2)
+    no_expert = make_attempt(6, -1)
+    with DatasetWriter(tmp_path / "a.hdf5", "v-a", {}) as writer:
+        for attempt in (takeover_later, no_expert):
+            fired = replace(attempt.info, fired_step=20)
+            with pytest.raises(ValueError, match="fired_step"):
+                writer.add(Attempt(**{**attempt.__dict__, "info": fired}))
+        below = replace(no_expert.info, fired_step=-2)
+        with pytest.raises(ValueError, match="fired_step"):
+            writer.add(Attempt(**{**no_expert.__dict__, "info": below}))
 
 
 def test_existing_file_is_never_overwritten(tmp_path):

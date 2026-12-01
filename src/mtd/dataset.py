@@ -25,7 +25,14 @@ from torch.utils.data import Dataset
 
 from mtd.contract import ACTION_DIM, CAMERAS, IMAGE_SIZE, PROPRIO_DIM, TASKS
 
-METHODS: tuple[str, ...] = ("base", "whole", "novelty_monitor", "failure_monitor", "random_time")
+METHODS: tuple[str, ...] = (
+    "base",
+    "whole",
+    "novelty_monitor",
+    "failure_monitor",
+    "random_time",
+    "failure_restart",
+)
 ACTOR_POLICY = 0
 ACTOR_EXPERT = 1
 
@@ -43,6 +50,10 @@ class AttemptInfo:
     took control (0 when the expert drove the whole attempt). `cut` marks an attempt whose
     stored steps stop early because the collection budget ran out; `success` is still the
     outcome of the attempt as it was run.
+
+    `fired_step` is the step at which the monitor fired in the policy's run of this condition,
+    when the stored attempt is the expert's rerun of it from step 0 (`takeover_step` is then 0,
+    and the versions and threshold are those of the policy run); -1 otherwise.
     """
 
     seed: int
@@ -55,6 +66,7 @@ class AttemptInfo:
     success: bool
     task: str
     cut: bool = False
+    fired_step: int = -1
 
 
 @dataclass(frozen=True)
@@ -108,6 +120,10 @@ def _check_attempt(attempt: Attempt) -> None:
     takeover = first_expert_step(attempt.actor)
     if info.takeover_step != takeover:
         raise ValueError(f"takeover_step {info.takeover_step} != first expert step {takeover}")
+    if info.fired_step < -1:
+        raise ValueError(f"fired_step must be -1 or a step, got {info.fired_step}")
+    if info.fired_step >= 0 and info.takeover_step != 0:
+        raise ValueError("fired_step marks an expert rerun from step 0, so takeover_step must be 0")
 
 
 class DatasetWriter:
@@ -191,6 +207,8 @@ class DatasetReader:
             task=str(attrs["task"]),
             # Files of attempts that are never cut (the base data) do not store the attribute.
             cut=bool(attrs.get("cut", False)),
+            # Files written without the attribute hold no reruns.
+            fired_step=int(attrs.get("fired_step", -1)),
         )
 
     def array(self, name: str, key: str) -> np.ndarray:

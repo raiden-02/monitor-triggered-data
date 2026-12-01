@@ -1,4 +1,5 @@
-"""Collection runs: the condition sequence, exact budgets, worker-count independence, takeovers."""
+"""Collection runs: the condition sequence, exact budgets, worker-count independence, takeovers,
+and the expert's reruns from the start."""
 
 from __future__ import annotations
 
@@ -228,3 +229,118 @@ def test_summary_counts_takeovers_steps_and_outcomes():
     assert sum(f["expert_steps"] for f in summary["by_family"].values()) == summary["expert_steps"]
     assert summary["by_family"][TRAINING]["conditions"] == 2
     assert summary["attempts_without_takeover"] + len(taken) == 12
+    assert summary["fired_step"] is None and summary["fired_steps"] == []
+
+
+# StubMonitor scores a step by its number: above 24.5 from step 25, so with the rule counting
+# three steps in a row it fires at step 27 in every attempt that is still running then. StubEnv
+# finishes after seed % 7 + 25 steps, so it fires for seeds with seed % 7 >= 3 and not for others.
+_RESTART_THRESHOLD = 24.5
+_RESTART_FIRES_AT = 27
+# Ends inside an attempt the monitor fired in, so the last attempt is cut.
+_RESTART_BUDGET = 150
+
+
+def _restart_run(workers: int):
+    return list(
+        collect(
+            collection_conditions(0, 100),
+            _RESTART_BUDGET,
+            method="failure_restart",
+            expert_noise_std=0.05,
+            make_env=make_env,
+            make_policy=StubPolicy,
+            make_monitor=partial(StubMonitor, _RESTART_THRESHOLD),
+            takeover=MonitorTakeover(consecutive=3, opening_steps=16),
+            workers=workers,
+        )
+    )
+
+
+@pytest.fixture(scope="module")
+def restart_records():
+    """One failure_restart run with a single worker, shared because starting workers is slow."""
+    return _restart_run(workers=1)
+
+
+def test_restart_stores_the_whole_attempt_when_the_monitor_fires(restart_records):
+    fired = [(c, a) for c, a in restart_records[:-1] if a.info.fired_step >= 0]
+    assert fired
+    for condition, attempt in fired:
+        assert condition.seed % 7 >= 3
+        whole = run_attempt(
+            make_env(), condition.seed, condition.look, method="whole", expert_noise_std=0.05
+        )
+        for key in ("images", "proprio", "actions", "actor", "monitor_score"):
+            np.testing.assert_array_equal(getattr(attempt, key), getattr(whole, key))
+        assert (attempt.actor == ACTOR_EXPERT).all()
+        assert np.isnan(attempt.monitor_score).all()
+        info = attempt.info
+        assert info.takeover_step == 0 and info.fired_step == _RESTART_FIRES_AT
+        assert info.method == "failure_restart" and info.success == whole.info.success
+        assert info.policy_version == "stub-policy" and info.monitor_version == "stub-monitor"
+        assert info.threshold == _RESTART_THRESHOLD
+
+
+def test_restart_stores_the_policy_attempt_when_the_monitor_does_not_fire(restart_records):
+    quiet = [(c, a) for c, a in restart_records if a.info.fired_step < 0]
+    assert quiet
+    for condition, attempt in quiet:
+        assert condition.seed % 7 < 3
+        assert attempt.info.takeover_step == -1 and expert_step_count(attempt) == 0
+        assert attempt.info.method == "failure_restart"
+        assert attempt.info.threshold == _RESTART_THRESHOLD
+        assert not np.isnan(attempt.monitor_score[16:]).any()
+
+
+def test_restart_spends_the_budget_exactly_and_cuts_the_last_attempt(restart_records, tmp_path):
+    assert sum(expert_step_count(a) for _, a in restart_records) == _RESTART_BUDGET
+    last = restart_records[-1][1]
+    assert last.info.cut and last.info.fired_step == _RESTART_FIRES_AT
+    assert not any(a.info.cut for _, a in restart_records[:-1])
+    path = tmp_path / "restart.hdf5"
+    with DatasetWriter(path, "restart-test", {"budget": _RESTART_BUDGET}) as writer:
+        for _, attempt in restart_records:
+            writer.add(attempt)
+    with DatasetReader(path) as reader:
+        assert reader.expert_step_count() == _RESTART_BUDGET
+        assert [reader.info(n).fired_step for n in reader.attempt_names()] == [
+            a.info.fired_step for _, a in restart_records
+        ]
+    assert len(TrainingWindows([path])) == _RESTART_BUDGET
+
+
+def test_restart_does_not_depend_on_the_number_of_workers(restart_records):
+    three = _restart_run(workers=3)
+    assert [c.seed for c, _ in restart_records] == [c.seed for c, _ in three]
+    for (_, a), (_, b) in zip(restart_records, three, strict=True):
+        assert repr(a.info) == repr(b.info)
+        np.testing.assert_array_equal(a.actions, b.actions)
+        np.testing.assert_array_equal(a.actor, b.actor)
+
+
+def test_restart_needs_a_monitor():
+    with pytest.raises(ValueError, match="monitor"):
+        next(
+            collect(
+                collection_conditions(0, 1),
+                10,
+                method="failure_restart",
+                expert_noise_std=0.0,
+                make_env=make_env,
+                make_policy=StubPolicy,
+                takeover=MonitorTakeover(3, 16),
+            )
+        )
+
+
+def test_summary_lists_the_steps_at_which_the_monitor_fired(restart_records):
+    summary = collection_summary([(c, a.info, expert_step_count(a)) for c, a in restart_records])
+    reruns = [a for _, a in restart_records if a.info.fired_step >= 0]
+    assert summary["attempts_with_takeover"] == len(reruns)
+    assert summary["takeover_steps"] == [0] * len(reruns)
+    assert summary["fired_steps"] == [_RESTART_FIRES_AT] * len(reruns)
+    assert summary["fired_step"]["count"] == len(reruns)
+    assert summary["fired_step"]["median"] == _RESTART_FIRES_AT
+    assert summary["expert_steps"] == _RESTART_BUDGET
+    assert summary["attempts_without_takeover"] == len(restart_records) - len(reruns)

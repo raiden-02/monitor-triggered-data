@@ -225,3 +225,40 @@ Two things were added to the report, and one gap in section 8 is recorded.
 3. Section 8 did not list the outcome that was measured: "Failure monitor" equal to "Whole
    attempts" and above "Random time". "Random time" against "Whole attempts" was not a planned
    comparison and is reported without an interval.
+
+### One method added after the first result
+
+Written before this method was run on any seed.
+
+**What the first result left open.** "Failure monitor" recorded more expert steps in surface
+looks than any other method, and its policy did not improve there. Its expert steps begin where
+the monitor fired (a median of step 37 to 52), so its data holds no expert steps for the first
+part of those attempts. The first result cannot tell two readings apart: the monitor picks
+attempts that are not worth more than others, or it picks useful attempts and the data it keeps
+from them is missing the part that matters.
+
+**The added method: "Failure monitor, from the start".** The policy starts the attempt and the
+monitor watches it at the failure threshold, as in "Failure monitor". When the monitor fires,
+the policy's attempt is thrown away, the scene is set back to the same starting condition, and
+the expert performs the whole attempt from the first step. Those expert steps are recorded. When
+the monitor does not fire, nothing is recorded. The budget, the sequence of starting conditions
+and looks, the continued training and the test are the same as for the four planned methods.
+
+So the monitor still chooses which attempts are recorded, and every recorded attempt is whole.
+For the same starting condition the expert's attempt is the one "Whole attempts" would record.
+
+**Comparisons**, reported like the planned ones, at both budgets and for study seeds 1 to 5:
+
+- "Failure monitor, from the start" minus "Failure monitor": does recording the start of the
+  chosen attempts help?
+- "Failure monitor, from the start" minus "Whole attempts": is the monitor's choice of attempts
+  worth more than the plain mix of looks?
+
+**Reading.** Above "Whole attempts": the monitor's choice of attempts is worth more once the
+attempts are whole. Equal to "Whole attempts": choosing attempts by the monitor adds nothing
+over the plain mix at these budgets. Below: concentrating the data on the looks the policy fails
+in costs more than it gains. All three are results.
+
+This method was designed after seeing seeds 1 to 3. Its comparisons are therefore reported
+apart from the planned ones and named as added afterwards.
+

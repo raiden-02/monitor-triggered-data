@@ -12,6 +12,10 @@ success_by_look.png      At the largest budget: per kind of look, the share of t
 surface_steps.png        Per method and seed: expert steps recorded in surface looks against
                          surface test attempts passed, from no new data through each budget.
 
+A method of `mtd.collect.ADDED_METHODS` is drawn as a further policy wherever a report holds it
+(report_seed.py includes it once its files exist for every seed); its line in surface_steps.png
+needs it in every budget's report.
+
     uv run python scripts/report_seed.py --study-seeds 1 2 3 --budget 4000
     uv run python scripts/report_seed.py --study-seeds 1 2 3 --budget 8000
     uv run python scripts/plot_result.py --study-seeds 1 2 3 --budgets 4000 8000
@@ -28,20 +32,28 @@ matplotlib.use("Agg")  # files only, never a window
 import matplotlib.pyplot as plt
 import numpy as np
 
-from mtd.collect import COLLECTION_METHODS
+from mtd.collect import ADDED_METHODS, COLLECTION_METHODS
 from mtd.looks import FAMILIES
 from mtd.seeds import TRAINING
 from mtd.study import FIGURES, NO_NEW_DATA, report_path
 
 UNFAMILIAR = "unfamiliar"
 SURFACES = "surfaces"
-POLICIES = (NO_NEW_DATA, *COLLECTION_METHODS)
+# The policies every report holds; `policies` adds the added methods a report holds.
+PLANNED_POLICIES = (NO_NEW_DATA, *COLLECTION_METHODS)
 _NAMES = {
     NO_NEW_DATA: "no new data",
     "whole": "whole attempts",
     "novelty_monitor": "novelty monitor",
     "failure_monitor": "failure monitor",
     "random_time": "random time",
+    "failure_restart": "failure monitor,\nfrom the start",
+}
+# Names under the columns of unfamiliar_success.png: one word per line, except where that
+# would make a column label taller than the others need.
+_TICK_NAMES = {
+    **{policy: name.replace(" ", "\n") for policy, name in _NAMES.items()},
+    "failure_restart": "failure\nmonitor,\nfrom the start",
 }
 # One colour per policy, the same in every picture.
 _COLORS = {
@@ -50,7 +62,11 @@ _COLORS = {
     "novelty_monitor": "#eb6834",
     "failure_monitor": "#1baf7a",
     "random_time": "#eda100",
+    "failure_restart": "#e87ba4",
 }
+# Width of one policy's column, in inches, and height of one policy's bar row.
+_COLUMN_WIDTH = 4.6 / len(PLANNED_POLICIES)
+_ROW_HEIGHT = 2.6 / len(PLANNED_POLICIES)
 _LOOK_NAMES = {TRAINING: "training look", "mixed": "several at once"}
 _SURFACE = "#fcfcfb"
 _INK = "#0b0b0b"
@@ -65,6 +81,12 @@ def load(study_seeds: list[int], budget: int) -> dict:
     if not path.exists():
         raise FileNotFoundError(f"{path} is missing; run report_seed.py for budget {budget}")
     return json.loads(path.read_text())
+
+
+def policies(report: dict) -> tuple[str, ...]:
+    """The policies of one report: no new data, the planned methods, then any added method."""
+    first = next(iter(report["per_seed"].values()))
+    return (*PLANNED_POLICIES, *(m for m in ADDED_METHODS if m in first["success"]))
 
 
 def successes(report: dict, policy: str, group: str) -> np.ndarray:
@@ -92,18 +114,20 @@ def style(ax) -> None:
 
 def plot_unfamiliar(reports: dict[int, dict], path) -> None:
     """Dots per seed and a bar at the mean, per policy, one panel per budget."""
+    columns = max(len(policies(report)) for report in reports.values())
     fig, axes = plt.subplots(
-        1, len(reports), figsize=(4.6 * len(reports), 3.9), dpi=150, sharey=True
+        1, len(reports), figsize=(_COLUMN_WIDTH * columns * len(reports), 3.9), dpi=150, sharey=True
     )
-    x = np.arange(len(POLICIES))
     for ax, (budget, report) in zip(np.atleast_1d(axes), reports.items(), strict=True):
-        passed = np.stack([successes(report, policy, UNFAMILIAR) for policy in POLICIES])
+        shown = policies(report)
+        x = np.arange(len(shown))
+        passed = np.stack([successes(report, policy, UNFAMILIAR) for policy in shown])
         style(ax)
         ax.grid(axis="y", color=_GRID, lw=0.6)
         ax.set_axisbelow(True)
         for seed_row in passed.T:
             ax.plot(x, seed_row, color=_SEED_LINE, lw=1, zorder=1)
-        for i, policy in enumerate(POLICIES):
+        for i, policy in enumerate(shown):
             ax.scatter(
                 np.full(passed.shape[1], x[i]),
                 passed[i],
@@ -116,8 +140,8 @@ def plot_unfamiliar(reports: dict[int, dict], path) -> None:
             mean = passed[i].mean()
             ax.plot([x[i] - 0.3, x[i] + 0.3], [mean, mean], color=_INK, lw=2, zorder=2)
             ax.text(x[i] + 0.34, mean, f"{mean:.0f}", va="center", fontsize=8, color=_INK)
-        ax.set_xticks(x, [_NAMES[policy].replace(" ", "\n") for policy in POLICIES])
-        ax.set_xlim(-0.6, len(POLICIES) - 0.2)
+        ax.set_xticks(x, [_TICK_NAMES[policy] for policy in shown])
+        ax.set_xlim(-0.6, len(shown) - 0.2)
         ax.set_title(f"{budget:,} expert steps per method", fontsize=9, color=_INK)
     first = np.atleast_1d(axes)[0]
     first.set_ylabel(
@@ -138,14 +162,17 @@ def plot_unfamiliar(reports: dict[int, dict], path) -> None:
 def plot_by_look(report: dict, path) -> None:
     """Per kind of look: share passed over all seeds as a bar, and one dot per seed."""
     groups = (TRAINING, *FAMILIES)
-    fig, axes = plt.subplots(1, len(groups), figsize=(11.5, 2.6), dpi=150, sharey=True)
-    y = np.arange(len(POLICIES))
+    shown = policies(report)
+    fig, axes = plt.subplots(
+        1, len(groups), figsize=(11.5, _ROW_HEIGHT * len(shown)), dpi=150, sharey=True
+    )
+    y = np.arange(len(shown))
     for ax, group in zip(axes, groups, strict=True):
         style(ax)
         ax.grid(axis="x", color=_GRID, lw=0.6)
         ax.set_axisbelow(True)
         per_seed_attempts = attempts(report, group)
-        for i, policy in enumerate(POLICIES):
+        for i, policy in enumerate(shown):
             share = successes(report, policy, group) / per_seed_attempts
             ax.barh(y[i], share.mean(), height=0.62, color=_COLORS[policy])
             ax.scatter(share, np.full(len(share), y[i]), s=9, color=_INK, zorder=3, clip_on=False)
@@ -156,7 +183,7 @@ def plot_by_look(report: dict, path) -> None:
             fontsize=8,
             color=_INK,
         )
-    axes[0].set_yticks(y, [_NAMES[policy] for policy in POLICIES])
+    axes[0].set_yticks(y, [_NAMES[policy] for policy in shown])
     axes[0].invert_yaxis()
     fig.patch.set_facecolor(_SURFACE)
     fig.tight_layout()
@@ -174,7 +201,10 @@ def plot_surface_steps(reports: dict[int, dict], path) -> None:
     ax.set_axisbelow(True)
     first = next(iter(reports.values()))
     start = successes(first, NO_NEW_DATA, SURFACES)
-    for method in COLLECTION_METHODS:
+    # A line runs through every budget, so it is drawn for the methods every report holds.
+    in_every_report = set.intersection(*(set(policies(report)) for report in reports.values()))
+    methods = [m for m in (*COLLECTION_METHODS, *ADDED_METHODS) if m in in_every_report]
+    for method in methods:
         steps = np.stack(
             [
                 [

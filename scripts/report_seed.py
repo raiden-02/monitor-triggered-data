@@ -1,5 +1,5 @@
-"""Report one budget of the study: success of the five continued policies, and where each
-collection method's expert steps went.
+"""Report one budget of the study: success of the continued policies, and where each collection
+method's expert steps went.
 
 Reads, for every given study seed, the full-test evaluations (evaluate_policy.py --set test_full)
 of the policies continued with no new data and on each method's data at this budget, and each
@@ -17,6 +17,12 @@ comparisons of protocol section 6 as paired differences in success rate (bootstr
 and test attempts, `mtd.stats.paired_difference`), plus the same differences per seed. With a
 single seed the bootstrap varies only the test attempts.
 
+A method of `mtd.collect.ADDED_METHODS` is reported only when its collection summary and its
+policy's full-test evaluation exist for every given seed at this budget. It is then a further
+row of every table, and its comparisons (`ADDED_COMPARISONS`) are printed after the planned ones
+and stored apart from them, under "added_comparisons". For failure_restart the collection table
+gives the step at which the monitor fired in place of the takeover step, which is always 0 there.
+
 Writes outputs/<name>_budget<budget>.json and .png, where <name> is "pilot" for the pilot seed,
 seed<k> for one other seed, and seeds<a>-<b>-... for several. The figure shows success with its
 95 percent interval per policy, one panel for the training look and one for unfamiliar looks.
@@ -30,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Sequence
 
 import matplotlib
 
@@ -37,7 +44,7 @@ matplotlib.use("Agg")  # files only, never a window
 import matplotlib.pyplot as plt
 import numpy as np
 
-from mtd.collect import COLLECTION_METHODS
+from mtd.collect import ADDED_METHODS, COLLECTION_METHODS
 from mtd.looks import FAMILIES
 from mtd.seeds import TRAINING
 from mtd.stats import paired_difference, success_rate, wilson_interval
@@ -61,20 +68,41 @@ COMPARISONS: tuple[tuple[str, str], ...] = (
     ("novelty_monitor", "whole"),
     ("failure_monitor", "novelty_monitor"),
 )
+# The protocol's last section: comparisons of an added method, reported apart from the planned ones.
+ADDED_COMPARISONS: tuple[tuple[str, str], ...] = (
+    ("failure_restart", "failure_monitor"),
+    ("failure_restart", "whole"),
+)
 _LABELS = {
     NO_NEW_DATA: "no new data",
     "whole": "whole",
     "novelty_monitor": "novelty\nmonitor",
     "failure_monitor": "failure\nmonitor",
     "random_time": "random\ntime",
+    "failure_restart": "failure,\nfrom start",
 }
+# Summary entries left out of the report: the per-attempt lists stay in the collection files.
+_PER_ATTEMPT_LISTS = ("takeover_steps", "fired_steps")
 
 
-def policy_names(budget: int) -> dict[str, str]:
-    """Row label -> policy folder name, for the five policies of one budget."""
+def added_methods(study_seeds: list[int], budget: int) -> list[str]:
+    """The added methods whose collection summary and full-test evaluation exist for every seed."""
+    return [
+        method
+        for method in ADDED_METHODS
+        if all(
+            (collect_dir(seed) / f"{collected_name(method, budget)}.json").exists()
+            and (policy_dir(seed, collected_name(method, budget)) / "eval_test_full.json").exists()
+            for seed in study_seeds
+        )
+    ]
+
+
+def policy_names(budget: int, added: list[str]) -> dict[str, str]:
+    """Row label -> policy folder name: no new data, the planned methods, then `added`."""
     return {
         NO_NEW_DATA: NO_NEW_DATA,
-        **{method: collected_name(method, budget) for method in COLLECTION_METHODS},
+        **{method: collected_name(method, budget) for method in (*COLLECTION_METHODS, *added)},
     }
 
 
@@ -108,13 +136,22 @@ def success_row(families: list[str], outcomes: np.ndarray) -> dict[str, dict]:
     return row
 
 
-def collection_rows(study_seed: int, budget: int) -> dict[str, dict]:
-    """Per method: the collection summary written by collect_round.py."""
+def collection_rows(study_seed: int, budget: int, methods: list[str]) -> dict[str, dict]:
+    """Per method: the collection summary written by collect_round.py.
+
+    The fired step is kept only for failure_restart, the method that reruns a condition with the
+    expert; for the others it is always None.
+    """
     rows = {}
-    for method in COLLECTION_METHODS:
+    for method in methods:
         path = collect_dir(study_seed) / f"{collected_name(method, budget)}.json"
         summary = json.loads(path.read_text())["summary"]
-        rows[method] = {k: v for k, v in summary.items() if k != "takeover_steps"}
+        left_out = (
+            _PER_ATTEMPT_LISTS
+            if method == "failure_restart"
+            else (*_PER_ATTEMPT_LISTS, "fired_step")
+        )
+        rows[method] = {k: v for k, v in summary.items() if k not in left_out}
     return rows
 
 
@@ -150,6 +187,40 @@ def dose_rows(study_seed: int) -> dict[str, dict]:
             budget = 0 if folder.name == NO_NEW_DATA else int(folder.name.split("_")[1])
             rows[str(budget)] = success_row(families, outcomes)
     return rows
+
+
+def compare(
+    stacked: dict[str, dict[str, np.ndarray]],
+    pairs: Sequence[tuple[str, str]],
+    seeds: list[int],
+) -> dict[str, dict]:
+    """Per pair (a, b): "a minus b" in success rate, per group of looks, pooled and per seed.
+
+    `stacked[label][group]` holds one policy's test outcomes, shape (seeds, attempts).
+    """
+    comparisons = {}
+    for a, b in pairs:
+        rows = {}
+        for group in (UNFAMILIAR, TRAINING):
+            pooled = paired_difference(stacked[a][group], stacked[b][group])
+            # Every seed runs the same test list, so the attempts are shared between seeds.
+            shared = paired_difference(stacked[a][group], stacked[b][group], shared_attempts=True)
+            per_seed = [
+                float(stacked[a][group][i].mean() - stacked[b][group][i].mean())
+                for i in range(len(seeds))
+            ]
+            rows[group] = {
+                "estimate": pooled.estimate,
+                "interval": [pooled.low, pooled.high],
+                "verdict": pooled.verdict,
+                "shared_attempts": {
+                    "interval": [shared.low, shared.high],
+                    "verdict": shared.verdict,
+                },
+                "per_seed": dict(zip(map(str, seeds), per_seed, strict=True)),
+            }
+        comparisons[f"{a} - {b}"] = rows
+    return comparisons
 
 
 def plot(rates: dict[str, dict[str, list[float]]], title: str, path) -> None:
@@ -191,7 +262,9 @@ def main() -> None:
     parser.add_argument("--study-seeds", type=int, nargs="+", required=True)
     parser.add_argument("--budget", type=int, required=True)
     args = parser.parse_args()
-    seeds, names = args.study_seeds, policy_names(args.budget)
+    seeds = args.study_seeds
+    added = added_methods(seeds, args.budget)
+    names = policy_names(args.budget, added)
 
     report = {"study_seeds": seeds, "budget": args.budget, "per_seed": {}}
     # outcomes[label][group] -> (seeds, attempts) array, for the pooled numbers.
@@ -200,7 +273,7 @@ def main() -> None:
     for study_seed in seeds:
         per_seed = {
             "success": {},
-            "collection": collection_rows(study_seed, args.budget),
+            "collection": collection_rows(study_seed, args.budget, [*COLLECTION_METHODS, *added]),
             "monitor": monitor_rows(study_seed),
         }
         for label, policy in names.items():
@@ -227,28 +300,10 @@ def main() -> None:
             interval = success_rate(values)
             rates[label][group] = [interval.estimate, interval.low, interval.high]
     report["success_rate"] = rates
-    report["comparisons"] = {}
-    for a, b in COMPARISONS:
-        rows = {}
-        for group in (UNFAMILIAR, TRAINING):
-            pooled = paired_difference(stacked[a][group], stacked[b][group])
-            # Every seed runs the same test list, so the attempts are shared between seeds.
-            shared = paired_difference(stacked[a][group], stacked[b][group], shared_attempts=True)
-            per_seed = [
-                float(stacked[a][group][i].mean() - stacked[b][group][i].mean())
-                for i in range(len(seeds))
-            ]
-            rows[group] = {
-                "estimate": pooled.estimate,
-                "interval": [pooled.low, pooled.high],
-                "verdict": pooled.verdict,
-                "shared_attempts": {
-                    "interval": [shared.low, shared.high],
-                    "verdict": shared.verdict,
-                },
-                "per_seed": dict(zip(map(str, seeds), per_seed, strict=True)),
-            }
-        report["comparisons"][f"{a} - {b}"] = rows
+    report["comparisons"] = compare(stacked, COMPARISONS, seeds)
+    added_pairs = [(a, b) for a, b in ADDED_COMPARISONS if a in added]
+    if added_pairs:
+        report["added_comparisons"] = compare(stacked, added_pairs, seeds)
 
     OUTPUTS.mkdir(exist_ok=True)
     stem = report_path(seeds, args.budget)
@@ -284,12 +339,20 @@ def print_tables(report: dict) -> None:
             f"{'expert succeeded':>18}"
         )
         for method, row in per_seed["collection"].items():
-            step = row["takeover_step"]
-            quartiles = f"{step['median']:g} [{step['q1']:g}, {step['q3']:g}]"
+            # A rerun's takeover step is always 0; the step at which the monitor fired is the
+            # one that says when the policy got into trouble.
+            step = row["fired_step"] if "fired_step" in row else row["takeover_step"]
+            quartiles = (
+                "-" if step is None else f"{step['median']:g} [{step['q1']:g}, {step['q3']:g}]"
+            )
             succeeded = f"{row['expert_successes_after_takeover']}/{row['attempts_with_takeover']}"
             print(
                 f"{method:<16}{row['conditions_used']:>11}{row['attempts_with_takeover']:>10}"
                 f"{quartiles:>21}{succeeded:>18}"
+            )
+        if "failure_restart" in per_seed["collection"]:
+            print(
+                "failure_restart: takeovers are reruns from step 0; step = where the monitor fired"
             )
         print(f"\nstudy seed {study_seed}: monitor fired / attempts when the thresholds were set")
         print(f"{'threshold':<16}" + "".join(f"{g:>10}" for g in (TRAINING, *FAMILIES)))
@@ -328,7 +391,15 @@ def print_tables(report: dict) -> None:
         "\ncomparisons (success rate difference, 95 percent interval; the interval with test"
         " attempts shared between seeds; then per seed)"
     )
-    for name, rows in report["comparisons"].items():
+    print_comparisons(report["comparisons"])
+    if "added_comparisons" in report:
+        print("\ncomparisons added after the first result, in the same format")
+        print_comparisons(report["added_comparisons"])
+
+
+def print_comparisons(comparisons: dict[str, dict]) -> None:
+    """One line per comparison and group of looks."""
+    for name, rows in comparisons.items():
         for group, row in rows.items():
             low, high = row["interval"]
             shared_low, shared_high = row["shared_attempts"]["interval"]

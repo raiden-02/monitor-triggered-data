@@ -9,6 +9,8 @@ Stages for one study seed and one budget, in order, each one a script of this fo
                           needs the failure_monitor run)
 5. continue_policy.py     the first policy continued with no new data and on each method's data
 6. evaluate_policy.py     every continued policy on the full test list
+7. for each method of `mtd.collect.ADDED_METHODS` (failure_restart): collect_round.py,
+   continue_policy.py and evaluate_policy.py, after every stage of the four planned methods
 
 The run goes budget by budget, and within a budget seed by seed, so the first budget is complete
 for every seed before the next budget starts.
@@ -34,7 +36,7 @@ import sys
 import time
 from pathlib import Path
 
-from mtd.collect import COLLECTION_METHODS
+from mtd.collect import ADDED_METHODS, COLLECTION_METHODS
 from mtd.study import FIRST_POLICY, NO_NEW_DATA, RUNS, collected_name, run_dir
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -53,37 +55,45 @@ _ES_SYSTEM_REQUIRED = 0x00000001
 def stages(study_seed: int, budget: int) -> list[tuple[str, list[str]]]:
     """(log name, script and arguments) for every stage, in the order they run."""
     seed = ["--study-seed", str(study_seed)]
+
+    def collect_stage(method: str) -> tuple[str, list[str]]:
+        name = collected_name(method, budget)
+        return (
+            f"collect_{name}",
+            ["collect_round.py", *seed, "--method", method, "--budget", str(budget)],
+        )
+
+    def continue_stage(method: str) -> tuple[str, list[str]]:
+        name = collected_name(method, budget)
+        return (
+            f"continue_{name}",
+            ["continue_policy.py", *seed, "--method", method, "--budget", str(budget)],
+        )
+
+    def evaluate_stage(policy: str) -> tuple[str, list[str]]:
+        return (
+            f"evaluate_{policy}",
+            ["evaluate_policy.py", *seed, "--policy", policy, "--set", "test_full"],
+        )
+
     plan = [
         ("collect_base", ["collect_base.py", *seed]),
         ("train_first", ["train_policy.py", *seed, "--policy", FIRST_POLICY]),
         ("fit_monitor", ["fit_monitor.py", *seed]),
     ]
     # COLLECTION_METHODS lists failure_monitor before random_time, which copies its takeovers.
-    for method in COLLECTION_METHODS:
-        name = collected_name(method, budget)
-        plan.append(
-            (
-                f"collect_{name}",
-                ["collect_round.py", *seed, "--method", method, "--budget", str(budget)],
-            )
-        )
-    policies = [NO_NEW_DATA, *(collected_name(m, budget) for m in COLLECTION_METHODS)]
+    plan += [collect_stage(method) for method in COLLECTION_METHODS]
     plan.append((f"continue_{NO_NEW_DATA}", ["continue_policy.py", *seed]))
-    for method in COLLECTION_METHODS:
-        name = collected_name(method, budget)
-        plan.append(
-            (
-                f"continue_{name}",
-                ["continue_policy.py", *seed, "--method", method, "--budget", str(budget)],
-            )
-        )
-    for policy in policies:
-        plan.append(
-            (
-                f"evaluate_{policy}",
-                ["evaluate_policy.py", *seed, "--policy", policy, "--set", "test_full"],
-            )
-        )
+    plan += [continue_stage(method) for method in COLLECTION_METHODS]
+    policies = [NO_NEW_DATA, *(collected_name(m, budget) for m in COLLECTION_METHODS)]
+    plan += [evaluate_stage(policy) for policy in policies]
+    # The added methods run after the planned ones, so the planned stages keep their order.
+    for method in ADDED_METHODS:
+        plan += [
+            collect_stage(method),
+            continue_stage(method),
+            evaluate_stage(collected_name(method, budget)),
+        ]
     return plan
 
 
