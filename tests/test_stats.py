@@ -155,3 +155,24 @@ def test_inputs_are_checked():
         paired_difference(np.ones((2, 3)), np.ones((2, 3)))
     with pytest.raises(ValueError):
         paired_difference(np.ones((2, 3), bool), np.ones((2, 4), bool))
+
+
+def test_shared_attempts_widen_the_interval_when_seeds_agree_on_the_conditions():
+    # The same 30 of 200 conditions separate the methods in every one of 5 seeds.
+    a = np.zeros((5, 200), dtype=bool)
+    a[:, :30] = True
+    b = np.zeros_like(a)
+
+    separate = paired_difference(a, b, seed=3)
+    shared = paired_difference(a, b, seed=3, shared_attempts=True)
+
+    assert shared.estimate == separate.estimate == pytest.approx(0.15)
+    assert shared.high - shared.low > 1.5 * (separate.high - separate.low)
+
+
+def test_shared_attempts_change_nothing_with_one_seed():
+    rng = np.random.default_rng(4)
+    a = rng.random((1, 120)) < 0.7
+    b = rng.random((1, 120)) < 0.5
+
+    assert paired_difference(a, b, seed=8, shared_attempts=True) == paired_difference(a, b, seed=8)

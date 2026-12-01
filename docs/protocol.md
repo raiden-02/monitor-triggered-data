@@ -210,3 +210,18 @@ What this showed, and what was decided:
    kinds the policy fails in, and took over at a median of step 70. Its data therefore holds no
    expert steps for the first part of an attempt in those looks. Section 6 now also reports the
    takeover step and the division of expert steps over the kinds of look.
+
+### After the first result (seeds 1 to 3)
+
+The methods, the looks, the budgets, the test list and the planned comparisons did not change.
+Two things were added to the report, and one gap in section 8 is recorded.
+
+1. The planned bootstrap draws test attempts separately for each seed. The test list is the same
+   for every seed, so the report now also gives the interval in which one draw of attempts is
+   used for all seeds. The planned interval stays the one the verdicts are read from. Where the
+   two disagree, the write-up says so.
+2. The report now prints the step of takeover, the monitor's firing in each kind of look and the
+   totals over seeds, which section 6 promised.
+3. Section 8 did not list the outcome that was measured: "Failure monitor" equal to "Whole
+   attempts" and above "Random time". "Random time" against "Whole attempts" was not a planned
+   comparison and is reported without an interval.

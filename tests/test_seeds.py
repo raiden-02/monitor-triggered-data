@@ -18,7 +18,14 @@ from mtd.seeds import (
     stage_conditions,
     stage_seed,
 )
-from mtd.study import calibration_conditions, condition_set, load_config
+from mtd.study import (
+    OUTPUTS,
+    PILOT_SEED,
+    calibration_conditions,
+    condition_set,
+    load_config,
+    report_path,
+)
 
 
 def test_stage_ranges_never_overlap_and_stay_below_the_test_seeds():
@@ -88,3 +95,9 @@ def test_study_condition_sets_do_not_share_seeds():
     collect_seeds = {c.seed for c in collect}
     assert calibration.isdisjoint(collect_seeds)
     assert test.isdisjoint(calibration | collect_seeds)
+
+
+def test_report_names_tell_the_pilot_one_seed_and_several_seeds_apart():
+    assert report_path([PILOT_SEED], 4000) == OUTPUTS / "pilot_budget4000"
+    assert report_path([2], 4000) == OUTPUTS / "seed2_budget4000"
+    assert report_path([1, 2, 3], 8000) == OUTPUTS / "seeds1-2-3_budget8000"

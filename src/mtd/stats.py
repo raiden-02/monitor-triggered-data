@@ -99,7 +99,12 @@ def success_rates(outcomes: np.ndarray, seed: int = 0, resamples: int = 10_000) 
 
 
 def paired_difference(
-    outcomes_a: np.ndarray, outcomes_b: np.ndarray, seed: int = 0, resamples: int = 10_000
+    outcomes_a: np.ndarray,
+    outcomes_b: np.ndarray,
+    seed: int = 0,
+    resamples: int = 10_000,
+    *,
+    shared_attempts: bool = False,
 ) -> Comparison:
     """Success rate of method a minus method b, each of shape (seeds, attempts).
 
@@ -112,13 +117,18 @@ def paired_difference(
 
     In code this is the same as bootstrapping the mean of the per-attempt difference
     a[s, i] - b[s, i], which is how it is computed.
+
+    `shared_attempts` says that column i is the same starting condition in every seed. Each
+    resample then draws one set of attempts and uses it for every drawn seed, so a condition
+    that separates the methods in every seed is counted once, not once per seed. The interval
+    is wider than without it whenever the seeds agree on which conditions separate the methods.
     """
     a = _as_outcomes(outcomes_a, ndim=2)
     b = _as_outcomes(outcomes_b, ndim=2)
     if a.shape != b.shape:
         raise ValueError(f"both methods need the same (seeds, attempts), got {a.shape}, {b.shape}")
     per_attempt = a.astype(np.float64) - b.astype(np.float64)
-    boot = _bootstrap_means(per_attempt, seed, resamples)
+    boot = _bootstrap_means(per_attempt, seed, resamples, shared_attempts=shared_attempts)
     interval = _percentile_interval(per_attempt.mean(), boot)
     return Comparison(interval.estimate, interval.low, interval.high, _verdict(interval))
 
@@ -131,11 +141,14 @@ def quartiles(values: Sequence[float]) -> dict | None:
     return {"count": len(values), "q1": float(q1), "median": float(median), "q3": float(q3)}
 
 
-def _bootstrap_means(values: np.ndarray, seed: int, resamples: int) -> np.ndarray:
+def _bootstrap_means(
+    values: np.ndarray, seed: int, resamples: int, *, shared_attempts: bool = False
+) -> np.ndarray:
     """Mean of `values` (seeds, attempts) under `resamples` two-level resamples.
 
-    Each resample draws `seeds` seed indices with replacement, and for each drawn seed draws
-    `attempts` attempt indices with replacement. Returns the resampled means, shape (resamples,).
+    Each resample draws `seeds` seed indices with replacement, and `attempts` attempt indices
+    with replacement: a fresh draw for each drawn seed, or with `shared_attempts` one draw used
+    for every drawn seed. Returns the resampled means, shape (resamples,).
     """
     if resamples < 1:
         raise ValueError("resamples must be at least 1")
@@ -145,7 +158,8 @@ def _bootstrap_means(values: np.ndarray, seed: int, resamples: int) -> np.ndarra
     for start in range(0, resamples, _BLOCK):
         count = min(_BLOCK, resamples - start)
         seed_idx = rng.integers(0, n_seeds, size=(count, n_seeds, 1))
-        attempt_idx = rng.integers(0, n_attempts, size=(count, n_seeds, n_attempts))
+        drawn_per_resample = 1 if shared_attempts else n_seeds
+        attempt_idx = rng.integers(0, n_attempts, size=(count, drawn_per_resample, n_attempts))
         means[start : start + count] = values[seed_idx, attempt_idx].mean(axis=(1, 2))
     return means
 

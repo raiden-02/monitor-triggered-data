@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "configs" / "study.yaml"
 RUNS = ROOT / "runs"
 OUTPUTS = ROOT / "outputs"
+FIGURES = ROOT / "docs" / "figures"
 
 # Condition lists the evaluation script can run.
 CONDITION_SETS: tuple[str, ...] = ("test_reduced", "test_full", "collect_looks")
@@ -85,6 +86,17 @@ def collect_dir(study_seed: int) -> Path:
 def collected_name(method: str, budget: int) -> str:
     """Name of one collection run, and of the policy continued on its data."""
     return f"{method}_{budget}"
+
+
+def report_path(study_seeds: list[int], budget: int) -> Path:
+    """Where the report of one budget over some study seeds goes, without a file ending."""
+    if study_seeds == [PILOT_SEED]:
+        name = "pilot"
+    elif len(study_seeds) == 1:
+        name = f"seed{study_seeds[0]}"
+    else:
+        name = "seeds" + "-".join(map(str, study_seeds))
+    return OUTPUTS / f"{name}_budget{budget}"
 
 
 def condition_set(config: dict[str, Any], study_seed: int, name: str) -> list[Condition]:

@@ -7,18 +7,20 @@ method's collection summary (collect_round.py).
 
 For each seed: per policy, successes out of attempts in the training look, in each unfamiliar
 family and over all unfamiliar looks, with Wilson intervals; per method, the expert steps per
-look family, conditions used, takeovers and outcomes after takeover. Any further `whole_<budget>`
-policy that has been evaluated is listed too, to show how success grows with the amount of
-expert data.
+look family, conditions used, takeovers, the step of takeover and outcomes after takeover; per
+threshold, how often the monitor fired in each look when the threshold was set. Any further
+`whole_<budget>` policy that has been evaluated is listed too, to show how success grows with
+the amount of expert data.
 
-Over all given seeds: each policy's success rate, and the comparisons of protocol section 6 as
-paired differences in success rate (bootstrap over seeds and test attempts,
-`mtd.stats.paired_difference`), plus the same differences per seed. With a single seed the
-bootstrap varies only the test attempts.
+Over all given seeds: each policy's successes per look family and its success rate, and the
+comparisons of protocol section 6 as paired differences in success rate (bootstrap over seeds
+and test attempts, `mtd.stats.paired_difference`), plus the same differences per seed. With a
+single seed the bootstrap varies only the test attempts.
 
 Writes outputs/<name>_budget<budget>.json and .png, where <name> is "pilot" for the pilot seed,
 seed<k> for one other seed, and seeds<a>-<b>-... for several. The figure shows success with its
 95 percent interval per policy, one panel for the training look and one for unfamiliar looks.
+plot_result.py draws the study figure from the .json files.
 
     uv run python scripts/report_seed.py --study-seeds 0 --budget 4000
     uv run python scripts/report_seed.py --study-seeds 1 2 3 --budget 4000
@@ -40,12 +42,14 @@ from mtd.looks import FAMILIES
 from mtd.seeds import TRAINING
 from mtd.stats import paired_difference, success_rate, wilson_interval
 from mtd.study import (
+    FIRST_POLICY,
     NO_NEW_DATA,
     OUTPUTS,
-    PILOT_SEED,
+    THRESHOLD_KINDS,
     collect_dir,
     collected_name,
     policy_dir,
+    report_path,
     run_dir,
 )
 
@@ -114,6 +118,25 @@ def collection_rows(study_seed: int, budget: int) -> dict[str, dict]:
     return rows
 
 
+def monitor_rows(study_seed: int) -> dict[str, dict]:
+    """Per threshold: its value and, per look family, in how many of the attempts used to set
+    the thresholds the monitor fired and how many of those attempts failed."""
+    path = policy_dir(study_seed, FIRST_POLICY) / "thresholds.json"
+    thresholds = json.loads(path.read_text())["thresholds"]
+    return {
+        kind: {
+            "threshold": thresholds[kind]["threshold"],
+            "by_family": {
+                family: {
+                    key: row[key] for key in ("attempts", "failures", "fired", "fired_in_failures")
+                }
+                for family, row in thresholds[kind]["firing_by_family"].items()
+            },
+        }
+        for kind in THRESHOLD_KINDS
+    }
+
+
 def dose_rows(study_seed: int) -> dict[str, dict]:
     """Every evaluated `whole_<budget>` policy of the seed, by budget, with no new data first."""
     rows = {}
@@ -175,7 +198,11 @@ def main() -> None:
     outcomes = {label: {TRAINING: [], UNFAMILIAR: []} for label in names}
     test_seeds = None
     for study_seed in seeds:
-        per_seed = {"success": {}, "collection": collection_rows(study_seed, args.budget)}
+        per_seed = {
+            "success": {},
+            "collection": collection_rows(study_seed, args.budget),
+            "monitor": monitor_rows(study_seed),
+        }
         for label, policy in names.items():
             condition_seeds, families, success = test_outcomes(study_seed, policy)
             if test_seeds is None:
@@ -205,6 +232,8 @@ def main() -> None:
         rows = {}
         for group in (UNFAMILIAR, TRAINING):
             pooled = paired_difference(stacked[a][group], stacked[b][group])
+            # Every seed runs the same test list, so the attempts are shared between seeds.
+            shared = paired_difference(stacked[a][group], stacked[b][group], shared_attempts=True)
             per_seed = [
                 float(stacked[a][group][i].mean() - stacked[b][group][i].mean())
                 for i in range(len(seeds))
@@ -213,18 +242,16 @@ def main() -> None:
                 "estimate": pooled.estimate,
                 "interval": [pooled.low, pooled.high],
                 "verdict": pooled.verdict,
+                "shared_attempts": {
+                    "interval": [shared.low, shared.high],
+                    "verdict": shared.verdict,
+                },
                 "per_seed": dict(zip(map(str, seeds), per_seed, strict=True)),
             }
         report["comparisons"][f"{a} - {b}"] = rows
 
-    if seeds == [PILOT_SEED]:
-        name = "pilot"
-    elif len(seeds) == 1:
-        name = f"seed{seeds[0]}"
-    else:
-        name = "seeds" + "-".join(map(str, seeds))
     OUTPUTS.mkdir(exist_ok=True)
-    stem = OUTPUTS / f"{name}_budget{args.budget}"
+    stem = report_path(seeds, args.budget)
     stem.with_suffix(".json").write_text(json.dumps(report, indent=1))
     seed_text = f"study seed {seeds[0]}" if len(seeds) == 1 else f"study seeds {seeds}"
     plot(
@@ -251,19 +278,65 @@ def print_tables(report: dict) -> None:
                 f"{row['by_family'][g]['expert_steps']:>10}" for g in (TRAINING, *FAMILIES)
             )
             print(f"{method:<16}{cells}")
+        print(f"\nstudy seed {study_seed}: collection")
+        print(
+            f"{'method':<16}{'conditions':>11}{'takeovers':>10}{'takeover step':>21}"
+            f"{'expert succeeded':>18}"
+        )
+        for method, row in per_seed["collection"].items():
+            step = row["takeover_step"]
+            quartiles = f"{step['median']:g} [{step['q1']:g}, {step['q3']:g}]"
+            succeeded = f"{row['expert_successes_after_takeover']}/{row['attempts_with_takeover']}"
+            print(
+                f"{method:<16}{row['conditions_used']:>11}{row['attempts_with_takeover']:>10}"
+                f"{quartiles:>21}{succeeded:>18}"
+            )
+        print(f"\nstudy seed {study_seed}: monitor fired / attempts when the thresholds were set")
+        print(f"{'threshold':<16}" + "".join(f"{g:>10}" for g in (TRAINING, *FAMILIES)))
+        for kind, row in per_seed["monitor"].items():
+            cells = "".join(
+                f"{row['by_family'][g]['fired']:>6}/{row['by_family'][g]['attempts']:<3}"
+                for g in (TRAINING, *FAMILIES)
+            )
+            print(f"{kind:<16}{cells}")
         print(f"\nstudy seed {study_seed}: whole attempts by budget, successes / attempts")
         for budget, row in per_seed["whole_by_budget"].items():
             print(
                 f"{budget:>6}: training {row[TRAINING]['successes']}/{row[TRAINING]['attempts']}"
                 f", unfamiliar {row[UNFAMILIAR]['successes']}/{row[UNFAMILIAR]['attempts']}"
             )
-    print("\ncomparisons (success rate difference, 95 percent interval)")
+    if len(report["per_seed"]) > 1:
+        print("\nall seeds: successes / attempts")
+        print(f"{'policy':<16}" + "".join(f"{g:>13}" for g in groups))
+        for label in next(iter(report["per_seed"].values()))["success"]:
+            rows = [per_seed["success"][label] for per_seed in report["per_seed"].values()]
+            cells = "".join(
+                f"{sum(r[g]['successes'] for r in rows):>9}/{sum(r[g]['attempts'] for r in rows):<3}"
+                for g in groups
+            )
+            print(f"{label:<16}{cells}")
+        print("\nall seeds: expert steps per look family")
+        print(f"{'method':<16}" + "".join(f"{g:>10}" for g in (TRAINING, *FAMILIES)))
+        for method in next(iter(report["per_seed"].values()))["collection"]:
+            rows = [per_seed["collection"][method] for per_seed in report["per_seed"].values()]
+            cells = "".join(
+                f"{sum(r['by_family'][g]['expert_steps'] for r in rows):>10}"
+                for g in (TRAINING, *FAMILIES)
+            )
+            print(f"{method:<16}{cells}")
+    print(
+        "\ncomparisons (success rate difference, 95 percent interval; the interval with test"
+        " attempts shared between seeds; then per seed)"
+    )
     for name, rows in report["comparisons"].items():
         for group, row in rows.items():
             low, high = row["interval"]
+            shared_low, shared_high = row["shared_attempts"]["interval"]
+            per_seed = ", ".join(f"{value:+.3f}" for value in row["per_seed"].values())
             print(
                 f"{name:<34}{group:<11}{row['estimate']:+.3f} [{low:+.3f}, {high:+.3f}]"
-                f"  {row['verdict']}"
+                f"  {row['verdict']:<22}  [{shared_low:+.3f}, {shared_high:+.3f}]"
+                f"  {row['shared_attempts']['verdict']:<22}  {per_seed}"
             )
 
 
