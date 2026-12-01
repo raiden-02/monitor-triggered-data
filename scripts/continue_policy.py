@@ -19,7 +19,7 @@ import argparse
 import json
 import time
 
-from mtd.collect import COLLECTION_METHODS
+from mtd.collect import ALL_METHODS
 from mtd.policy.train import TrainConfig, load_checkpoint, read_loss_log, train
 from mtd.study import (
     FIRST_POLICY,
@@ -36,7 +36,7 @@ from mtd.study import (
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--study-seed", type=int, default=0)
-    parser.add_argument("--method", choices=COLLECTION_METHODS, help="omit for no new data")
+    parser.add_argument("--method", choices=ALL_METHODS, help="omit for no new data")
     parser.add_argument("--budget", type=int, help="the collection run's budget")
     args = parser.parse_args()
     if (args.method is None) != (args.budget is None):

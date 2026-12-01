@@ -1,14 +1,16 @@
 """Record one collection run: one method, one budget of expert steps, for one study seed.
 
-The methods and the condition sequence are described in `mtd.collect`. The monitor methods run the
-first policy with its monitor at the novelty or failure threshold (from fit_monitor.py).
-random_time copies, from the failure_monitor run at the same budget, the share of attempts that
-had a takeover and the list of takeover steps, so that run must exist first.
+The methods and the condition sequence are described in `mtd.collect`. The monitor methods
+(novelty_monitor, failure_monitor, failure_restart) run the first policy with its monitor at the
+novelty or failure threshold (from fit_monitor.py). random_time copies, from the failure_monitor
+run at the same budget, the share of attempts that had a takeover and the list of takeover steps,
+so that run must exist first.
 
 Writes runs/<study_seed>/collect/<method>_<budget>.hdf5 and <method>_<budget>.json (what the run
-used and recorded: conditions, takeovers, expert steps per look family, takeover steps, outcomes,
-one row per attempt). Checks that the file holds exactly `budget` expert steps and that exactly
-that many training windows are anchored in it. Does nothing if the .json exists.
+used and recorded: conditions, takeovers, expert steps per look family, takeover steps, the steps
+at which the monitor fired before an expert rerun, outcomes, one row per attempt). Checks that
+the file holds exactly `budget` expert steps and that exactly that many training windows are
+anchored in it. Does nothing if the .json exists.
 
     uv run python scripts/collect_round.py --study-seed 0 --method failure_monitor --budget 4000
 """
@@ -21,7 +23,7 @@ import time
 from functools import partial
 
 from mtd.collect import (
-    COLLECTION_METHODS,
+    ALL_METHODS,
     MONITOR_METHODS,
     MonitorTakeover,
     RandomTimeTakeover,
@@ -49,7 +51,7 @@ from mtd.study import (
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--study-seed", type=int, default=0)
-    parser.add_argument("--method", choices=COLLECTION_METHODS, required=True)
+    parser.add_argument("--method", choices=ALL_METHODS, required=True)
     parser.add_argument("--budget", type=int, required=True, help="expert steps to record")
     args = parser.parse_args()
     config = load_config()
@@ -132,6 +134,7 @@ def main() -> None:
                 "seed": c.seed,
                 "family": c.family,
                 "takeover_step": info.takeover_step,
+                "fired_step": info.fired_step,
                 "expert_steps": steps,
                 "success": info.success,
                 "cut": info.cut,

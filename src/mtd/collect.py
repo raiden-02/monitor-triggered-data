@@ -1,11 +1,12 @@
-"""Collection runs: recording expert steps with one of the four methods until a budget is spent.
+"""Collection runs: recording expert steps with one collection method until a budget is spent.
 
 Every method walks the same fixed sequence of starting conditions for a study seed
 (`collection_conditions`): one condition in six is in the training look, and the other five in
 six cycle through the five unfamiliar look families, collect split. A method uses as many
 conditions from the start of the sequence as it needs to spend its budget.
 
-How each method decides when the expert drives (protocol section 3):
+How each method decides when the expert drives. The first four are the planned methods of
+protocol section 3; failure_restart is specified in the protocol's last section.
 
 - whole: the expert drives every attempt from step 0.
 - novelty_monitor, failure_monitor: the policy drives, the monitor scores every step, and when
@@ -13,6 +14,10 @@ How each method decides when the expert drives (protocol section 3):
   drives to the end of the attempt.
 - random_time: the policy drives; for each condition a draw decides whether and at which step
   the expert takes over (`RandomTimeTakeover`).
+- failure_restart: the policy drives with the monitor at the failure threshold, as in
+  failure_monitor. When the firing rule fires, the policy's attempt is discarded and the expert
+  drives the same condition from step 0; that attempt, the one whole records for the condition,
+  is stored with the step at which the monitor fired (`AttemptInfo.fired_step`).
 
 An attempt in which the expert never took over adds nothing to the budget but is still stored,
 so every condition used can be traced. The budget is counted in expert steps and spent exactly:
@@ -42,8 +47,18 @@ from mtd.rollout import Env, Policy, TakeoverRule, run_attempt
 from mtd.seeds import TRAINING, Condition, condition_look, stage_seed
 from mtd.stats import quartiles
 
+# The planned methods of protocol section 3.
 COLLECTION_METHODS: tuple[str, ...] = ("whole", "novelty_monitor", "failure_monitor", "random_time")
-MONITOR_METHODS: dict[str, str] = {"novelty_monitor": "novelty", "failure_monitor": "failure"}
+# Methods the protocol's last section adds to the planned ones. Their comparisons are reported
+# apart from the planned comparisons.
+ADDED_METHODS: tuple[str, ...] = ("failure_restart",)
+ALL_METHODS: tuple[str, ...] = (*COLLECTION_METHODS, *ADDED_METHODS)
+# The methods that run a monitor, and the threshold kind each one runs it at.
+MONITOR_METHODS: dict[str, str] = {
+    "novelty_monitor": "novelty",
+    "failure_monitor": "failure",
+    "failure_restart": "failure",
+}
 
 # The family of each position in one cycle of the condition sequence: one training-look
 # condition, then one per unfamiliar family (protocol section 5: one in six in the training look).
@@ -181,7 +196,7 @@ def _run_condition(condition: Condition) -> Attempt:
     monitor = _worker["monitor"]
     takeover = _worker["takeover"]
     threshold = monitor.threshold if monitor is not None else None
-    return run_attempt(
+    attempt = run_attempt(
         _worker["env"],
         condition.seed,
         condition.look,
@@ -191,6 +206,35 @@ def _run_condition(condition: Condition) -> Attempt:
         takeover=takeover.rule(condition.seed, threshold) if takeover is not None else None,
         monitor=monitor,
     )
+    if _worker["method"] == "failure_restart" and attempt.info.takeover_step >= 0:
+        # run_attempt lets the expert finish the policy's attempt after the monitor fires. Those
+        # steps are discarded with the rest of it: the cost is simulator time only.
+        return _rerun_from_start(condition, attempt)
+    return attempt
+
+
+def _rerun_from_start(condition: Condition, fired: Attempt) -> Attempt:
+    """The expert's attempt on `condition` from step 0, stored in place of `fired`.
+
+    Its steps are the ones whole records for the condition (same seed, look and expert noise).
+    Its attributes name the policy, monitor and threshold whose firing selected the condition,
+    and the step at which the monitor fired.
+    """
+    rerun = run_attempt(
+        _worker["env"],
+        condition.seed,
+        condition.look,
+        method=fired.info.method,
+        expert_noise_std=_worker["expert_noise_std"],
+    )
+    info = replace(
+        rerun.info,
+        policy_version=fired.info.policy_version,
+        monitor_version=fired.info.monitor_version,
+        threshold=fired.info.threshold,
+        fired_step=fired.info.takeover_step,
+    )
+    return replace(rerun, info=info)
 
 
 def _in_order(
@@ -227,12 +271,12 @@ def collect(
     """Run `method` on `conditions` in order and yield (condition, attempt) until `budget`
     expert steps are spent; the last attempt may be cut (`spend_budget`).
 
-    whole needs no policy; the other methods need `make_policy` and a `takeover`, and the two
-    monitor methods also `make_monitor` (a monitor with its threshold set). The factories are
-    called once in every worker process, so they must be picklable.
+    whole needs no policy; the other methods need `make_policy` and a `takeover`, and the
+    monitor methods (`MONITOR_METHODS`) also `make_monitor` (a monitor with its threshold set).
+    The factories are called once in every worker process, so they must be picklable.
     """
-    if method not in COLLECTION_METHODS:
-        raise ValueError(f"unknown method {method!r}, expected one of {COLLECTION_METHODS}")
+    if method not in ALL_METHODS:
+        raise ValueError(f"unknown method {method!r}, expected one of {ALL_METHODS}")
     if (method == "whole") != (make_policy is None) or (method == "whole") != (takeover is None):
         raise ValueError(
             "whole runs the expert alone; every other method needs a policy and a takeover"
@@ -260,7 +304,9 @@ def collection_summary(records: Sequence[tuple[Condition, AttemptInfo, int]]) ->
 
     `records` holds, per accepted attempt in order, its condition, its attributes and the expert
     steps it stored. A cut attempt counts its stored expert steps; its outcome is that of the
-    whole attempt as run.
+    whole attempt as run. An expert rerun from step 0 counts as a takeover at step 0, and the
+    steps at which the monitor fired in the policy's runs of those conditions are listed apart
+    (`fired_step`; None and an empty list when no attempt is a rerun).
     """
     with_takeover = [info for _, info, _ in records if info.takeover_step >= 0]
     without_takeover = [info for _, info, _ in records if info.takeover_step < 0]
@@ -273,6 +319,7 @@ def collection_summary(records: Sequence[tuple[Condition, AttemptInfo, int]]) ->
             "expert_steps": sum(steps for _, steps in mine),
         }
     takeover_steps = [info.takeover_step for info in with_takeover]
+    fired_steps = [info.fired_step for _, info, _ in records if info.fired_step >= 0]
     return {
         "conditions_used": len(records),
         "attempts_with_takeover": len(with_takeover),
@@ -282,6 +329,8 @@ def collection_summary(records: Sequence[tuple[Condition, AttemptInfo, int]]) ->
         "by_family": by_family,
         "takeover_step": quartiles(takeover_steps),
         "takeover_steps": takeover_steps,
+        "fired_step": quartiles(fired_steps),
+        "fired_steps": fired_steps,
         "expert_successes_after_takeover": sum(info.success for info in with_takeover),
         "expert_success_share_after_takeover": (
             float(np.mean([info.success for info in with_takeover])) if with_takeover else None
