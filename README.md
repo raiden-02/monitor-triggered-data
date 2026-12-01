@@ -24,9 +24,13 @@ Each dot is one seed. Each policy ran the same 200 test attempts in unfamiliar l
   information.
 - The failure monitor put 82 percent of its expert steps into the looks the policy fails in
   most, and the policy still fails in one of them.
-- A monitor that takes over earlier, at the first unfamiliar picture, has the highest mean at
-  both budgets. Its lead over whole attempts is about 3 points and is not established: the
-  interval sits at the edge of zero.
+- A monitor that takes over earlier, at the first unfamiliar picture, has a lead of about 3
+  points over whole attempts that is not established: the interval sits at the edge of zero.
+- One method was added after the first three seeds (last column): when the failure monitor
+  fires, the expert records that attempt from its first step. Its policy passed 4.3 points more
+  unfamiliar test attempts than whole attempts at 8,000 expert steps, and more in all five
+  seeds. It is reported apart from the planned comparisons, and it relies on setting the scene
+  back to the same starting condition, which a real robot cannot do exactly.
 
 ## Setup
 

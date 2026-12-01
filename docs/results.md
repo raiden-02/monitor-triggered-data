@@ -25,6 +25,10 @@ unfamiliar looks (40 per kind).
 
 ![Successes on the unfamiliar test attempts](figures/unfamiliar_success.png)
 
+The last column of the figure is a method added after the first result. It is reported in
+[its own section](#one-method-added-after-the-first-result) and is not part of the planned
+comparisons.
+
 Unfamiliar test attempts passed, of 200, for seeds 1, 2, 3, 4, 5:
 
 | Policy | 4,000 expert steps | 8,000 expert steps |
@@ -159,15 +163,90 @@ How well the failure threshold separated attempts when it was set (100 attempts 
 outcome per seed): it fired in every failed attempt in every seed (39, 39, 39, 39 and 42), and
 in 1, 4, 2, 4 and 3 of the attempts that succeeded (61, 61, 61, 61 and 58).
 
+## One method added after the first result
+
+The planned result left a question open. The failure monitor recorded the most expert steps in
+surface looks, and its policy improved little there. Its expert steps begin where the monitor
+fired, so its data holds no expert steps for the first part of those attempts. Either the
+monitor picks attempts that are not worth more than others, or it picks useful attempts and the
+data kept from them is missing the part that matters.
+
+**"Failure monitor, from the start"** separates the two. The policy starts the attempt and the
+failure monitor watches it, as before. When the monitor fires, the policy's attempt is thrown
+away, the scene is set back to the same starting condition, and the expert performs the whole
+attempt from the first step. Budget, sequence of starting conditions, continued training and
+test are the same as for the planned methods. The protocol describes it in the section of the
+same name, written before the method was run on any seed.
+
+It was designed after seeing seeds 1 to 3 of the planned methods. Its comparisons are therefore
+kept apart from the planned ones.
+
+Unfamiliar test attempts passed, of 200, for seeds 1, 2, 3, 4, 5:
+
+| Policy | 4,000 expert steps | 8,000 expert steps |
+|---|---|---|
+| Whole attempts | 125, 127, 127, 115, 127 | 130, 125, 132, 124, 138 |
+| Failure monitor | 131, 126, 133, 131, 128 | 129, 124, 131, 139, 127 |
+| Failure monitor, from the start | 126, 129, 134, 128, 138 | 137, 129, 142, 137, 147 |
+
+| Comparison | Budget | Difference | Interval | Verdict | Seeds 1, 2, 3, 4, 5 |
+|---|---|---|---|---|---|
+| From the start minus Whole attempts | 4,000 | +3.4 | +0.9 to +6.0 | higher | +0.5, +1.0, +3.5, +6.5, +5.5 |
+| | 8,000 | +4.3 | +2.2 to +6.5 | higher | +3.5, +2.0, +5.0, +6.5, +4.5 |
+| From the start minus Failure monitor | 4,000 | +0.6 | -2.2 to +3.6 | no difference measured | -2.5, +1.5, +0.5, -1.5, +5.0 |
+| | 8,000 | +4.2 | +0.6 to +8.1 | higher (see below) | +4.0, +2.5, +5.5, -1.0, +10.0 |
+
+What the table says:
+
+1. **Attempts chosen by the failure monitor and recorded whole beat the plain mix of whole
+   attempts.** The difference is positive in all five seeds at both budgets, and the interval
+   with shared test attempts agrees (+0.5 to +6.5 at 4,000, +1.6 to +7.2 at 8,000). Seeds 4
+   and 5 had not been run when the method was designed. They show the largest differences at
+   4,000 and differences of +6.5 and +4.5 at 8,000.
+2. **Recording the start of the chosen attempts helps at 8,000 expert steps, and this is less
+   firm.** The planned interval is above zero. The interval with shared test attempts is -0.1
+   to +8.9, "no difference measured". At 4,000 no difference was measured.
+
+In the protocol's reading this is the first outcome: the monitor's choice of attempts is worth
+more once the attempts are whole.
+
+The gain is in the looks the monitor sends the data to. Test attempts passed over the five seeds
+at 8,000 expert steps, of 200 per kind of look:
+
+| Policy | Lighting | Surfaces | Camera | Sensor | Several at once |
+|---|---|---|---|---|---|
+| Whole attempts | 190 | 34 | 176 | 186 | 63 |
+| Failure monitor | 189 | 17 | 185 | 193 | 66 |
+| Failure monitor, from the start | 192 | 59 | 178 | 187 | 76 |
+
+Both failure monitor methods recorded about the same number of expert steps in surface looks
+over the five seeds (17,052 from the start, 17,742 from the firing step). From the start, the
+policy passed 59 of 200 surface test attempts. From the firing step, it passed 17.
+
+Expert steps over the five seeds at 8,000 per seed: 560 in the training look, 5,210 lighting,
+17,052 surfaces, 2,090 camera, 1,148 sensor, 13,940 several at once. The method started 147,
+153, 162, 150 and 171 attempts and recorded 61, 59, 61, 61 and 61 of them. The monitor fired at
+a median step of 38, 38, 53, 18 and 44. The expert finished the task in all 303 recorded
+attempts. Where "Whole attempts" recorded the same starting condition (115 attempts), the
+expert's attempt had the same length and outcome.
+
+In the training look the method equals whole attempts (972 against 970 of 1,000). It is below
+the failure monitor there by 1.1 points at 8,000 and 1.3 points at 4,000.
+
+Limits of this added result:
+
+- The method needs the scene set back to the same starting condition. A simulator does that
+  exactly and for free. A real robot cannot, and the cost of the reset and of the thrown-away
+  attempt is not counted in the budget.
+- It was not compared with the novelty monitor by plan. The counts at 8,000 are 692 against 679
+  of 1,000, and no interval is given.
+- It shows that whole attempts in the chosen looks help where the same number of steps from the
+  firing step do not. It does not show which part of the start of an attempt matters.
+
 ## What is not established
 
 - **Whether the novelty monitor is better than whole attempts.** Its mean is higher at both
   budgets and the intervals sit at the edge of zero. Five seeds do not settle it.
-- **Why the failure monitor's surface data helped so little** has not been tested. One reading
-  is that its data begins after the policy has already gone wrong, so it holds no expert steps
-  for the first part of an attempt in those looks, where whole attempts and the novelty monitor
-  do. The takeover steps and seed 4 fit this reading. They do not prove it. The protocol
-  describes one added method that tests it.
 - **Why random time falls below whole attempts** has not been tested either.
 - **The failure threshold needs 100 attempts with known outcome** that no other method uses.
 - **One task, one monitor, one simulator.** The protocol lists the extensions that would test
@@ -184,6 +263,6 @@ uv run python scripts/report_seed.py --study-seeds 1 2 3 4 5 --budget 8000
 uv run python scripts/plot_result.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
 ```
 
-The first command takes about 16 hours on one RTX 4080 SUPER and writes about 34 GB. Every
+The first command takes about 19 hours on one RTX 4080 SUPER and writes about 41 GB. Every
 number on this page is printed by the two report commands or stored in the .json files they
 write.
