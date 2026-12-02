@@ -15,6 +15,9 @@ It was written before any result existed.
 The full study is complete: five seeds, at both budgets. Full numbers, the checks and the open
 points are in [docs/results.md](docs/results.md).
 
+New to robot learning? [docs/walkthrough.md](docs/walkthrough.md) explains the study from the
+ground up, with diagrams drawn from the run files.
+
 ![Successes on the unfamiliar test attempts](docs/figures/unfamiliar_success.png)
 
 Each dot is one seed. Each policy ran the same 200 test attempts in unfamiliar looks.
@@ -50,9 +53,11 @@ uv run python scripts/run_study.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
 uv run python scripts/report_seed.py --study-seeds 1 2 3 4 5 --budget 4000
 uv run python scripts/report_seed.py --study-seeds 1 2 3 4 5 --budget 8000
 uv run python scripts/plot_result.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
+uv run python scripts/plot_walkthrough.py
 ```
 
-The reports print every table of the results page. The last command draws its figures.
+The reports print every table of the results page. The last two commands draw the figures of the
+results page and of the walkthrough.
 
 ## Licence
 
