@@ -26,14 +26,18 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import torch
 from PIL import Image
 
 from mtd.collect import ALL_METHODS
 from mtd.contract import CAMERAS, CONTROL_HZ, IMAGE_SIZE
 from mtd.dataset import ACTOR_EXPERT, AttemptInfo, DatasetReader, first_expert_step
 from mtd.looks import FAMILIES
+from mtd.monitor import RNDMonitor
+from mtd.policy.runner import BatchedPolicyRunner
+from mtd.rollout import recorded_features
 from mtd.seeds import TRAINING
-from mtd.study import FIRST_POLICY, NO_NEW_DATA, collected_name
+from mtd.study import FIRST_POLICY, NO_NEW_DATA, collected_name, monitor_path, policy_dir
 
 FIXED_CAMERA, WRIST_CAMERA = 0, 1
 TILE_WIDTH = len(CAMERAS) * IMAGE_SIZE
@@ -60,6 +64,19 @@ THRESHOLD_OF_METHOD = {
 # Monitor scores of the steps of one recorded attempt, from its images (T, cameras, H, W, 3) and
 # proprio (T, PROPRIO_DIM).
 Scorer = Callable[[np.ndarray, np.ndarray], np.ndarray]
+
+
+def first_policy_scorer(study_seed: int) -> Scorer:
+    """Scores recorded steps the way the failure monitor scored them live, on the CPU."""
+    torch.set_num_threads(1)  # one thread: float sums in the same order on every machine
+    checkpoint = policy_dir(study_seed, FIRST_POLICY) / "policy.pt"
+    runner = BatchedPolicyRunner(checkpoint, num_envs=1, device="cpu")
+    monitor = RNDMonitor.load(monitor_path(study_seed, "failure"), device="cpu")
+
+    def score(images: np.ndarray, proprio: np.ndarray) -> np.ndarray:
+        return monitor.score(recorded_features(runner, images, proprio))
+
+    return score
 
 
 @dataclass(frozen=True)

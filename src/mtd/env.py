@@ -117,6 +117,24 @@ class ArmEnv:
             goal_pos=self._goal_pos(),
         )
 
+    def largest_view_size(self) -> int:
+        """The largest `render_view` size the renderer's off-screen buffer holds as it is."""
+        context = self._env.sim._render_context_offscreen.con
+        return min(context.offWidth, context.offHeight)
+
+    def render_view(self, size: int) -> np.ndarray:
+        """The fixed camera as a `size` x `size` picture, upright, for people to watch.
+
+        It shows the scene in the current look, without the look's sensor effects. Observations
+        are unaffected: no random numbers are drawn and the off-screen buffer is never resized,
+        so `size` must not exceed `largest_view_size()`.
+        """
+        if not 0 < size <= self.largest_view_size():
+            raise ValueError(f"view size {size} outside 1 to {self.largest_view_size()}")
+        self._make_render_context_current()
+        picture = self._env.sim.render(size, size, camera_name=_FIXED_CAMERA)
+        return np.ascontiguousarray(picture[::-1])  # robosuite returns the bottom row first
+
     def close(self) -> None:
         with self._freeing_replaced_renderer():
             self._env.close()

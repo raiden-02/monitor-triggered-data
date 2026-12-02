@@ -130,6 +130,27 @@ def test_sensor_noise_repeats_from_the_seed(env):
     assert not np.array_equal(c, clean)
 
 
+def test_render_view_leaves_observations_unchanged(env):
+    look = _every_part_changed("test", seed=3)
+    actions = _actions(4)
+
+    def run(size: int | None) -> list[np.ndarray]:
+        pictures = [env.reset(6, look).images]
+        for action in actions:
+            if size is not None:
+                view = env.render_view(size)
+                assert view.shape == (size, size, 3) and view.dtype == np.uint8
+                assert view.max() > 0
+            pictures.append(env.step(action)[0].images)
+        return pictures
+
+    plain, viewed = run(None), run(env.largest_view_size())
+    for a, b in zip(plain, viewed, strict=True):
+        assert np.array_equal(a, b)
+    with pytest.raises(ValueError, match="view size"):
+        env.render_view(env.largest_view_size() + 1)
+
+
 def test_pictures_survive_garbage_collection(env):
     # Freeing an old renderer while another context is bound used to delete the live renderer's
     # buffers, making every later picture black.

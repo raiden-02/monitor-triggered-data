@@ -77,6 +77,19 @@ Then open http://localhost:8765. This command writes the data again from the run
 uv run python scripts/export_viewer.py
 ```
 
+## Video
+
+[docs/media/monitor_triggered_data.mp4](docs/media/monitor_triggered_data.mp4) shows the study
+in 30 seconds: the policy passing in the training look, failing when the surfaces change, the
+two ways of recording after the monitor fires, and the result over five seeds. The four attempts
+in it are recorded attempts of seed 1. They are replayed in the simulator to draw a larger view,
+and every replayed step is checked against the recording. This command renders the video again
+from the run files:
+
+```
+uv run python scripts/make_video.py
+```
+
 ## Licence
 
 MIT.

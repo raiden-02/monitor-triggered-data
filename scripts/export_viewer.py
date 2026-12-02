@@ -15,17 +15,12 @@ from __future__ import annotations
 
 import argparse
 
-import numpy as np
-import torch
 from plot_result import _COLORS, _LOOK_NAMES, _NAMES
 
 from mtd.looks import FAMILIES
-from mtd.monitor import RNDMonitor
-from mtd.policy.runner import BatchedPolicyRunner
-from mtd.rollout import recorded_features
 from mtd.seeds import TRAINING
-from mtd.study import FIRST_POLICY, ROOT, monitor_path, policy_dir, run_dir
-from mtd.viewer import Labels, Scorer, export
+from mtd.study import ROOT, run_dir
+from mtd.viewer import Labels, export, first_policy_scorer
 
 OUT = ROOT / "viewer" / "data"
 # Seeds 1 to 5 make up the reported study (docs/results.md).
@@ -44,19 +39,6 @@ def labels() -> Labels:
         colors=dict(_COLORS),
         looks={family: _LOOK_NAMES.get(family, family) for family in (TRAINING, *FAMILIES)},
     )
-
-
-def first_policy_scorer(study_seed: int) -> Scorer:
-    """Scores recorded steps the way the failure monitor scored them live, on the CPU."""
-    torch.set_num_threads(1)  # one thread: float sums in the same order on every machine
-    checkpoint = policy_dir(study_seed, FIRST_POLICY) / "policy.pt"
-    runner = BatchedPolicyRunner(checkpoint, num_envs=1, device="cpu")
-    monitor = RNDMonitor.load(monitor_path(study_seed, "failure"), device="cpu")
-
-    def score(images: np.ndarray, proprio: np.ndarray) -> np.ndarray:
-        return monitor.score(recorded_features(runner, images, proprio))
-
-    return score
 
 
 def main() -> None:
