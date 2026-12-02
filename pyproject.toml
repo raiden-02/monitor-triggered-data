@@ -16,6 +16,7 @@ dependencies = [
     "imageio[ffmpeg]",
     "matplotlib",
     "scipy",
+    "pillow",
 ]
 
 [dependency-groups]

@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attempt viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --rule: #e1e0d9;
+    --policy: #c9c8c0;
+    --band: #efeee8;
+    --selected: #f2f1ec;
+    --look-training: #6e7781;
+    --look-lighting: #8e6bd8;
+    --look-surfaces: #c8443a;
+    --look-camera: #1c9bb3;
+    --look-sensor: #9a7442;
+    --look-mixed: #3f4fa8;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --name-w: 132px;
+    --tile-w: 210px;
+    --tile-h: 105px;
+    --strip-w: 320px;
+    --gap: 16px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface: #141413;
+      --ink: #f2f1ec;
+      --ink-2: #a9a8a1;
+      --rule: #34332f;
+      --policy: #57564f;
+      --band: #1f1f1d;
+      --selected: #1e1e1b;
+      --look-training: #9aa3ad;
+      --look-lighting: #a98bf0;
+      --look-surfaces: #e0645a;
+      --look-camera: #3fbdd4;
+      --look-sensor: #c09a68;
+      --look-mixed: #7a86e0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --surface: #141413;
+    --ink: #f2f1ec;
+    --ink-2: #a9a8a1;
+    --rule: #34332f;
+    --policy: #57564f;
+    --band: #1f1f1d;
+    --selected: #1e1e1b;
+    --look-training: #9aa3ad;
+    --look-lighting: #a98bf0;
+    --look-surfaces: #e0645a;
+    --look-camera: #3fbdd4;
+    --look-sensor: #c09a68;
+    --look-mixed: #7a86e0;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--ink);
+    font: 14px/1.4 var(--sans);
+  }
+  main {
+    max-width: 1132px;
+    margin: 0 auto;
+    padding: 24px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px));
+  }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 14px; }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  button:disabled { cursor: default; opacity: 0.45; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  canvas { display: block; }
+  .mono { font-family: var(--mono); }
+  .error { font-family: var(--mono); }
+
+  /* Situation buttons: the first fixed-camera frame above the look kind. */
+  .situations {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 680px;
+    margin-bottom: 22px;
+  }
+  .situation { padding: 4px; display: grid; gap: 4px; justify-items: center; color: var(--ink-2); }
+  .situation[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+  .situation canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; background: var(--rule); }
+  .situation span { font-size: 12px; }
+
+  /* Every row of the stage shares these columns, so the time axis lines up in all of them. */
+  .row {
+    display: grid;
+    grid-template-columns: var(--name-w) var(--tile-w) minmax(0, 1fr) var(--strip-w);
+    column-gap: var(--gap);
+  }
+  .controls { display: grid; align-content: start; gap: 8px; padding-top: 4px; }
+  .play { width: 40px; height: 32px; padding: 0; font-size: 15px; }
+  .speeds { display: flex; gap: 4px; }
+  .speeds button { padding: 2px 6px; font: 12px var(--mono); }
+  .speeds button[aria-pressed="true"] { border-color: var(--ink); }
+  .readout { font: 12px/1.5 var(--mono); color: var(--ink-2); white-space: pre; }
+  .chart-cell { grid-column: 2 / 4; position: relative; height: 210px; touch-action: none; }
+  .chart-cell canvas, .bar-cell canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .reference { align-self: end; padding-bottom: 8px; }
+  .strip-caption { font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
+  .strip-label { font-size: 12px; margin-bottom: 3px; }
+  .strip { display: flex; align-items: start; gap: 8px; }
+  .count { font: 12px/1 var(--mono); white-space: nowrap; }
+
+  .lane { cursor: pointer; }
+  .lane[aria-current="true"] { background: var(--selected); }
+  .lane-name { align-self: center; justify-self: start; border: none; padding: 4px 6px; font-weight: 600; text-align: left; }
+  .tile { align-self: center; width: var(--tile-w); height: var(--tile-h); image-rendering: pixelated; margin: 8px 0; background: var(--rule); }
+  .bar-cell { position: relative; min-height: 34px; touch-action: none; cursor: col-resize; }
+  .lane .strip { align-self: center; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 0; font-size: 12px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Trace: where the selected method's recorded steps came from. */
+  .trace { margin-top: 30px; }
+  .trace h2 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+  .trace h2 span { color: var(--ink-2); font-weight: 400; }
+  .segments { display: flex; gap: 1px; height: 22px; }
+  .segments span { min-width: 0; }
+  .segments .current { outline: 2px solid var(--ink); outline-offset: 1px; position: relative; z-index: 1; }
+  .segment-label { position: relative; height: 20px; margin-top: 6px; font: 12px var(--mono); }
+  .segment-label span { position: absolute; white-space: nowrap; }
+  .looks { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 14px; padding: 0; list-style: none; font-size: 12px; color: var(--ink-2); }
+  .looks li { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 10px; display: inline-block; }
+  dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 18px; margin: 0; font: 12px/1.5 var(--mono); }
+  dt { color: var(--ink-2); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  footer { margin-top: 26px; font-size: 12px; color: var(--ink-2); }
+
+  @media (max-width: 960px) {
+    /* One column: name, camera tile, timeline bar, test strip. */
+    .row { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+    .controls { grid-column: 1 / -1; grid-template-columns: auto auto 1fr; align-items: center; }
+    .chart-cell { grid-column: 1 / -1; height: 190px; }
+    .reference { grid-column: 1 / -1; }
+    .lane { padding: 8px 0; border-top: 1px solid var(--rule); }
+    .lane-name { grid-column: 1 / -1; }
+    .tile { margin: 0; }
+    .bar-cell { height: 36px; }
+  }
+  @media (max-width: 560px) {
+    .situations { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .controls { grid-template-columns: auto auto; }
+    .readout { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Attempt viewer</h1>
+  <p class="error" id="error" hidden></p>
+  <div id="viewer" hidden>
+    <nav class="situations" id="situations" aria-label="Starting situation"></nav>
+
+    <section id="stage">
+      <div class="row">
+        <div class="controls">
+          <button class="play" id="play" type="button" aria-label="Play" disabled>&#9654;</button>
+          <div class="speeds" id="speeds" role="group" aria-label="Speed"></div>
+          <div class="readout" id="readout"></div>
+        </div>
+        <div class="chart-cell" id="chart-cell"><canvas id="chart" role="img"></canvas></div>
+        <div class="reference" id="reference"></div>
+      </div>
+      <div id="lanes"></div>
+    </section>
+
+    <p class="legend" id="legend"></p>
+
+    <section class="trace" id="trace">
+      <h2 id="trace-title"></h2>
+      <div class="segments" id="segments"></div>
+      <div class="segment-label" id="segment-label"></div>
+      <ul class="looks" id="looks"></ul>
+      <dl id="facts"></dl>
+    </section>
+
+    <footer id="footer"></footer>
+  </div>
+</main>
+<script>
+"use strict";
+
+const DATA_URL = "data/study.json";
+const EXPORT_COMMAND = "uv run python scripts/export_viewer.py";
+const SPEEDS = [1, 2, 4];
+const DEFAULT_LOOK = "surfaces";
+const DEFAULT_LANE = "failure_monitor";
+// Lanes whose takeover is the monitor firing, with the threshold it fired at.
+const FIRING_LANES = { novelty_monitor: "novelty_threshold", failure_monitor: "failure_threshold" };
+const RESTART_LANE = "failure_restart";
+const CAP_ROOM = 16;          // px right of the time axis, where the end caps sit
+const BAR_HEIGHT = 14;        // px of the who-moved bar
+const CELL = 5;               // px of one test-attempt cell
+const CELL_GAP = 1;
+const CELLS_PER_ROW = 40;
+const CHART_MARGIN = { top: 10, bottom: 34 };
+const SUPERSCRIPT = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+
+const view = {
+  data: null,
+  situation: null,      // the shown situation object of the data
+  laneKey: DEFAULT_LANE,
+  step: 0,
+  position: 0,          // fractional step while playing
+  playing: false,
+  clock: null,
+  speed: 1,
+  ready: false,         // the situation's five sprite sheets are decoded
+  sheets: {},           // method key -> image, for the shown situation
+  lanes: {},            // method key -> { row, name, tile, barCell, bar, strip }
+  chart: null,          // layer of the score chart
+  drawnStep: null,      // the step the moving parts show
+};
+const images = new Map(); // sheet path -> Promise<HTMLImageElement>
+const $ = (id) => document.getElementById(id);
+
+// ---- Data -------------------------------------------------------------------------------------
+
+async function loadStudy() {
+  const response = await fetch(DATA_URL);
+  if (!response.ok) throw new Error(response.statusText);
+  return response.json();
+}
+
+function loadImage(path) {
+  if (!images.has(path)) {
+    const image = new Image();
+    image.src = path;
+    images.set(path, image.decode().then(() => image));
+  }
+  return images.get(path);
+}
+
+function methodOf(key) {
+  return view.data.methods.find((method) => method.key === key);
+}
+
+function longestAttempt(situation) {
+  return Math.max(...Object.values(situation.lanes).map((lane) => lane.steps));
+}
+
+function lastStep() {
+  return longestAttempt(view.situation) - 1;
+}
+
+/** The sprite-sheet frame shown at `step`: the last frame holds the attempt's last step. */
+function frameAt(lane, step) {
+  if (step >= lane.steps - 1) return lane.frames - 1;
+  return Math.floor(step / view.data.frame_stride);
+}
+
+// ---- Drawing helpers ---------------------------------------------------------------------------
+
+function palette() {
+  const style = getComputedStyle(document.documentElement);
+  const token = (name) => style.getPropertyValue(`--${name}`).trim();
+  return {
+    surface: token("surface"), ink: token("ink"), ink2: token("ink-2"), rule: token("rule"),
+    policy: token("policy"), band: token("band"), mono: token("mono"),
+  };
+}
+
+/** A canvas sized to its box at device resolution, with an off-screen copy for its still parts. */
+function makeLayer(canvas) {
+  const box = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.round(box.width * ratio));
+  canvas.height = Math.max(1, Math.round(box.height * ratio));
+  const still = document.createElement("canvas");
+  still.width = canvas.width;
+  still.height = canvas.height;
+  const stillContext = still.getContext("2d");
+  stillContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return { canvas, context: canvas.getContext("2d"), still, stillContext, ratio, width: box.width, height: box.height };
+}
+
+/** A canvas of a fixed CSS size at device resolution, and its context in CSS pixels. */
+function fixedCanvas(width, height) {
+  const ratio = window.devicePixelRatio || 1;
+  const canvas = document.createElement("canvas");
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const context = canvas.getContext("2d");
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return { canvas, context };
+}
+
+/** Copy the still parts, then draw the moving parts on top in CSS pixels. */
+function present(layer, drawMoving) {
+  const { context, ratio } = layer;
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+  context.drawImage(layer.still, 0, 0);
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  drawMoving(context);
+}
+
+/** The shared time axis inside a canvas: `left` is where step 0 starts. */
+function timeAxis(left, width) {
+  const steps = longestAttempt(view.situation);
+  const stepWidth = (width - CAP_ROOM) / steps;
+  return { left, stepWidth, steps, x: (step) => left + step * stepWidth, center: (step) => left + (step + 0.5) * stepWidth };
+}
+
+function drawPlayhead(context, axis, height, color) {
+  const x = Math.round(axis.center(view.step)) + 0.5;
+  context.strokeStyle = color;
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(x, 0);
+  context.lineTo(x, height);
+  context.stroke();
+}
+
+function dot(context, x, y, radius, fill, ring) {
+  context.beginPath();
+  context.arc(x, y, radius, 0, 2 * Math.PI);
+  context.fillStyle = fill;
+  context.fill();
+  if (ring) {
+    context.lineWidth = 1.5;
+    context.strokeStyle = ring;
+    context.stroke();
+  }
+}
+
+function superscript(exponent) {
+  return "10" + String(exponent).split("").map((c) => SUPERSCRIPT[c]).join("");
+}
+
+/** A tick spacing in steps that leaves about 70 px between labels. */
+function tickSpacing(stepWidth) {
+  return [10, 20, 25, 50, 100, 200].find((spacing) => spacing * stepWidth >= 70) || 400;
+}
+
+// ---- Score chart -------------------------------------------------------------------------------
+
+/** Score range of every situation and both thresholds, widened to whole powers of ten. */
+function scoreDecades() {
+  const { novelty_threshold, failure_threshold } = view.data.monitor;
+  const values = view.data.situations.flatMap((s) => s.score).concat(novelty_threshold, failure_threshold);
+  return [Math.floor(Math.log10(Math.min(...values))), Math.ceil(Math.log10(Math.max(...values)))];
+}
+
+/** Where step 0 of the lanes' bars sits inside the chart canvas. */
+function chartAxis() {
+  const chartBox = view.chart.canvas.getBoundingClientRect();
+  const barBox = view.lanes[view.data.methods[0].key].bar.getBoundingClientRect();
+  return timeAxis(barBox.left - chartBox.left, barBox.width);
+}
+
+function drawChartStill() {
+  const layer = (view.chart = makeLayer($("chart")));
+  const context = layer.stillContext;
+  const colors = palette();
+  const axis = chartAxis();
+  const [low, high] = scoreDecades();
+  const top = CHART_MARGIN.top;
+  const bottom = layer.height - CHART_MARGIN.bottom;
+  const y = (score) => bottom - ((Math.log10(score) - low) / (high - low)) * (bottom - top);
+  const frame = { axis, y, top, bottom, right: axis.x(axis.steps), width: layer.width };
+  view.chart.axis = axis;
+  view.chart.y = y;
+
+  context.fillStyle = colors.band;
+  context.fillRect(axis.x(0), top, axis.x(view.data.monitor.opening_steps) - axis.x(0), bottom - top);
+  context.font = `11px ${colors.mono}`;
+  const scaleEnd = drawScoreScale(context, frame, low, high, colors);
+  drawTimeScale(context, frame, colors);
+  drawThresholds(context, frame);
+  context.fillStyle = colors.ink2;
+  context.textAlign = "left";
+  context.textBaseline = "top";
+  context.fillText("monitor score", Math.max(axis.x(view.data.monitor.opening_steps), scaleEnd) + 6, top);
+  drawScore(context, frame, colors);
+  $("chart").setAttribute("aria-label", chartDescription());
+}
+
+/** Powers of ten across the plot. Labels sit left of the axis when there is room, otherwise
+ *  inside it: above their line, except the top one, which goes below so it stays in the canvas.
+ *  Returns the x where the top label ends, so other text can start after it. */
+function drawScoreScale(context, { axis, y, right }, low, high, colors) {
+  const outside = axis.left >= 44;
+  let topLabelEnd = axis.x(0);
+  context.lineWidth = 1;
+  for (let exponent = low; exponent <= high; exponent++) {
+    const lineY = Math.round(y(10 ** exponent)) + 0.5;
+    context.strokeStyle = colors.rule;
+    context.beginPath();
+    context.moveTo(axis.x(0), lineY);
+    context.lineTo(right, lineY);
+    context.stroke();
+    const label = superscript(exponent);
+    context.fillStyle = colors.ink2;
+    if (outside) {
+      context.textAlign = "right";
+      context.textBaseline = "middle";
+      context.fillText(label, axis.x(0) - 8, lineY);
+      continue;
+    }
+    const isTop = exponent === high;
+    context.textAlign = "left";
+    context.textBaseline = isTop ? "top" : "bottom";
+    context.fillText(label, axis.x(0) + 3, isTop ? lineY + 2 : lineY - 2);
+    if (isTop) topLabelEnd = axis.x(0) + 3 + context.measureText(label).width;
+  }
+  return topLabelEnd;
+}
+
+/** Step ticks with the step and the time under each; labels at the canvas edges are aligned to
+ *  stay inside it. */
+function drawTimeScale(context, { axis, bottom, width }, colors) {
+  const spacing = tickSpacing(axis.stepWidth);
+  context.textBaseline = "top";
+  for (let step = 0; step <= axis.steps; step += spacing) {
+    const x = Math.round(axis.x(step)) + 0.5;
+    context.strokeStyle = colors.rule;
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(x, bottom);
+    context.lineTo(x, bottom + 4);
+    context.stroke();
+    context.fillStyle = colors.ink2;
+    fittedText(context, String(step), x, bottom + 6, width);
+    fittedText(context, `${+(step * view.data.seconds_per_step).toFixed(2)} s`, x, bottom + 19, width);
+  }
+}
+
+/** Text centred on `x`, or aligned to `x` from the inside when centring would cross an edge. */
+function fittedText(context, text, x, y, width) {
+  const half = context.measureText(text).width / 2;
+  if (x - half < 0) context.textAlign = "left";
+  else if (x + half > width) context.textAlign = "right";
+  else context.textAlign = "center";
+  context.fillText(text, x, y);
+}
+
+function drawThresholds(context, { axis, y, right }) {
+  for (const [key, threshold] of Object.entries(FIRING_LANES)) {
+    const color = methodOf(key).color;
+    const lineY = Math.round(y(view.data.monitor[threshold])) + 0.5;
+    context.strokeStyle = color;
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.moveTo(axis.x(0), lineY);
+    context.lineTo(right, lineY);
+    context.stroke();
+    context.fillStyle = color;
+    context.textAlign = "right";
+    context.textBaseline = "bottom";
+    context.fillText(key === "novelty_monitor" ? "novelty" : "failure", right, lineY - 3);
+  }
+}
+
+/** The score recorded during collection in ink, its continuation (scored afterwards, where the
+ *  policy kept moving the hand in another lane) thin in the secondary ink, and a dot where each
+ *  monitor fired. */
+function drawScore(context, { axis, y }, colors) {
+  const { score, score_recorded: recorded } = view.situation;
+  const line = (from, to, color, width) => {
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineJoin = "round";
+    context.beginPath();
+    for (let step = from; step < to; step++) context.lineTo(axis.center(step), y(score[step]));
+    context.stroke();
+  };
+  line(recorded - 1, score.length, colors.ink2, 1);
+  line(0, recorded, colors.ink, 1.5);
+  // Failure dot under the novelty dot: concentric when both fire at the same step.
+  for (const [key, radius] of [["failure_monitor", 5.5], ["novelty_monitor", 3.5]]) {
+    const step = view.situation.lanes[key].takeover_step;
+    if (step !== null) dot(context, axis.center(step), y(score[step]), radius, methodOf(key).color, colors.surface);
+  }
+}
+
+function chartDescription() {
+  const { lanes, score, score_recorded: recorded, seed } = view.situation;
+  const fired = Object.keys(FIRING_LANES).map((key) => {
+    const step = lanes[key].takeover_step;
+    return `${methodOf(key).name} ${step === null ? "did not fire" : `fired at step ${step}`}`;
+  });
+  const continued = score.length > recorded
+    ? ` Recorded for steps 0 to ${recorded - 1}; steps ${recorded} to ${score.length - 1} scored afterwards where the policy kept moving the hand.`
+    : "";
+  return `Monitor score per step, log scale, seed ${seed}.${continued} ${fired.join("; ")}.`;
+}
+
+function presentChart() {
+  const { axis, y } = view.chart;
+  const colors = palette();
+  present(view.chart, (context) => {
+    drawPlayhead(context, axis, view.chart.height, colors.ink);
+    const value = view.situation.score[view.step];
+    if (value !== undefined) dot(context, axis.center(view.step), y(value), 3, colors.surface, colors.ink);
+  });
+}
+
+// ---- Lanes -------------------------------------------------------------------------------------
+
+function buildLanes() {
+  const container = $("lanes");
+  for (const method of view.data.methods) {
+    const row = document.createElement("div");
+    row.className = "row lane";
+    const name = document.createElement("button");
+    name.type = "button";
+    name.className = "lane-name";
+    name.style.color = method.color;
+    name.textContent = method.name;
+    const tile = document.createElement("canvas");
+    tile.className = "tile";
+    const barCell = document.createElement("div");
+    barCell.className = "bar-cell";
+    const bar = document.createElement("canvas");
+    barCell.append(bar);
+    const strip = document.createElement("div");
+    strip.className = "strip";
+    row.append(name, tile, barCell, strip);
+    row.addEventListener("click", () => selectLane(method.key));
+    bindSeeking(barCell);
+    container.append(row);
+    view.lanes[method.key] = { row, name, tile, barCell, bar, strip };
+  }
+}
+
+function drawBarStill(method) {
+  const parts = view.lanes[method.key];
+  const lane = view.situation.lanes[method.key];
+  const layer = (parts.layer = makeLayer(parts.bar));
+  const context = layer.stillContext;
+  const colors = palette();
+  const axis = (layer.axis = timeAxis(0, layer.width));
+  const middle = layer.height / 2;
+  const top = middle - BAR_HEIGHT / 2;
+  const expertFrom = lane.takeover_step === null ? lane.steps : lane.takeover_step;
+
+  context.fillStyle = colors.policy;
+  context.fillRect(axis.x(0), top, axis.x(expertFrom) - axis.x(0), BAR_HEIGHT);
+  context.fillStyle = method.color;
+  context.fillRect(axis.x(expertFrom), top, axis.x(lane.steps) - axis.x(expertFrom), BAR_HEIGHT);
+
+  if (method.key in FIRING_LANES && lane.takeover_step !== null) {
+    dot(context, axis.center(lane.takeover_step), middle, 5, method.color, colors.surface);
+  }
+  if (method.key === RESTART_LANE && lane.fired_step !== null) {
+    const x = Math.round(axis.center(lane.fired_step)) + 0.5;
+    context.strokeStyle = colors.ink;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(x, top - 5);
+    context.lineTo(x, top + BAR_HEIGHT + 5);
+    context.stroke();
+  }
+  drawEndCap(context, axis.x(lane.steps) + 4, middle, lane.success, colors.ink);
+  parts.bar.title = barTitle(method, lane);
+}
+
+/** Passed: a filled square. Failed: a hollow square with a cross. */
+function drawEndCap(context, left, middle, passed, color) {
+  const size = 9;
+  const top = middle - size / 2;
+  context.strokeStyle = color;
+  context.fillStyle = color;
+  context.lineWidth = 1.5;
+  if (passed) {
+    context.fillRect(left, top, size, size);
+    return;
+  }
+  context.strokeRect(left + 0.75, top + 0.75, size - 1.5, size - 1.5);
+  context.beginPath();
+  context.moveTo(left, top);
+  context.lineTo(left + size, top + size);
+  context.moveTo(left + size, top);
+  context.lineTo(left, top + size);
+  context.stroke();
+}
+
+function barTitle(method, lane) {
+  const outcome = lane.success ? "passed" : "failed";
+  const recorded = lane.expert_steps > 0 ? `, ${lane.expert_steps} recorded` : "";
+  return `${method.name}: ${lane.steps} steps${recorded}, ${outcome}`;
+}
+
+function presentBar(key) {
+  const layer = view.lanes[key].layer;
+  const ink = palette().ink;
+  present(layer, (context) => drawPlayhead(context, layer.axis, layer.height, ink));
+}
+
+function drawTile(key) {
+  const { tile } = view.lanes[key];
+  const lane = view.situation.lanes[key];
+  const sheet = view.sheets[key];
+  const box = tile.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  const width = Math.round(box.width * ratio);
+  const height = Math.round(box.height * ratio);
+  if (tile.width !== width || tile.height !== height) {
+    tile.width = width;
+    tile.height = height;
+  }
+  const context = tile.getContext("2d");
+  context.clearRect(0, 0, width, height);
+  if (!sheet) return;
+  const { width: tileWidth, height: tileHeight } = view.data.tile;
+  const frame = frameAt(lane, view.step);
+  const column = frame % view.data.sheet_columns;
+  const row = Math.floor(frame / view.data.sheet_columns);
+  context.imageSmoothingEnabled = false;
+  context.drawImage(sheet, column * tileWidth, row * tileHeight, tileWidth, tileHeight, 0, 0, width, height);
+  if (view.step >= lane.steps) {
+    context.globalAlpha = 0.45;
+    context.fillStyle = palette().surface;
+    context.fillRect(0, 0, width, height);
+    context.globalAlpha = 1;
+  }
+}
+
+// ---- Test strips -------------------------------------------------------------------------------
+
+function buildStrip(container, outcomes, color) {
+  const rows = Math.ceil(outcomes.length / CELLS_PER_ROW);
+  const pitch = CELL + CELL_GAP;
+  const { canvas, context } = fixedCanvas(CELLS_PER_ROW * pitch - CELL_GAP, rows * pitch - CELL_GAP);
+  const passed = outcomes.reduce((sum, outcome) => sum + outcome, 0);
+  canvas.title = `${passed} of ${outcomes.length} test attempts passed`;
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", canvas.title);
+  const count = document.createElement("span");
+  count.className = "count";
+  count.textContent = `${passed} of ${outcomes.length}`;
+  container.replaceChildren(canvas, count);
+  const failed = palette().rule;
+  outcomes.forEach((outcome, index) => {
+    context.fillStyle = outcome ? color : failed;
+    context.fillRect((index % CELLS_PER_ROW) * pitch, Math.floor(index / CELLS_PER_ROW) * pitch, CELL, CELL);
+  });
+}
+
+function drawStrips() {
+  const { reference } = view.data;
+  const caption = document.createElement("div");
+  caption.className = "strip-caption";
+  caption.textContent = "Test attempts in this look, by the policy trained on each row's data";
+  const label = document.createElement("div");
+  label.className = "strip-label";
+  label.style.color = reference.color;
+  label.textContent = reference.name;
+  const strip = document.createElement("div");
+  strip.className = "strip";
+  $("reference").replaceChildren(caption, label, strip);
+  buildStrip(strip, view.situation.tests[reference.key], reference.color);
+  for (const method of view.data.methods) {
+    buildStrip(view.lanes[method.key].strip, view.situation.tests[method.key], method.color);
+  }
+}
+
+// ---- Trace of the selected lane ----------------------------------------------------------------
+
+function drawTrace() {
+  const method = methodOf(view.laneKey);
+  const condition = view.situation.condition;
+  const steps = document.createElement("span");
+  steps.textContent = ` ${view.data.budget.toLocaleString("en-US")} recorded expert steps, in the order collected`;
+  $("trace-title").replaceChildren(method.name, steps);
+  $("trace-title").style.color = method.color;
+
+  let start = 0;
+  let current = null;
+  const spans = method.segments.map(([index, family, steps]) => {
+    const span = document.createElement("span");
+    span.style.flex = `${steps} 1 0`;
+    span.style.background = `var(--look-${family})`;
+    span.title = `${lookName(family)}, ${steps} steps`;
+    if (index === condition) {
+      span.className = "current";
+      current = { start, steps };
+    }
+    start += steps;
+    return span;
+  });
+  $("segments").replaceChildren(...spans);
+  $("segment-label").replaceChildren(segmentLabel(current, start));
+  $("facts").replaceChildren(...facts(method));
+}
+
+/** The current segment's step range under it; near either end it aligns to the segment's outer
+ *  edge, so the text stays inside the bar's width. */
+function segmentLabel(current, total) {
+  const label = document.createElement("span");
+  if (current === null) {
+    label.textContent = "nothing recorded from this situation";
+    return label;
+  }
+  label.textContent = `steps ${current.start + 1} to ${current.start + current.steps}`;
+  const middle = ((current.start + current.steps / 2) / total) * 100;
+  if (middle < 30) label.style.left = `${(current.start / total) * 100}%`;
+  else if (middle > 70) label.style.right = `${100 - ((current.start + current.steps) / total) * 100}%`;
+  else Object.assign(label.style, { left: `${middle}%`, transform: "translateX(-50%)" });
+  return label;
+}
+
+function lookName(family) {
+  return view.data.looks.find((look) => look.key === family).name;
+}
+
+function buildLookKey() {
+  $("looks").replaceChildren(...view.data.looks.map((look) => {
+    const item = document.createElement("li");
+    const swatch = document.createElement("span");
+    swatch.className = "swatch";
+    swatch.style.background = `var(--look-${look.key})`;
+    item.append(swatch, look.name);
+    return item;
+  }));
+}
+
+/** Definition rows of the selected lane; only those that apply to its method. */
+function facts(method) {
+  const lane = view.situation.lanes[method.key];
+  const rows = [["starting situation", `seed ${view.situation.seed}`]];
+  if (method.collecting_policy_version) {
+    rows.push(["policy that moved the hand", method.collecting_policy_version]);
+  }
+  if (method.monitor_version) {
+    rows.push(["monitor", `${method.monitor_version}, threshold ${method.threshold.toPrecision(4)}`]);
+  }
+  if (method.key === RESTART_LANE) {
+    rows.push(["monitor fired", lane.fired_step === null ? "no" : `step ${lane.fired_step}, scene put back`]);
+  }
+  if (method.collecting_policy_version) {
+    rows.push(["takeover step", lane.takeover_step === null ? "none" : String(lane.takeover_step)]);
+  }
+  rows.push(
+    ["steps recorded", String(lane.expert_steps)],
+    ["dataset", method.dataset_version],
+    ["policy trained on it", `${method.trained_policy.name}, ${method.trained_policy.version}`],
+    ["unfamiliar test attempts passed", `${method.unfamiliar_passed} of ${view.data.unfamiliar_test_attempts}`],
+  );
+  return rows.flatMap(([term, value]) => {
+    const dt = document.createElement("dt");
+    dt.textContent = term;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    return [dt, dd];
+  });
+}
+
+// ---- Situations ----------------------------------------------------------------------------------
+
+function buildSituationButtons() {
+  const nav = $("situations");
+  view.data.situations.forEach((situation, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "situation";
+    const thumbnail = document.createElement("canvas");
+    thumbnail.width = thumbnail.height = view.data.tile.height;
+    const label = document.createElement("span");
+    label.textContent = lookName(situation.family);
+    button.append(thumbnail, label);
+    button.addEventListener("click", () => selectSituation(index));
+    nav.append(button);
+    loadImage(situation.lanes.whole.sheet).then((sheet) => {
+      const size = view.data.tile.height;
+      thumbnail.getContext("2d").drawImage(sheet, 0, 0, size, size, 0, 0, size, size);
+    });
+  });
+}
+
+function selectSituation(index) {
+  pause();
+  view.situation = view.data.situations[index];
+  view.ready = false;
+  view.sheets = {};
+  view.step = view.position = 0;
+  $("play").disabled = true;
+  [...$("situations").children].forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  drawStrips();
+  drawTrace();
+  redraw();
+  preloadSheets(view.situation);
+}
+
+async function preloadSheets(situation) {
+  const keys = Object.keys(situation.lanes);
+  const sheets = await Promise.all(keys.map((key) => loadImage(situation.lanes[key].sheet)));
+  if (situation !== view.situation) return;
+  keys.forEach((key, i) => { view.sheets[key] = sheets[i]; });
+  view.ready = true;
+  $("play").disabled = false;
+  render(true);
+}
+
+function markSelectedLane() {
+  for (const [key, parts] of Object.entries(view.lanes)) {
+    parts.row.setAttribute("aria-current", String(key === view.laneKey));
+    parts.name.setAttribute("aria-pressed", String(key === view.laneKey));
+  }
+}
+
+function selectLane(key) {
+  view.laneKey = key;
+  markSelectedLane();
+  drawTrace();
+}
+
+// ---- Time --------------------------------------------------------------------------------------
+
+/** Draw the moving parts for the current step; skipped when the step has not changed. */
+function render(force = false) {
+  if (!force && view.drawnStep === view.step) return;
+  view.drawnStep = view.step;
+  presentChart();
+  for (const key of Object.keys(view.lanes)) {
+    presentBar(key);
+    drawTile(key);
+  }
+  const seconds = (view.step * view.data.seconds_per_step).toFixed(2);
+  $("readout").textContent = `step ${view.step}\n${seconds} s`;
+}
+
+/** Redraw the still parts (after a resize, a theme change or a new situation), then the step. */
+function redraw() {
+  drawChartStill();
+  for (const method of view.data.methods) drawBarStill(method);
+  render(true);
+}
+
+function seek(step) {
+  view.step = Math.max(0, Math.min(lastStep(), step));
+  view.position = view.step;
+  view.clock = null;
+  render();
+}
+
+function play() {
+  if (!view.ready) return;
+  if (view.step >= lastStep()) seek(0);
+  view.playing = true;
+  view.clock = null;
+  updatePlayButton();
+  requestAnimationFrame(tick);
+}
+
+function pause() {
+  view.playing = false;
+  updatePlayButton();
+}
+
+function tick(now) {
+  if (!view.playing) return;
+  if (view.clock !== null) {
+    const stepsPerSecond = 1 / view.data.seconds_per_step;
+    view.position += ((now - view.clock) / 1000) * stepsPerSecond * view.speed;
+  }
+  view.clock = now;
+  view.step = Math.min(lastStep(), Math.floor(view.position));
+  render();
+  if (view.step >= lastStep()) pause();
+  else requestAnimationFrame(tick);
+}
+
+function updatePlayButton() {
+  const button = $("play");
+  button.innerHTML = view.playing ? "&#10074;&#10074;" : "&#9654;";
+  button.setAttribute("aria-label", view.playing ? "Pause" : "Play");
+}
+
+/** Clicking or dragging on the chart or a bar moves the playhead to the step under the pointer. */
+function bindSeeking(element) {
+  const seekTo = (event) => {
+    const bar = view.lanes[view.data.methods[0].key].bar.getBoundingClientRect();
+    const axis = timeAxis(bar.left, bar.width);
+    seek(Math.floor((event.clientX - axis.left) / axis.stepWidth));
+  };
+  element.addEventListener("pointerdown", (event) => {
+    element.setPointerCapture(event.pointerId);
+    seekTo(event);
+  });
+  element.addEventListener("pointermove", (event) => {
+    if (element.hasPointerCapture(event.pointerId)) seekTo(event);
+  });
+}
+
+function buildSpeeds() {
+  const group = $("speeds");
+  for (const speed of SPEEDS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${speed}x`;
+    button.setAttribute("aria-pressed", String(speed === view.speed));
+    button.addEventListener("click", () => {
+      view.speed = speed;
+      [...group.children].forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    });
+    group.append(button);
+  }
+}
+
+function onKey(event) {
+  if (event.key === " ") {
+    event.preventDefault();
+    if (view.playing) pause();
+    else play();
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    const size = event.shiftKey ? 10 : 1;
+    seek(view.step + (event.key === "ArrowLeft" ? -size : size));
+  }
+}
+
+// ---- Start -------------------------------------------------------------------------------------
+
+function buildLegend() {
+  const colors = palette();
+  const glyph = (draw) => {
+    const { canvas, context } = fixedCanvas(22, 14);
+    canvas.setAttribute("aria-hidden", "true");
+    draw(context);
+    return canvas;
+  };
+  const failure = methodOf("failure_monitor").color;
+  const items = [
+    [glyph((c) => { c.fillStyle = colors.policy; c.fillRect(0, 3, 22, 8); }), "policy"],
+    [glyph((c) => { c.fillStyle = failure; c.fillRect(0, 3, 22, 8); }), "expert, recorded"],
+    [glyph((c) => dot(c, 11, 7, 5, failure, colors.surface)), "monitor fired"],
+    [glyph((c) => { c.strokeStyle = colors.ink2; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 10); c.lineTo(8, 5); c.lineTo(14, 8); c.lineTo(22, 3); c.stroke(); }), "score with no takeover"],
+    [glyph((c) => { c.strokeStyle = colors.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(11, 0); c.lineTo(11, 14); c.stroke(); }), "fired, then put back"],
+    [glyph((c) => drawEndCap(c, 6, 7, true, colors.ink)), "passed"],
+    [glyph((c) => drawEndCap(c, 6, 7, false, colors.ink)), "failed"],
+  ];
+  $("legend").replaceChildren(...items.map(([canvas, text]) => {
+    const item = document.createElement("span");
+    item.append(canvas, text);
+    return item;
+  }));
+}
+
+function buildFooter() {
+  const { study_seed, study_seed_count } = view.data;
+  $("footer").textContent = `Study seed ${study_seed} of ${study_seed_count}. Results over all five seeds: docs/results.md`;
+}
+
+function showMissingData() {
+  const error = $("error");
+  error.textContent = `Data folder not found. Export it with: ${EXPORT_COMMAND}`;
+  error.hidden = false;
+}
+
+function redrawAll() {
+  if (!view.situation) return;
+  buildLegend();
+  drawStrips();
+  redraw();
+}
+
+function watchLayoutAndTheme() {
+  let width = $("stage").clientWidth;
+  new ResizeObserver(() => {
+    const now = $("stage").clientWidth;
+    if (now !== width) {
+      width = now;
+      redraw();
+    }
+  }).observe($("stage"));
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll);
+  new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  document.fonts.ready.then(redrawAll);
+}
+
+async function start() {
+  try {
+    view.data = await loadStudy();
+  } catch {
+    showMissingData();
+    return;
+  }
+  $("viewer").hidden = false;
+  buildSituationButtons();
+  buildLanes();
+  buildSpeeds();
+  buildLookKey();
+  buildLegend();
+  buildFooter();
+  bindSeeking($("chart-cell"));
+  $("play").addEventListener("click", () => (view.playing ? pause() : play()));
+  document.addEventListener("keydown", onKey);
+  markSelectedLane();
+  const surfaces = view.data.situations.findIndex((s) => s.family === DEFAULT_LOOK);
+  selectSituation(Math.max(0, surfaces));
+  watchLayoutAndTheme();
+}
+
+start();
+</script>
+</body>
+</html>

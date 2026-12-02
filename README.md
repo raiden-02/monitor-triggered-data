@@ -59,6 +59,24 @@ uv run python scripts/plot_walkthrough.py
 The reports print every table of the results page. The last two commands draw the figures of the
 results page and of the walkthrough.
 
+## Attempt viewer
+
+[viewer/index.html](viewer/index.html) replays recorded attempts. It shows one starting
+situation as the five collection methods recorded it, side by side and in step with the
+monitor's score. It also shows where each method's expert steps went and how the policy trained
+on them did on the test attempts in that look. Its data, six situations of seed 1, is in the
+repository, so the page runs without the study:
+
+```
+uv run python -m http.server --directory viewer 8765
+```
+
+Then open http://localhost:8765. This command writes the data again from the run files:
+
+```
+uv run python scripts/export_viewer.py
+```
+
 ## Licence
 
 MIT.
