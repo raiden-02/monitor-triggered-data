@@ -22,7 +22,7 @@ output goes to runs/<study_seed>/logs/<stage>.log. A failing stage is tried agai
 stops. The run also stops before a stage when the drive is nearly full. While it runs, the
 computer is kept from going to sleep (Windows only).
 
-    uv run python scripts/run_study.py --study-seeds 1 2 3 --budgets 4000 8000
+    uv run python scripts/run_study.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
     uv run python scripts/run_study.py --study-seeds 1 --budgets 4000 --dry-run
 """
 
@@ -36,7 +36,7 @@ import sys
 import time
 from pathlib import Path
 
-from mtd.collect import ADDED_METHODS, COLLECTION_METHODS
+from mtd.collect import ADDED_METHODS, PLANNED_METHODS
 from mtd.study import FIRST_POLICY, NO_NEW_DATA, RUNS, collected_name, run_dir
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -81,11 +81,11 @@ def stages(study_seed: int, budget: int) -> list[tuple[str, list[str]]]:
         ("train_first", ["train_policy.py", *seed, "--policy", FIRST_POLICY]),
         ("fit_monitor", ["fit_monitor.py", *seed]),
     ]
-    # COLLECTION_METHODS lists failure_monitor before random_time, which copies its takeovers.
-    plan += [collect_stage(method) for method in COLLECTION_METHODS]
+    # PLANNED_METHODS lists failure_monitor before random_time, which copies its takeovers.
+    plan += [collect_stage(method) for method in PLANNED_METHODS]
     plan.append((f"continue_{NO_NEW_DATA}", ["continue_policy.py", *seed]))
-    plan += [continue_stage(method) for method in COLLECTION_METHODS]
-    policies = [NO_NEW_DATA, *(collected_name(m, budget) for m in COLLECTION_METHODS)]
+    plan += [continue_stage(method) for method in PLANNED_METHODS]
+    policies = [NO_NEW_DATA, *(collected_name(m, budget) for m in PLANNED_METHODS)]
     plan += [evaluate_stage(policy) for policy in policies]
     # The added methods run after the planned ones, so the planned stages keep their order.
     for method in ADDED_METHODS:

@@ -12,7 +12,7 @@ at which the monitor fired before an expert rerun, outcomes, one row per attempt
 the file holds exactly `budget` expert steps and that exactly that many training windows are
 anchored in it. Does nothing if the .json exists.
 
-    uv run python scripts/collect_round.py --study-seed 0 --method failure_monitor --budget 4000
+    uv run python scripts/collect_round.py --study-seed 1 --method failure_monitor --budget 4000
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ from mtd.study import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--study-seed", type=int, default=0)
+    parser.add_argument("--study-seed", type=int, required=True)
     parser.add_argument("--method", choices=ALL_METHODS, required=True)
     parser.add_argument("--budget", type=int, required=True, help="expert steps to record")
     args = parser.parse_args()

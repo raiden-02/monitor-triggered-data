@@ -28,17 +28,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 from mtd.contract import CAMERAS, CONTROL_HZ, IMAGE_SIZE
 from mtd.dataset import first_expert_step
-from mtd.seeds import TRAINING
-from mtd.viewer import unfamiliar_passed
+from mtd.labels import GRID, INK, SECONDARY_INK, SURFACE
+from mtd.records import unfamiliar_count, unfamiliar_passed
 
 WIDTH, HEIGHT = 1280, 720
 FPS = 30
 HOLD_SECONDS = 0.7  # each attempt rests on its last state this long
 
-SURFACE = "#fcfcfb"
-INK = "#0b0b0b"
-SECONDARY_INK = "#52514e"
-RULE = "#e1e0d9"
 POLICY_GREY = "#c9c8c0"
 
 
@@ -91,7 +87,9 @@ SUBCAPTION_FONT = (False, 22)
 LABEL_FONT = (True, 15)
 TICK_FONT = (True, 13)
 OUTCOME_FONT = (False, 18)
+CARD_ROW_FONT = (False, 20)
 SENTENCE_FONT = (False, 24)
+FOOTNOTE_FONT = (False, 18)
 
 
 def frame_states(
@@ -136,10 +134,12 @@ class ScoreScale:
 class AttemptPanel:
     """What one attempt segment shows, besides the views and pictures of each state.
 
-    `score` holds the monitor's score of the leading steps it covers. `score_still` draws it
-    whole from the first frame, for a score of an earlier attempt. `fired_step` marks the step
-    at which the monitor fired on the chart, with a dot in `fired_color`; `stopped_step` marks on
-    the bar the step at which an earlier attempt was stopped.
+    `score` covers the first len(score) steps, the ones the monitor scored; the chart draws it up
+    to the state shown. With `score_still` the whole score is drawn from the first frame: used
+    when the score belongs to the policy's run that was put back, not to the run shown.
+    `fired_step` marks the step at which the monitor fired on the chart, with a dot in
+    `fired_color`; `stopped_step` marks on the bar the step at which the run that was put back
+    was stopped.
     """
 
     caption: str
@@ -221,7 +221,7 @@ def draw_score_chart(
     ticks = font(*TICK_FONT)
     for exponent in range(scale.low_exponent, scale.high_exponent + 1):
         y = scale.y(10.0**exponent)
-        draw.line((PLOT_LEFT, y, PLOT_RIGHT, y), fill=RULE, width=1)
+        draw.line((PLOT_LEFT, y, PLOT_RIGHT, y), fill=GRID, width=1)
         draw.text(
             (PLOT_LEFT - 8, y),
             f"10{superscript(exponent)}",
@@ -250,7 +250,7 @@ def draw_score_chart(
 
 
 def draw_actor_legend(draw: ImageDraw.ImageDraw, expert_color: str) -> None:
-    """ "policy" and "expert" swatches, right-aligned above the bar."""
+    """Swatches for the policy and the expert, right-aligned above the bar."""
     label = font(*LABEL_FONT)
     top = BAR.top - 26
     right = PLOT_RIGHT
@@ -267,7 +267,7 @@ def draw_actor_bar(draw: ImageDraw.ImageDraw, panel: AttemptPanel, state: int) -
     outcome: a filled square for passed, a crossed hollow one for failed."""
     draw_label(draw, COLUMN_LEFT, BAR.top - 26, "who moved the hand")
     draw_actor_legend(draw, panel.expert_color)
-    draw.rectangle((BAR.left, BAR.top, BAR.right - 1, BAR.bottom - 1), outline=RULE)
+    draw.rectangle((BAR.left, BAR.top, BAR.right - 1, BAR.bottom - 1), outline=GRID)
     for step in range(min(state, panel.length)):
         color = panel.expert_color if panel.actor[step] else POLICY_GREY
         left, right = step_x(step, panel.length), step_x(step + 1, panel.length)
@@ -373,6 +373,9 @@ CARD_ROWS_TOP, CARD_ROW_HEIGHT = 140, 50
 CARD_PLOT_LEFT, CARD_PLOT_RIGHT = 500, 1100
 CARD_TAG_LEFT = 390
 CARD_TEXT_TOP = 500
+SENTENCE_LINE_STEP = 40
+FOOTNOTE_GAP = 6  # between the sentences and the footnote
+FOOTNOTE_LINE_STEP = 28
 REVEAL_SECONDS = 2.0  # the rows appear one by one over this time
 
 
@@ -382,15 +385,24 @@ def points_difference(passed: Sequence[int], reference: Sequence[int], attempts:
 
 
 def card_sentences(
-    method_1: Sequence[int], method_2: Sequence[int], whole: Sequence[int], attempts: int
+    failure_monitor: Sequence[int],
+    failure_restart: Sequence[int],
+    whole: Sequence[int],
+    attempts: int,
 ) -> list[str]:
-    """The card's two sentences, in the chart's unit (mean passed of `attempts`), with the
-    second difference also in percentage points. Raises ValueError if method 2 did not pass
-    more than whole attempts, which the second sentence states."""
-    first, second, reference = (float(np.mean(passed)) for passed in (method_1, method_2, whole))
+    """The card's two sentences, in the chart's unit (mean passed of `attempts`).
+
+    The first, that the failure monitor ("Method 1") matched whole expert attempts, states the
+    study's reported result (docs/results.md); it is not derived here. The second, that
+    failure_restart ("Method 2") passed more than whole expert attempts, with the difference
+    also in percentage points, is checked: raises ValueError if it did not.
+    """
+    first, second, reference = (
+        float(np.mean(passed)) for passed in (failure_monitor, failure_restart, whole)
+    )
     if second <= reference:
-        raise ValueError(f"method 2 passed {second:.1f}, not more than whole attempts")
-    points = points_difference(method_2, whole, attempts)
+        raise ValueError(f"failure_restart passed {second:.1f}, not more than whole attempts")
+    points = points_difference(failure_restart, whole, attempts)
     matched = f"{first:.1f} against {reference:.1f} of {attempts}"
     more = f"{second - reference:.1f} more of {attempts}"
     return [
@@ -425,7 +437,7 @@ def wrap(text: str, typeface: ImageFont.FreeTypeFont, width: int) -> list[str]:
 
 def draw_card_row(draw: ImageDraw.ImageDraw, index: int, row: CardRow) -> None:
     middle = CARD_ROWS_TOP + (index + 0.5) * CARD_ROW_HEIGHT
-    draw.text((MARGIN, middle), row.name, fill=INK, font=font(False, 20), anchor="lm")
+    draw.text((MARGIN, middle), row.name, fill=INK, font=font(*CARD_ROW_FONT), anchor="lm")
     if row.tag:
         draw.text(
             (CARD_TAG_LEFT, middle),
@@ -443,7 +455,7 @@ def draw_card_row(draw: ImageDraw.ImageDraw, index: int, row: CardRow) -> None:
         (CARD_PLOT_RIGHT + 20, middle),
         f"{row.mean:.1f}",
         fill=INK,
-        font=font(False, 20),
+        font=font(*CARD_ROW_FONT),
         anchor="lm",
     )
 
@@ -467,7 +479,7 @@ def card_frame(
     ticks = font(*TICK_FONT)
     for value in range(low, high + 1, CARD_TICK):
         x = card_x(value)
-        draw.line((x, CARD_ROWS_TOP, x, bottom), fill=RULE, width=1)
+        draw.line((x, CARD_ROWS_TOP, x, bottom), fill=GRID, width=1)
         draw.text((x, bottom + 8), str(value), fill=SECONDARY_INK, font=ticks, anchor="mt")
     for index, row in enumerate(rows[:shown_rows]):
         draw_card_row(draw, index, row)
@@ -475,12 +487,12 @@ def card_frame(
         top = CARD_TEXT_TOP
         for line in lines:
             draw.text((MARGIN, top), line, fill=INK, font=font(*SENTENCE_FONT))
-            top += 40
-        note = font(False, 18)
+            top += SENTENCE_LINE_STEP
+        top += FOOTNOTE_GAP
+        note = font(*FOOTNOTE_FONT)
         for line in wrap(footnote, note, WIDTH - 2 * MARGIN):
-            top += 6
             draw.text((MARGIN, top), line, fill=SECONDARY_INK, font=note)
-            top += 22
+            top += FOOTNOTE_LINE_STEP
     return np.asarray(image)
 
 
@@ -511,7 +523,7 @@ def unfamiliar_results(
             path = runs / str(seed) / "policies" / name / "eval_test_full.json"
             conditions = json.loads(path.read_text(encoding="utf-8"))["conditions"]
             passed[name].append(unfamiliar_passed(conditions))
-            counts.add(sum(c["family"] != TRAINING for c in conditions))
+            counts.add(unfamiliar_count(conditions))
     if len(counts) != 1:
         raise ValueError(f"policies faced different numbers of unfamiliar attempts: {counts}")
     return {name: tuple(values) for name, values in passed.items()}, counts.pop()

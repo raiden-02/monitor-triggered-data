@@ -108,11 +108,12 @@ def replay(
         if not np.array_equal(obs.proprio, recording.proprio[step]):
             raise ReplayMismatch(f"hand numbers differ from the recording at step {step}")
         differences = picture_differences(obs.images, recording.images[step])
-        if differences.max() > PICTURE_TOLERANCE:
+        step_largest = int(differences.max())
+        if step_largest > PICTURE_TOLERANCE:
             raise ReplayMismatch(
-                f"pictures differ from the recording by {differences.max()} at step {step}"
+                f"pictures differ from the recording by {step_largest} at step {step}"
             )
-        largest = max(largest, int(differences.max()))
+        largest = max(largest, step_largest)
         differing += int(np.count_nonzero(differences))
         if step in view_states:
             views[step] = env.render_view(view_size)

@@ -7,13 +7,14 @@ surface by `shift` (in units of one feature's spread), as a changed room moves t
 
 import numpy as np
 import pytest
+import torch
 from scipy.stats import rankdata
 
 from mtd.monitor import (
     FiringRule,
     RNDMonitor,
-    calibrate,
     failure_threshold,
+    first_fire_step,
     fit,
     novelty_threshold,
     sustained_peak,
@@ -72,26 +73,21 @@ def test_roc_area_is_high_for_a_clear_shift_and_near_half_for_none(source, monit
     assert clear_shift > 0.95
 
 
-def test_calibration_gives_about_five_percent_false_alarms_on_fresh_familiar_data(source, monitor):
-    threshold = calibrate(monitor.score(source.sample(4000)), false_alarm_rate=0.05)
+def test_novelty_threshold_gives_about_five_percent_false_alarms_on_fresh_familiar_data(
+    source, monitor
+):
+    threshold = novelty_threshold(monitor.score(source.sample(4000)), false_alarm_rate=0.05)
     false_alarms = float((monitor.score(source.sample(8000)) > threshold).mean())
     print(f"false-alarm rate on fresh familiar steps: {false_alarms:.4f}")
     # Sampling error of a 5 percent quantile from 4,000 scores is about 0.35 points.
     assert 0.035 < false_alarms < 0.065
 
 
-def test_calibrate_threshold_is_exceeded_by_at_most_the_given_share():
-    scores = np.arange(100, dtype=float)
-    threshold = calibrate(scores, false_alarm_rate=0.05)
-    assert threshold == 94.0
-    assert (scores > threshold).sum() == 5
-
-
-def test_calibrate_rejects_bad_input():
+def test_novelty_threshold_rejects_bad_input():
     with pytest.raises(ValueError):
-        calibrate(np.array([]))
+        novelty_threshold(np.array([]), false_alarm_rate=0.05)
     with pytest.raises(ValueError):
-        calibrate(np.ones(10), false_alarm_rate=1.5)
+        novelty_threshold(np.ones(10), false_alarm_rate=1.5)
 
 
 def test_firing_rule_needs_consecutive_steps_above_the_threshold():
@@ -122,8 +118,6 @@ def test_save_and_load_round_trip(tmp_path, source, monitor):
 
 
 def test_load_rejects_a_file_whose_weights_do_not_match_its_version(tmp_path, monitor):
-    import torch
-
     path = tmp_path / "monitor.pt"
     monitor.save(path)
     saved = torch.load(path, weights_only=True)
@@ -180,6 +174,19 @@ def test_sustained_peak_is_where_the_firing_rule_stops_firing():
 
 def test_sustained_peak_of_a_short_attempt_never_fires():
     assert sustained_peak(np.ones(6), consecutive=3, opening_steps=4) == -np.inf
+
+
+@pytest.mark.parametrize(
+    ("scores", "expected"),
+    [
+        ([0, 2, 2, 2, 0], 3),
+        ([2, 2, 0, 2, 2, 0], -1),
+        ([0, 0, 0], -1),
+        ([2, 2, 2, 2], 2),
+    ],
+)
+def test_first_fire_step_needs_three_steps_in_a_row(scores, expected):
+    assert first_fire_step(np.array(scores, float), threshold=1.0, consecutive=3) == expected
 
 
 def test_novelty_threshold_is_the_lowest_with_at_most_the_given_share_firing():

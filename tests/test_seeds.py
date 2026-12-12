@@ -1,4 +1,4 @@
-"""Seed ranges never overlap, and the test list is fixed."""
+"""Seed ranges never overlap, random streams stay apart, and the test list is fixed."""
 
 from __future__ import annotations
 
@@ -9,7 +9,11 @@ import pytest
 
 from mtd.looks import FAMILIES, Look
 from mtd.seeds import (
+    EXPERT_NOISE_STREAM,
+    LOOK_STREAM,
     MAX_STUDY_SEEDS,
+    RANDOM_TIME_STREAM,
+    SENSOR_NOISE_STREAM,
     STAGE_SIZE,
     STAGES,
     TEST_SEED_START,
@@ -101,3 +105,8 @@ def test_report_names_tell_the_pilot_one_seed_and_several_seeds_apart():
     assert report_path([PILOT_SEED], 4000) == OUTPUTS / "pilot_budget4000"
     assert report_path([2], 4000) == OUTPUTS / "seed2_budget4000"
     assert report_path([1, 2, 3], 8000) == OUTPUTS / "seeds1-2-3_budget8000"
+
+
+def test_random_stream_separators_differ():
+    streams = [LOOK_STREAM, SENSOR_NOISE_STREAM, EXPERT_NOISE_STREAM, RANDOM_TIME_STREAM]
+    assert len(set(streams)) == len(streams)

@@ -29,11 +29,11 @@ import numpy as np
 from mtd.contract import ACTION_DIM, CONTROL_HZ, TASKS, PrivilegedState
 from mtd.env import ArmEnv
 from mtd.expert import ScriptedExpert
+from mtd.study import OUTPUTS
 
 HORIZON = 400
 DISTURBANCE_STEPS = (10, 150)
 DISTURBANCES = ("wander", "push", "early_grip")
-OUTPUT_DIR = Path("outputs")
 VIDEO_SEED = 0
 VIDEO_UPSCALE = 4
 # Takeover seeds are offset so their starting conditions differ from the from-reset ones.
@@ -121,7 +121,7 @@ def failure_cause(task: str, state: PrivilegedState) -> str:
     return "ran out of steps"
 
 
-def run_attempt(env: ArmEnv, seed: int, disturbance: str | None) -> dict:
+def disturbed_attempt(env: ArmEnv, seed: int, disturbance: str | None) -> dict:
     """One attempt: optional disturbance, then the expert until success or the horizon."""
     env.reset(seed)
     rng = np.random.default_rng(seed)
@@ -157,7 +157,7 @@ def run_batch(task: str, attempts: list[tuple[int, str | None]]) -> list[dict]:
     """Run several attempts on one simulator, which is costly to build."""
     env = ArmEnv(task, HORIZON)
     try:
-        return [run_attempt(env, seed, disturbance) for seed, disturbance in attempts]
+        return [disturbed_attempt(env, seed, disturbance) for seed, disturbance in attempts]
     finally:
         env.close()
 
@@ -243,16 +243,16 @@ def main() -> None:
             groups[kind] = summarise([r for r in takeover if r["disturbance"] == kind])
         report["tasks"][task] = groups
 
-    OUTPUT_DIR.mkdir(exist_ok=True)
+    OUTPUTS.mkdir(exist_ok=True)
     report["videos"] = {}
     for task in TASKS:
-        video = OUTPUT_DIR / f"expert_{task}.mp4"
-        report["videos"][str(video)] = save_video(task, video)
+        video = OUTPUTS / f"expert_{task}.mp4"
+        report["videos"][video.relative_to(OUTPUTS.parent).as_posix()] = save_video(task, video)
     report["seconds"] = round(time.perf_counter() - started, 1)
-    (OUTPUT_DIR / "expert_check.json").write_text(json.dumps(report, indent=2))
+    (OUTPUTS / "expert_check.json").write_text(json.dumps(report, indent=2))
 
     print_table(report)
-    print(f"\n{report['seconds']} s; written to {OUTPUT_DIR / 'expert_check.json'}")
+    print(f"\n{report['seconds']} s; written to outputs/expert_check.json")
 
 
 if __name__ == "__main__":

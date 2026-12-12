@@ -24,7 +24,9 @@ lighting:
 
 surfaces:
   # Each surface look repaints the table (the floor under the bins in PickPlaceCan), the bins and
-  # the object with a two-colour pattern. Pattern sets and hue bands differ between splits.
+  # the object with a two-colour pattern. The pattern sets and the hue band of the first colour
+  # differ between splits; the second colour's hue is within 0.06 of the first, so it can fall
+  # just outside the band.
   collect:
     patterns: [checker, stripes]
     hue: [0.0, 0.5]

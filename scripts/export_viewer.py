@@ -15,29 +15,23 @@ from __future__ import annotations
 
 import argparse
 
-from plot_result import _COLORS, _LOOK_NAMES, _NAMES
-
+from mtd.labels import COLORS, POLICY_NAMES, display_name, look_name
 from mtd.looks import FAMILIES
+from mtd.rescore import first_policy_scorer
 from mtd.seeds import TRAINING
 from mtd.study import ROOT, run_dir
-from mtd.viewer import Labels, export, first_policy_scorer
+from mtd.viewer import Labels, export
 
 OUT = ROOT / "viewer" / "data"
 # Seeds 1 to 5 make up the reported study (docs/results.md).
 STUDY_SEED_COUNT = 5
 
 
-def display_name(name: str) -> str:
-    """A figure label as one line starting with a capital: "Failure monitor, from the start"."""
-    line = name.replace("\n", " ")
-    return line[0].upper() + line[1:]
-
-
 def labels() -> Labels:
     return Labels(
-        names={key: display_name(name) for key, name in _NAMES.items()},
-        colors=dict(_COLORS),
-        looks={family: _LOOK_NAMES.get(family, family) for family in (TRAINING, *FAMILIES)},
+        names={policy: display_name(policy) for policy in POLICY_NAMES},
+        colors=dict(COLORS),
+        looks={family: look_name(family) for family in (TRAINING, *FAMILIES)},
     )
 
 

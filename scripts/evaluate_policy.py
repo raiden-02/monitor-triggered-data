@@ -9,7 +9,7 @@ area under the ROC curve for telling unfamiliar-look steps from training-look st
 Writes runs/<study_seed>/policies/<name>/eval_<set>[_monitor_<kind>].json; does nothing if it
 exists.
 
-    uv run python scripts/evaluate_policy.py --study-seed 0 --policy first --set test_reduced
+    uv run python scripts/evaluate_policy.py --study-seed 1 --policy whole_4000
 """
 
 from __future__ import annotations
@@ -22,8 +22,8 @@ from functools import partial
 import numpy as np
 
 from mtd.env import ArmEnv
-from mtd.evaluate import evaluate, family_summary, first_fire_step, step_auroc
-from mtd.monitor import RNDMonitor
+from mtd.evaluate import evaluate, family_summary, step_auroc
+from mtd.monitor import RNDMonitor, first_fire_step
 from mtd.policy.runner import PolicyRunner
 from mtd.policy.train import load_checkpoint
 from mtd.seeds import TRAINING
@@ -41,9 +41,9 @@ from mtd.study import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--study-seed", type=int, default=0)
+    parser.add_argument("--study-seed", type=int, required=True)
     parser.add_argument("--policy", default=FIRST_POLICY, help="folder under policies/")
-    parser.add_argument("--set", choices=CONDITION_SETS, default="test_reduced")
+    parser.add_argument("--set", choices=CONDITION_SETS, default="test_full")
     parser.add_argument("--monitor", choices=THRESHOLD_KINDS, help="score every step")
     args = parser.parse_args()
     config = load_config()

@@ -1,4 +1,4 @@
-"""Evaluation in worker processes, the firing step, the ROC area and the per-family summary."""
+"""Evaluation in worker processes, the ROC area and the per-family summary."""
 
 from __future__ import annotations
 
@@ -6,10 +6,9 @@ from functools import partial
 
 import numpy as np
 import pytest
-import torch
 
 from mtd.env import ArmEnv
-from mtd.evaluate import ConditionResult, evaluate, family_summary, first_fire_step, step_auroc
+from mtd.evaluate import ConditionResult, evaluate, family_summary, step_auroc
 from mtd.policy.runner import PolicyRunner
 from mtd.seeds import TRAINING, evaluation_conditions
 from stubs import StubEnv, StubMonitor, StubPolicy, untrained_checkpoint
@@ -38,19 +37,6 @@ def test_results_do_not_depend_on_the_number_of_workers():
 def test_worker_count_is_limited():
     with pytest.raises(ValueError):
         evaluate([], StubEnv, StubPolicy, workers=5)
-
-
-@pytest.mark.parametrize(
-    ("scores", "expected"),
-    [
-        ([0, 2, 2, 2, 0], 3),
-        ([2, 2, 0, 2, 2, 0], -1),
-        ([0, 0, 0], -1),
-        ([2, 2, 2, 2], 2),
-    ],
-)
-def test_first_fire_step_needs_three_steps_in_a_row(scores, expected):
-    assert first_fire_step(np.array(scores, float), threshold=1.0, consecutive=3) == expected
 
 
 def test_step_auroc():
@@ -84,7 +70,6 @@ def test_family_summary_counts_successes_and_firing():
 
 @pytest.mark.slow
 @pytest.mark.gpu
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device")
 def test_policy_evaluation_in_the_simulator_does_not_depend_on_workers(tmp_path):
     checkpoint = tmp_path / "policy.pt"
     untrained_checkpoint(checkpoint)

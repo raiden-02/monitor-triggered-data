@@ -1,5 +1,4 @@
-"""Continue training the first policy on the base data plus one collection run's data, or on the
-base data alone.
+"""Continue training the first policy on base data plus one collection run, or on base data alone.
 
 Every continued policy gets the same number of updates, learning rate and training seed
 (`continue` in configs/study.yaml), so the collected data is the only thing that differs between
@@ -9,8 +8,8 @@ Writes runs/<study_seed>/policies/<method>_<budget>/ (or no_new_data/): policy.p
 and train.json. Does nothing if train.json exists. Waits while other programs use more than half
 of the GPU.
 
-    uv run python scripts/continue_policy.py --study-seed 0 --method whole --budget 4000
-    uv run python scripts/continue_policy.py --study-seed 0
+    uv run python scripts/continue_policy.py --study-seed 1 --method whole --budget 4000
+    uv run python scripts/continue_policy.py --study-seed 1
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ from mtd.study import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--study-seed", type=int, default=0)
+    parser.add_argument("--study-seed", type=int, required=True)
     parser.add_argument("--method", choices=ALL_METHODS, help="omit for no new data")
     parser.add_argument("--budget", type=int, help="the collection run's budget")
     args = parser.parse_args()

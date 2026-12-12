@@ -30,9 +30,15 @@ MAX_STUDY_SEEDS = 1_000
 TEST_SEED_START = STUDY_BLOCK * MAX_STUDY_SEEDS
 TEST_SIZE_LIMIT = 100_000
 
-# Separates the random stream that draws a condition's look from every other stream seeded
-# with the same seed (expert noise, sensor noise, policy sampling).
-_LOOK_STREAM = 0x100C
+# Separators of the random streams drawn from a condition's seed. Each stream is seeded with the
+# seed and its separator together, which keeps it apart from the other streams and from those
+# seeded with the seed alone (the object's starting place, the policy's sampling). The values must
+# differ from each other. Whether a separator comes before or after the seed in its
+# `default_rng([...])` call is part of the recorded runs and must not change.
+LOOK_STREAM = 0x100C  # the look of a condition (`condition_look`)
+SENSOR_NOISE_STREAM = 0x5E7502  # sensor noise (`mtd.env.ArmEnv.reset`)
+EXPERT_NOISE_STREAM = 0xE4E7  # the expert's movement noise (`mtd.rollout.make_expert`)
+RANDOM_TIME_STREAM = 0x7A4E  # the random-time takeover (`mtd.collect.RandomTimeTakeover`)
 
 
 @dataclass(frozen=True)
@@ -63,7 +69,7 @@ def condition_look(seed: int, family: str, split: str) -> Look:
     """The look of a condition: the training look, or one drawn for `family` from `split`."""
     if family == TRAINING:
         return Look.training()
-    return sample_look(family, split, np.random.default_rng([_LOOK_STREAM, seed]))
+    return sample_look(family, split, np.random.default_rng([LOOK_STREAM, seed]))
 
 
 def grouped_conditions(

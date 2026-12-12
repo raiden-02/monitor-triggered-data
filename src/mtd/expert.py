@@ -72,6 +72,17 @@ _ALIGN_ENTER = 0.008
 _ALIGN_EXIT = 0.025
 _YAW_TOLERANCE = math.radians(10.0)
 _GRASP_Z_TOLERANCE = 0.012
+# The hand hovers at least this far above its grasp height before going down.
+_HOVER_ABOVE_GRASP = 0.05
+# Sideways moves start once the hand is within this distance below the height that clears the
+# object and the walls: the hand closes in on a target height gradually and would take long to
+# reach it exactly.
+_CLEAR_Z_SLACK = 0.02
+# The hand grips an object this far below its top, so the fingertips stay above the floor, or at
+# its centre when that is higher.
+_GRASP_BELOW_TOP = 0.03
+# The hand never grips lower than this above the surface the object rests on.
+_GRASP_ABOVE_SURFACE = 0.015
 # The fingers have to stay closed on the object this many steps before the expert lifts.
 _GRIP_SETTLE_STEPS = 6
 # How far the object may be from the point between the fingertips and still count as held.
@@ -126,9 +137,15 @@ _RELEASE_Z = 0.885
 # Half extent of the region around `goal_pos` the expert aims to drop the can into. The goal
 # quadrant is 0.195 x 0.245 m, so this keeps the can clear of its walls.
 _GOAL_HALF_EXTENT = np.array([0.06, 0.08])
+# The can counts as in the goal bin up to this far beyond the drop region on each side, which
+# still lies inside the goal quadrant.
+_IN_GOAL_MARGIN = 0.03
 _GOAL_TOP_Z = 0.92
 # Lift: hold the cube this far above the goal height so that small sagging still counts.
 _LIFT_MARGIN = 0.03
+# PickPlaceCan: the open fingers count as clear of the can once they are this much wider than
+# the widest grip.
+_RELEASED_MARGIN = 0.01
 
 
 class ScriptedExpert:
@@ -158,7 +175,7 @@ class ScriptedExpert:
         self._stuck_anchor: np.ndarray | None = None
         self._still_steps = 0
         self._unstick_steps = 0
-        self._unstick_count = 0
+        self._was_stuck = False
 
     def act(self, state: PrivilegedState) -> np.ndarray:
         """Return the next hand movement, shape (7,), every value in [-1, 1]."""
@@ -167,12 +184,12 @@ class ScriptedExpert:
 
         if held:
             target, speed, gripper = self._carry(state)
-            yaw = _yaw_of(hand_rot)  # keep the wrist still while holding the object
+            yaw = _yaw_of(hand_rot)  # keep the current heading while holding the object
         elif self.task == "PickPlaceCan" and _in_goal_bin(state):
             target, speed, gripper = self._retreat(state)
             yaw = _yaw_of(hand_rot)
         else:
-            yaw = self._grasp_yaw(state, hand_rot)
+            yaw = self._grasp_yaw(state)
             target, speed, gripper = self._approach(state, hand_rot, yaw)
 
         error = target - state.hand_pos
@@ -181,12 +198,12 @@ class ScriptedExpert:
         action = np.zeros(ACTION_DIM)
         action[:3] = _capped(_POS_GAIN * error, speed)
         turn = _rotation_error(hand_rot, yaw)
-        if self._unstick_count >= 1:
+        if self._was_stuck:
             turn = np.array([0.0, 0.0, _wrap(yaw - _yaw_of(hand_rot))])
         action[3:6] = _capped(_ROT_GAIN * turn, turn_limit)
         if self._is_stuck(state, action[:3]):
             self._unstick_steps = _UNSTICK_STEPS
-            self._unstick_count += 1
+            self._was_stuck = True
         if self._unstick_steps > 0:
             self._unstick_steps -= 1
             action[:6] = self._unstick_movement(state)
@@ -257,13 +274,15 @@ class ScriptedExpert:
             self._aligned = True
 
         grasp_z = self._grasp_height(state)
-        hover_z = max(state.object_pos[2] + geometry.hover_above_object, grasp_z + 0.05)
+        hover_z = max(
+            state.object_pos[2] + geometry.hover_above_object, grasp_z + _HOVER_ABOVE_GRASP
+        )
         target = np.array([state.object_pos[0], state.object_pos[1], hover_z])
 
         if not self._aligned:
             # Sideways moves happen only once the hand is high enough to pass over the object
             # and any wall; below that, go straight up first.
-            clear_z = min(hover_z, geometry.safe_z) - 0.02
+            clear_z = min(hover_z, geometry.safe_z) - _CLEAR_Z_SLACK
             if state.hand_pos[2] < clear_z and xy_error > _ALIGN_EXIT:
                 target[:2] = state.hand_pos[:2]
                 target[2] = max(hover_z, state.hand_pos[2])
@@ -310,7 +329,7 @@ class ScriptedExpert:
     def _retreat(self, state: PrivilegedState) -> tuple[np.ndarray, float, float]:
         """The can is in the goal bin: open the hand, then move straight up, away from it."""
         target = state.hand_pos.copy()
-        if _finger_width(state) > self._geometry.widest_grip + 0.01:
+        if _finger_width(state) > self._geometry.widest_grip + _RELEASED_MARGIN:
             target[2] = self._geometry.safe_z  # rising earlier would drag the can along
         return target, _SLOW, _OPEN
 
@@ -321,11 +340,10 @@ class ScriptedExpert:
             reach = geometry.object_radius
         else:
             reach = geometry.object_half_height
-        # Grip a little above the centre of a tall object so the fingers do not hit the floor.
-        offset = max(0.0, reach - 0.03)
-        return max(state.object_pos[2] + offset, geometry.surface_z + 0.015)
+        offset = max(0.0, reach - _GRASP_BELOW_TOP)
+        return max(state.object_pos[2] + offset, geometry.surface_z + _GRASP_ABOVE_SURFACE)
 
-    def _grasp_yaw(self, state: PrivilegedState, hand_rot: Rotation) -> float:
+    def _grasp_yaw(self, state: PrivilegedState) -> float:
         """Hand yaw for the grasp: fingers closing across the object's narrow side."""
         if self.task == "PickPlaceCan":
             if not _is_lying(state):
@@ -353,7 +371,9 @@ def _is_lying(state: PrivilegedState) -> bool:
 
 def _in_goal_bin(state: PrivilegedState) -> bool:
     """PickPlaceCan: the can is inside the goal quadrant, low enough to rest in it."""
-    inside = np.all(np.abs(state.object_pos[:2] - state.goal_pos[:2]) < _GOAL_HALF_EXTENT + 0.03)
+    inside = np.all(
+        np.abs(state.object_pos[:2] - state.goal_pos[:2]) < _GOAL_HALF_EXTENT + _IN_GOAL_MARGIN
+    )
     return bool(inside and state.object_pos[2] < _GOAL_TOP_Z)
 
 

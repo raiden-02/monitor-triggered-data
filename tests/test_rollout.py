@@ -14,12 +14,12 @@ from mtd.policy.runner import BatchedPolicyRunner, PolicyRunner
 from mtd.rollout import recorded_features, run_attempt
 from stubs import StubEnv, StubMonitor, StubPolicy, untrained_checkpoint
 
-TRAINING = Look.training()
+TRAINING_LOOK = Look.training()
 
 
 def test_expert_drives_whole_attempt_until_success():
     env = StubEnv(done_after=10)
-    attempt = run_attempt(env, 3, TRAINING, method="base", expert_noise_std=0.05)
+    attempt = run_attempt(env, 3, TRAINING_LOOK, method="base", expert_noise_std=0.05)
     assert len(attempt.actor) == 3 % 7 + 10
     assert (attempt.actor == ACTOR_EXPERT).all()
     assert attempt.info.takeover_step == 0
@@ -31,7 +31,7 @@ def test_expert_drives_whole_attempt_until_success():
 def test_attempt_ends_at_horizon_without_success():
     env = StubEnv(horizon=25, done_after=None)
     attempt = run_attempt(
-        env, 0, TRAINING, method="whole", expert_noise_std=0.0, policy=StubPolicy()
+        env, 0, TRAINING_LOOK, method="whole", expert_noise_std=0.0, policy=StubPolicy()
     )
     assert len(attempt.actor) == 25
     assert not attempt.info.success
@@ -40,9 +40,9 @@ def test_attempt_ends_at_horizon_without_success():
 
 
 def test_expert_noise_repeats_from_the_seed():
-    first = run_attempt(StubEnv(), 4, TRAINING, method="base", expert_noise_std=0.1)
-    again = run_attempt(StubEnv(), 4, TRAINING, method="base", expert_noise_std=0.1)
-    other = run_attempt(StubEnv(), 11, TRAINING, method="base", expert_noise_std=0.1)
+    first = run_attempt(StubEnv(), 4, TRAINING_LOOK, method="base", expert_noise_std=0.1)
+    again = run_attempt(StubEnv(), 4, TRAINING_LOOK, method="base", expert_noise_std=0.1)
+    other = run_attempt(StubEnv(), 11, TRAINING_LOOK, method="base", expert_noise_std=0.1)
     np.testing.assert_array_equal(first.actions, again.actions)
     assert not np.array_equal(first.actions[:5], other.actions[:5])
 
@@ -59,7 +59,7 @@ def test_takeover_hands_the_rest_of_the_attempt_to_the_expert():
     attempt = run_attempt(
         env,
         1,
-        TRAINING,
+        TRAINING_LOOK,
         method="random_time",
         expert_noise_std=0.0,
         policy=policy,
@@ -87,7 +87,7 @@ def test_monitor_scores_policy_steps_and_feeds_the_takeover_rule():
     attempt = run_attempt(
         env,
         2,
-        TRAINING,
+        TRAINING_LOOK,
         method="failure_monitor",
         expert_noise_std=0.0,
         policy=policy,
@@ -107,7 +107,7 @@ def test_embed_is_called_before_act_for_the_same_step():
     run_attempt(
         StubEnv(done_after=5),
         0,
-        TRAINING,
+        TRAINING_LOOK,
         method="failure_monitor",
         expert_noise_std=0.0,
         policy=policy,
@@ -122,7 +122,7 @@ def test_monitor_without_threshold_records_nan_threshold():
     attempt = run_attempt(
         StubEnv(done_after=3),
         0,
-        TRAINING,
+        TRAINING_LOOK,
         method="failure_monitor",
         expert_noise_std=0.0,
         policy=StubPolicy(),
@@ -137,7 +137,7 @@ def test_takeover_or_monitor_without_policy_is_refused():
         run_attempt(
             StubEnv(),
             0,
-            TRAINING,
+            TRAINING_LOOK,
             method="failure_monitor",
             expert_noise_std=0.0,
             monitor=StubMonitor(),
@@ -146,7 +146,7 @@ def test_takeover_or_monitor_without_policy_is_refused():
         run_attempt(
             StubEnv(),
             0,
-            TRAINING,
+            TRAINING_LOOK,
             method="failure_monitor",
             expert_noise_std=0.0,
             takeover=lambda step, score: True,
@@ -157,7 +157,7 @@ def test_recorded_attempt_round_trips_through_the_dataset(tmp_path):
     attempt = run_attempt(
         StubEnv(horizon=30, done_after=12),
         5,
-        TRAINING,
+        TRAINING_LOOK,
         method="failure_monitor",
         expert_noise_std=0.05,
         policy=StubPolicy(),
@@ -203,7 +203,7 @@ def test_recorded_features_match_live_embed(tmp_path):
 def test_expert_and_takeover_in_the_simulator():
     env = ArmEnv("PickPlaceCan", horizon=400)
     try:
-        whole = run_attempt(env, 0, TRAINING, method="base", expert_noise_std=0.05)
+        whole = run_attempt(env, 0, TRAINING_LOOK, method="base", expert_noise_std=0.05)
         assert whole.info.success and whole.info.takeover_step == 0
         assert whole.images.shape[1:] == (len(CAMERAS), IMAGE_SIZE, IMAGE_SIZE, 3)
 
@@ -214,7 +214,7 @@ def test_expert_and_takeover_in_the_simulator():
         taken = run_attempt(
             env,
             0,
-            TRAINING,
+            TRAINING_LOOK,
             method="random_time",
             expert_noise_std=0.05,
             policy=StillPolicy(),

@@ -1,5 +1,5 @@
-"""The viewer export: sheet layout, score prefixes and their continuation, takeover checks,
-budget segments, and a full export from a small synthetic run folder."""
+"""The viewer export: sheet layout, takeover checks, budget segments, the lane that is scored
+again, and a full export from a small synthetic run folder."""
 
 from __future__ import annotations
 
@@ -21,19 +21,16 @@ from mtd.viewer import (
     TILE_WIDTH,
     Labels,
     budget_segments,
-    check_same_start,
     checked_takeover,
     export,
     frame_steps,
-    joined_score,
     longest_policy_lane,
-    score_prefix,
     sprite_sheet,
 )
 
 BUDGET = 12
 SEEDS = (100, 101)
-FAMILIES = ("training", "surfaces")
+CONDITION_FAMILIES = ("training", "surfaces")
 NOVELTY, FAILURE = 0.004, 0.008
 # Per method, per condition: (attempt length, takeover step, fired step). Every method's expert
 # steps add up to BUDGET.
@@ -107,7 +104,7 @@ def write_json(path, data) -> None:
     path.write_text(json.dumps(data))
 
 
-def make_run(root, plan=PLAN):
+def make_run(root):
     """A run folder in the study's layout with two conditions collected by every method."""
     run = root / "run"
     write_json(
@@ -134,7 +131,7 @@ def make_run(root, plan=PLAN):
             {"policy_version": f"{name}-p", "conditions": tests},
         )
     (run / "collect").mkdir()
-    for method, attempts in plan.items():
+    for method, attempts in PLAN.items():
         stem = run / "collect" / collected_name(method, BUDGET)
         with DatasetWriter(stem.with_suffix(".hdf5"), f"{stem.name}-v", {}) as writer:
             for condition, spec in enumerate(attempts):
@@ -147,7 +144,7 @@ def make_run(root, plan=PLAN):
         summary["attempts"] = [
             {
                 "seed": SEEDS[condition],
-                "family": FAMILIES[condition],
+                "family": CONDITION_FAMILIES[condition],
                 "takeover_step": takeover,
                 "expert_steps": 0 if takeover < 0 else length - takeover,
             }
@@ -200,15 +197,6 @@ def test_sprite_sheet_puts_cameras_side_by_side_row_by_row():
     assert (sheet[TILE_HEIGHT:, 3 * TILE_WIDTH :] == 0).all()  # unused tiles of the last row
 
 
-def test_score_prefix_stops_at_the_first_missing_step():
-    nan = np.nan
-    np.testing.assert_array_equal(score_prefix(np.array([1.0, 2.0, nan, nan])), [1.0, 2.0])
-    np.testing.assert_array_equal(score_prefix(np.array([1.0, 2.0])), [1.0, 2.0])
-    assert score_prefix(np.array([nan, nan])).size == 0
-    with pytest.raises(ValueError, match="resumes"):
-        score_prefix(np.array([1.0, nan, 2.0]))
-
-
 def test_takeover_is_derived_from_the_actor_column_and_checked():
     assert checked_takeover(np.array([0, 0, 1, 1], np.uint8), 2) == 2
     assert checked_takeover(np.array([1, 1], np.uint8), 0) == 0
@@ -223,24 +211,17 @@ def test_budget_segments_list_recording_attempts_and_add_up_to_the_budget():
         {"family": "surfaces", "expert_steps": 5},
         {"family": "mixed", "expert_steps": 7},
     ]
-    assert budget_segments(attempts, 12) == [[1, "surfaces", 5], [2, "mixed", 7]]
+    assert budget_segments(attempts, 12) == [(1, "surfaces", 5), (2, "mixed", 7)]
     with pytest.raises(ValueError, match="add up to 12, not the budget 13"):
         budget_segments(attempts, 13)
 
 
-def test_same_start_is_required_of_every_method():
-    check_same_start({"whole": (1, {"a": 1}), "random_time": (1, {"a": 1})})
-    with pytest.raises(ValueError, match="start differently"):
-        check_same_start({"whole": (1, {"a": 1}), "random_time": (2, {"a": 1})})
-    with pytest.raises(ValueError, match="start differently"):
-        check_same_start({"whole": (1, {"a": 1}), "random_time": (1, {"a": 2})})
-
-
-def test_export_writes_what_the_page_needs(tmp_path):
+def test_export_writes_the_study_json_and_sprite_sheets(tmp_path):
     out = tmp_path / "viewer" / "data"
     study = run_export(make_run(tmp_path), out)
-    assert json.loads((out / STUDY_FILE).read_text()) == study
-    assert str(tmp_path) not in (out / STUDY_FILE).read_text()
+    text = (out / STUDY_FILE).read_text(encoding="utf-8")
+    assert text == json.dumps(study, separators=(",", ":"), ensure_ascii=False) + "\n"
+    assert str(tmp_path) not in text
     assert [m["key"] for m in study["methods"]] == list(ALL_METHODS)
     assert all(sum(s[2] for s in m["segments"]) == BUDGET for m in study["methods"])
     assert "collecting_policy_version" not in study["methods"][0]
@@ -281,17 +262,6 @@ def test_longest_policy_lane_skips_expert_reruns():
     assert longest_policy_lane(lanes) == "random_time"
     lanes["failure_restart"] = {"steps": 90, "takeover_step": None, "fired_step": None}
     assert longest_policy_lane(lanes) == "failure_restart"
-
-
-def test_joined_score_keeps_recorded_values_and_checks_the_overlap():
-    recorded = np.array([1.0, 2.0, 3.0], np.float32)
-    series, difference = joined_score(recorded, np.array([1.0, 2.0002, 3.0, 4.0, 5.0]))
-    np.testing.assert_array_equal(series, [1.0, 2.0, 3.0, 4.0, 5.0])  # recorded 2.0 kept
-    assert difference == pytest.approx(1e-4)
-    series, _ = joined_score(recorded, np.array([1.0, 2.0]))  # nothing past the recording
-    np.testing.assert_array_equal(series, [1.0, 2.0, 3.0])
-    with pytest.raises(ValueError, match="differs from the recorded one"):
-        joined_score(recorded, np.array([1.0, 2.01, 3.0, 4.0]))
 
 
 def test_export_rejects_a_score_that_does_not_match_the_recording(tmp_path):

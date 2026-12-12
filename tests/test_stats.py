@@ -1,3 +1,5 @@
+"""Bootstrap and Wilson confidence intervals for success rates and paired differences."""
+
 import numpy as np
 import pytest
 
@@ -5,7 +7,6 @@ from mtd.stats import (
     NO_DIFFERENCE,
     paired_difference,
     success_rate,
-    success_rates,
     wilson_interval,
 )
 
@@ -124,13 +125,12 @@ def test_all_successes_or_all_failures(value):
     assert opposite.verdict == ("higher" if value else "lower")
 
 
-def test_success_rates_per_method():
-    rng = np.random.default_rng(6)
-    outcomes = np.stack([rng.random((SEEDS, ATTEMPTS)) < p for p in (0.2, 0.5, 0.8)])
-    rates = success_rates(outcomes, resamples=2000)
-    for rate, method in zip(rates, outcomes, strict=True):
-        assert rate.estimate == method.mean()
-        assert rate.low < rate.estimate < rate.high
+@pytest.mark.parametrize("chance", [0.2, 0.5, 0.8])
+def test_success_rate_interval_contains_the_estimate(chance):
+    outcomes = np.random.default_rng(6).random((SEEDS, ATTEMPTS)) < chance
+    rate = success_rate(outcomes, resamples=2000)
+    assert rate.estimate == outcomes.mean()
+    assert rate.low < rate.estimate < rate.high
 
 
 def test_wilson_interval_known_values():
@@ -150,7 +150,7 @@ def test_wilson_interval_edges_stay_inside_zero_one_with_width():
         wilson_interval(3, 2)
 
 
-def test_inputs_are_checked():
+def test_paired_difference_rejects_non_boolean_and_mismatched_inputs():
     with pytest.raises(TypeError):
         paired_difference(np.ones((2, 3)), np.ones((2, 3)))
     with pytest.raises(ValueError):

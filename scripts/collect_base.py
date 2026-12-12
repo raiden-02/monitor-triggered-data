@@ -3,7 +3,7 @@
 Seeds are tried in order from the study seed's base block. Attempts that fail are discarded and
 counted. Writes runs/<study_seed>/base.hdf5 and base.json; does nothing if base.json exists.
 
-    uv run python scripts/collect_base.py --study-seed 0
+    uv run python scripts/collect_base.py --study-seed 1
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ def _expert_attempt(seed: int, noise_std: float) -> Attempt:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--study-seed", type=int, default=0)
+    parser.add_argument("--study-seed", type=int, required=True)
     args = parser.parse_args()
     config = load_config()
     base = config["base"]

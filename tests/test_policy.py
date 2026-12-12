@@ -14,7 +14,6 @@ from mtd.policy.scheduler import NoiseScheduler
 from mtd.policy.train import TrainConfig, load_checkpoint, read_loss_log, train
 
 gpu = pytest.mark.gpu
-needs_cuda = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA device")
 
 # A small U-Net keeps the tests quick; the picture encoders are the full ResNet-18s.
 TINY = PolicyConfig(down_dims=(32, 64, 128), step_embed_dim=32)
@@ -70,7 +69,17 @@ def synthetic_attempt(rng: np.random.Generator, length: int, seed: int) -> tuple
     p = rng.uniform(-1, 1, PROPRIO_DIM).astype(np.float32)
     action = np.array([v, p[0], -v, 0.5 * p[1], 0.2, -0.2, 0.0], np.float32)
     attempt = Attempt(
-        info=AttemptInfo(seed, {}, "whole", "", "", float("nan"), 0, True, "Lift"),
+        info=AttemptInfo(
+            seed=seed,
+            look={},
+            method="whole",
+            policy_version="",
+            monitor_version="",
+            threshold=float("nan"),
+            takeover_step=0,
+            success=True,
+            task="Lift",
+        ),
         images=images,
         proprio=np.tile(p, (length, 1)),
         actions=np.tile(action, (length, 1)),
@@ -100,7 +109,6 @@ def overfit(tmp_path_factory):
 
 
 @gpu
-@needs_cuda
 def test_overfit_uses_pictures_and_proprio(overfit):
     checkpoint, attempts = overfit
     runner = BatchedPolicyRunner(checkpoint, num_envs=len(attempts))
@@ -120,7 +128,6 @@ def test_overfit_uses_pictures_and_proprio(overfit):
 
 
 @gpu
-@needs_cuda
 def test_checkpoint_continue_records_lineage(tmp_path):
     write_synthetic(tmp_path / "a.hdf5", "v-a", attempts=3, seed=1)
     write_synthetic(tmp_path / "b.hdf5", "v-b", attempts=3, seed=2)
@@ -160,7 +167,6 @@ def random_observations(steps: int, envs: int, seed: int) -> list[tuple[np.ndarr
 
 
 @gpu
-@needs_cuda
 def test_runner_replans_every_eight_steps(overfit):
     runner = PolicyRunner(overfit[0])
     runner.reset(seed=0)
@@ -172,7 +178,6 @@ def test_runner_replans_every_eight_steps(overfit):
 
 
 @gpu
-@needs_cuda
 def test_batched_runner_agrees_with_single_runner(overfit):
     seeds = [11, 12, 13]
     observations = random_observations(12, len(seeds), seed=1)
@@ -181,7 +186,7 @@ def test_batched_runner_agrees_with_single_runner(overfit):
     batched_actions = np.stack([batched.act(images, proprio) for images, proprio in observations])
     for env, seed in enumerate(seeds):
         single = PolicyRunner(overfit[0])
-        for repeat in range(2):  # the same seed replays the same attempt
+        for _ in range(2):  # the same seed replays the same attempt
             single.reset(seed)
             actions = np.stack([single.act(Obs(i[env], p[env])) for i, p in observations])
             # Kernels for different batch sizes sum in different orders, hence the tolerance.
@@ -189,7 +194,6 @@ def test_batched_runner_agrees_with_single_runner(overfit):
 
 
 @gpu
-@needs_cuda
 def test_embed_reads_history_without_changing_it(overfit):
     observations = [Obs(i[0], p[0]) for i, p in random_observations(10, 1, seed=2)]
     plain, probed = PolicyRunner(overfit[0]), PolicyRunner(overfit[0])

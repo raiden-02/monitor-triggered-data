@@ -1,9 +1,9 @@
 """The study's numbers: success rates and differences between methods, with 95 percent intervals.
 
-Outcomes are a boolean array of shape (methods, seeds, attempts). `outcomes[m, s, i]` is True
-when the policy trained by method m in seed s succeeded on test attempt i. Test attempt i starts
-from the same object position and look for every method and seed, so two methods can be compared
-attempt by attempt ("paired").
+The outcomes of one method are a boolean array of shape (seeds, attempts). `outcomes[s, i]` is
+True when the policy the method trained in seed s succeeded on test attempt i. Test attempt i
+starts from the same object position and look for every method and seed, so two methods can be
+compared attempt by attempt ("paired").
 
 Where the uncertainty comes from, and so what the bootstrap resamples:
 
@@ -90,12 +90,6 @@ def success_rate(outcomes: np.ndarray, seed: int = 0, resamples: int = 10_000) -
     values = _as_outcomes(outcomes, ndim=2).astype(np.float64)
     boot = _bootstrap_means(values, seed, resamples)
     return _percentile_interval(values.mean(), boot)
-
-
-def success_rates(outcomes: np.ndarray, seed: int = 0, resamples: int = 10_000) -> list[Interval]:
-    """`success_rate` for every method in outcomes of shape (methods, seeds, attempts)."""
-    outcomes = _as_outcomes(outcomes, ndim=3)
-    return [success_rate(method, seed, resamples) for method in outcomes]
 
 
 def paired_difference(

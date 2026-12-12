@@ -180,7 +180,7 @@ Seed 0, on which this was seen, became the pilot and is excluded from reported c
 The pilot seed ran all four methods at the 4,000 budget, and "Whole attempts" also at 8,000 and
 16,000 expert steps. Successes on the 200 unfamiliar test attempts:
 
-| Policy | Unfamiliar | Lighting | Surfaces | Mixed |
+| Policy | Unfamiliar | Lighting | Surfaces | Several at once |
 |---|---|---|---|---|
 | No new data | 106 | 24 of 40 | 1 of 40 | 6 of 40 |
 | Whole attempts, 4,000 | 125 | 38 | 2 | 10 |
@@ -206,7 +206,8 @@ What this showed, and what was decided:
    Decision: the look ranges and the test list stay as they are.
 3. Success did not grow from 8,000 to 16,000 expert steps. Decision: the budgets stay at 4,000
    and 8,000, and continued training stays at 10,000 updates.
-4. "Failure monitor" spent 3,363 of its 4,000 expert steps in surface and mixed looks, the two
+4. "Failure monitor" spent 3,363 of its 4,000 expert steps in surface looks and looks with
+   several changes at once, the two
    kinds the policy fails in, and took over at a median of step 70. Its data therefore holds no
    expert steps for the first part of an attempt in those looks. Section 6 now also reports the
    takeover step and the division of expert steps over the kinds of look.

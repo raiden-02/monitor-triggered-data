@@ -10,8 +10,8 @@ five attempts of a situation differ only in who moved the hand and when.
 
 Score: the monitor scored the policy only until the expert took over. The lane in which the
 policy moved the hand longest is scored again from its recorded pictures and hand numbers (a
-`Scorer`), so the chart can show the score past the takeover. The recorded values are kept, and
-the computed ones must agree with them on every step both cover.
+`mtd.rescore.Scorer`), so the chart can show the score past the takeover. The recorded values are
+kept, and the computed ones must agree with them on every step both cover.
 
 Sprite sheet: one tile per shown step, `SHEET_COLUMNS` tiles per row, filled row by row. A tile
 holds the fixed camera on the left and the wrist camera on the right.
@@ -20,24 +20,22 @@ holds the fixed camera on the left and the wrist camera on the right.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-import torch
 from PIL import Image
 
 from mtd.collect import ALL_METHODS
 from mtd.contract import CAMERAS, CONTROL_HZ, IMAGE_SIZE
 from mtd.dataset import ACTOR_EXPERT, AttemptInfo, DatasetReader, first_expert_step
 from mtd.looks import FAMILIES
-from mtd.monitor import RNDMonitor
-from mtd.policy.runner import BatchedPolicyRunner
-from mtd.rollout import recorded_features
+from mtd.records import unfamiliar_count, unfamiliar_passed
+from mtd.rescore import Scorer, check_same_start, joined_score, score_prefix
 from mtd.seeds import TRAINING
-from mtd.study import FIRST_POLICY, NO_NEW_DATA, collected_name, monitor_path, policy_dir
+from mtd.study import FIRST_POLICY, NO_NEW_DATA, collected_name
 
 FIXED_CAMERA, WRIST_CAMERA = 0, 1
 TILE_WIDTH = len(CAMERAS) * IMAGE_SIZE
@@ -45,38 +43,22 @@ TILE_HEIGHT = IMAGE_SIZE
 SHEET_COLUMNS = 20
 SCORE_DIGITS = 5  # significant digits kept of each monitor score
 STUDY_FILE = "study.json"
-# The policy whose method holds the monitor score of a situation, and the one whose score must
-# agree with it up to its own takeover: both run the same score network.
+# The chart shows the recorded scores of a situation's failure_monitor attempt. The recorded
+# scores of its novelty_monitor attempt must be their start: both monitors run one score network
+# and differ only in their threshold, and both watched the same policy from the same start.
 SCORE_METHOD = "failure_monitor"
 SCORE_CHECK_METHOD = "novelty_monitor"
-# Largest relative difference allowed between a recorded score and the same step scored again.
-SCORE_TOLERANCE = 1e-3
-# Lanes in which the policy may move the hand without a monitor-chosen restart replacing it.
+# Lanes in which the policy can move the hand: every method but `whole`, whose expert moves it
+# from the first step.
 POLICY_LANES = ("novelty_monitor", "failure_monitor", "random_time", "failure_restart")
-# The collection methods whose monitor fired at their threshold, by threshold kind.
+# The threshold kind of each collection method that a monitor drives.
 THRESHOLD_OF_METHOD = {
     "novelty_monitor": "novelty",
     "failure_monitor": "failure",
     "failure_restart": "failure",
 }
-
-
-# Monitor scores of the steps of one recorded attempt, from its images (T, cameras, H, W, 3) and
-# proprio (T, PROPRIO_DIM).
-Scorer = Callable[[np.ndarray, np.ndarray], np.ndarray]
-
-
-def first_policy_scorer(study_seed: int) -> Scorer:
-    """Scores recorded steps the way the failure monitor scored them live, on the CPU."""
-    torch.set_num_threads(1)  # one thread: float sums in the same order on every machine
-    checkpoint = policy_dir(study_seed, FIRST_POLICY) / "policy.pt"
-    runner = BatchedPolicyRunner(checkpoint, num_envs=1, device="cpu")
-    monitor = RNDMonitor.load(monitor_path(study_seed, "failure"), device="cpu")
-
-    def score(images: np.ndarray, proprio: np.ndarray) -> np.ndarray:
-        return monitor.score(recorded_features(runner, images, proprio))
-
-    return score
+# One budget segment: [condition index, look family, expert steps]; a JSON array on the page.
+Segment = tuple[int, str, int]
 
 
 @dataclass(frozen=True)
@@ -120,21 +102,6 @@ def write_webp(sheet: np.ndarray, path: Path, quality: int) -> None:
     Image.fromarray(sheet).save(path, "WEBP", quality=quality, method=6)
 
 
-def score_prefix(scores: np.ndarray) -> np.ndarray:
-    """The scores before the first NaN: the steps at which the monitor scored the policy.
-
-    The monitor scores only while the policy moves the hand, and the expert, once it takes over,
-    drives to the end; a score after a NaN means the file is not laid out that way.
-    """
-    missing = np.flatnonzero(np.isnan(scores))
-    if missing.size == 0:
-        return scores
-    end = int(missing[0])
-    if not np.isnan(scores[end:]).all():
-        raise ValueError(f"monitor score resumes after the first missing step {end}")
-    return scores[:end]
-
-
 def policy_steps(lane: Mapping[str, Any]) -> int:
     """Number of leading steps in which the policy moved the hand in one exported lane."""
     if lane["takeover_step"] is not None:
@@ -156,22 +123,6 @@ def longest_policy_lane(lanes: Mapping[str, Mapping[str, Any]]) -> str:
     return max(candidates, key=lambda method: policy_steps(lanes[method]))
 
 
-def joined_score(recorded: np.ndarray, computed: np.ndarray) -> tuple[np.ndarray, float]:
-    """The recorded scores, continued by the computed ones past their end.
-
-    Returns the series and the largest relative difference on the steps both cover. Raises
-    ValueError if it exceeds `SCORE_TOLERANCE`: the two would not be the same policy attempt.
-    """
-    overlap = min(len(recorded), len(computed))
-    expected = recorded[:overlap].astype(np.float64)
-    differences = np.abs(computed[:overlap] - expected) / np.abs(expected)
-    largest = float(differences.max(initial=0.0))
-    if largest > SCORE_TOLERANCE:
-        step = int(differences.argmax())
-        raise ValueError(f"computed score differs from the recorded one by {largest:.2e} at {step}")
-    return np.concatenate([recorded.astype(np.float64), computed[len(recorded) :]]), largest
-
-
 def significant(values: np.ndarray, digits: int = SCORE_DIGITS) -> list[float]:
     """Plain floats rounded to `digits` significant digits."""
     return [float(f"{value:.{digits}g}") for value in values]
@@ -188,11 +139,11 @@ def checked_takeover(actor: np.ndarray, stored: int) -> int | None:
     return None if derived < 0 else derived
 
 
-def budget_segments(attempts: Sequence[Mapping[str, Any]], budget: int) -> list[list]:
-    """`[condition index, family, expert steps]` per attempt that recorded expert steps, in
-    collection order. Raises ValueError unless they add up to `budget`."""
+def budget_segments(attempts: Sequence[Mapping[str, Any]], budget: int) -> list[Segment]:
+    """One `Segment` per attempt that recorded expert steps, in collection order. Raises
+    ValueError unless they add up to `budget`."""
     segments = [
-        [index, attempt["family"], attempt["expert_steps"]]
+        (index, attempt["family"], attempt["expert_steps"])
         for index, attempt in enumerate(attempts)
         if attempt["expert_steps"] > 0
     ]
@@ -202,21 +153,9 @@ def budget_segments(attempts: Sequence[Mapping[str, Any]], budget: int) -> list[
     return segments
 
 
-def check_same_start(starts: Mapping[str, tuple[int, dict]]) -> None:
-    """Raises ValueError unless every method's attempt has the same `(seed, look)`."""
-    if len({json.dumps(start, sort_keys=True) for start in starts.values()}) > 1:
-        seeds = {method: seed for method, (seed, _) in starts.items()}
-        raise ValueError(f"the attempts of one situation start differently: seeds {seeds}")
-
-
 def outcomes_in_look(conditions: Sequence[Mapping[str, Any]], family: str) -> list[int]:
     """1 per passed, 0 per failed test attempt in look `family`, in file order."""
     return [int(c["success"]) for c in conditions if c["family"] == family]
-
-
-def unfamiliar_passed(conditions: Sequence[Mapping[str, Any]]) -> int:
-    """Number of passed test attempts outside the training look."""
-    return sum(bool(c["success"]) for c in conditions if c["family"] != TRAINING)
 
 
 def _read_json(path: Path) -> dict:
@@ -281,6 +220,8 @@ def _lane(
     if expert_steps != listed["expert_steps"]:
         raise ValueError(f"{method} attempt {condition}: expert step count differs between files")
     steps = frame_steps(len(actor), every)
+    # Built in two parts only to keep the page's key order, with the optional `fired_step` between
+    # `takeover_step` and `success`.
     lane: dict[str, Any] = {
         "steps": len(actor),
         "takeover_step": checked_takeover(actor, info.takeover_step),
@@ -304,11 +245,8 @@ def _situation_score(
     scorer: Scorer,
 ) -> tuple[np.ndarray, float]:
     """The policy's score over its longest stretch in one situation, and the largest relative
-    difference from the recorded scores.
-
-    Both monitor methods recorded the same score network's values, so the novelty method's must
-    be the start of the failure method's.
-    """
+    difference from the recorded scores. Raises ValueError unless the recorded scores of
+    `SCORE_CHECK_METHOD` are the start of those of `SCORE_METHOD`."""
     score, check = recorded[SCORE_METHOD], recorded[SCORE_CHECK_METHOD]
     if len(check) > len(score) or not np.array_equal(check, score[: len(check)]):
         raise ValueError(f"condition {condition}: the two monitors scored differently")
@@ -318,6 +256,112 @@ def _situation_score(
     images = readers[source].array(name, "images")[:moved]
     computed = scorer(images, readers[source].array(name, "proprio")[:moved])
     return joined_score(score, computed)
+
+
+def _tested_policies(run: Path, budget: int) -> dict[str, tuple[dict, dict]]:
+    """The training and test files of the policy given no new data and of the policy trained on
+    each method's data, by key. Raises ValueError unless all were tested on the same list."""
+    policies = {
+        NO_NEW_DATA: _policy_files(run, NO_NEW_DATA),
+        **{m: _policy_files(run, collected_name(m, budget)) for m in ALL_METHODS},
+    }
+    test_order = {key: [c["seed"] for c in ev["conditions"]] for key, (_, ev) in policies.items()}
+    if len({json.dumps(order) for order in test_order.values()}) > 1:
+        raise ValueError("the policies were tested on different condition lists")
+    return policies
+
+
+def _check_readers(readers: Mapping[str, DatasetReader], summaries: Mapping[str, dict]) -> None:
+    """Raises ValueError unless each method's data file and summary describe the same data."""
+    for method, reader in readers.items():
+        if reader.version_id != summaries[method]["dataset_version"]:
+            raise ValueError(f"{method}: data file and summary name different versions")
+        if len(reader.attempt_names()) != len(summaries[method]["attempts"]):
+            raise ValueError(f"{method}: data file and summary list different attempts")
+
+
+def _situation(
+    condition: int,
+    readers: Mapping[str, DatasetReader],
+    summaries: Mapping[str, dict],
+    policies: Mapping[str, tuple[dict, dict]],
+    out: Path,
+    every: int,
+    quality: int,
+    scorer: Scorer,
+) -> tuple[dict, float]:
+    """One starting situation as the page shows it, with its sprite sheets written to `out`;
+    and the largest relative difference between its recorded and computed scores."""
+    lanes, starts, scores = {}, {}, {}
+    for method, reader in readers.items():
+        sheet_name = f"c{condition:02d}_{method}.webp"
+        listed = summaries[method]["attempts"][condition]
+        lane, sheet, info = _lane(
+            method, reader, listed, condition, every, f"{out.name}/{sheet_name}"
+        )
+        write_webp(sheet, out / sheet_name, quality)
+        lanes[method] = lane
+        starts[method] = (info.seed, info.look)
+        name = reader.attempt_names()[condition]
+        scores[method] = score_prefix(reader.array(name, "monitor_score"))
+    check_same_start(starts)
+    full_score, difference = _situation_score(condition, readers, lanes, scores, scorer)
+    family = summaries[SCORE_METHOD]["attempts"][condition]["family"]
+    situation = {
+        "condition": condition,
+        "seed": starts[SCORE_METHOD][0],
+        "family": family,
+        "score": significant(full_score),
+        "score_recorded": len(scores[SCORE_METHOD]),
+        "lanes": lanes,
+        "tests": {
+            key: outcomes_in_look(ev["conditions"], family) for key, (_, ev) in policies.items()
+        },
+    }
+    return situation, difference
+
+
+def _study(
+    *,
+    study_seed: int,
+    study_seed_count: int,
+    budget: int,
+    every: int,
+    thresholds: dict,
+    labels: Labels,
+    reference: tuple[dict, dict],
+    methods: list[dict],
+    situations: list[dict],
+) -> dict:
+    """Everything `STUDY_FILE` holds, in the order it is written. `reference` is the training
+    and test files of the policy given no new data."""
+    reference_train, reference_eval = reference
+    return {
+        "study_seed": study_seed,
+        "study_seed_count": study_seed_count,
+        "budget": budget,
+        "seconds_per_step": 1 / CONTROL_HZ,
+        "frame_stride": every,
+        "tile": {"width": TILE_WIDTH, "height": TILE_HEIGHT},
+        "sheet_columns": SHEET_COLUMNS,
+        "monitor": {
+            "novelty_threshold": thresholds["thresholds"]["novelty"]["threshold"],
+            "failure_threshold": thresholds["thresholds"]["failure"]["threshold"],
+            "consecutive": thresholds["consecutive"],
+            "opening_steps": thresholds["opening_steps"],
+        },
+        "looks": [{"key": f, "name": labels.looks[f]} for f in (TRAINING, *FAMILIES)],
+        "reference": {
+            "key": NO_NEW_DATA,
+            "name": labels.names[NO_NEW_DATA],
+            "color": labels.colors[NO_NEW_DATA],
+            "version": reference_train["policy_version"],
+            "unfamiliar_passed": unfamiliar_passed(reference_eval["conditions"]),
+        },
+        "unfamiliar_test_attempts": unfamiliar_count(reference_eval["conditions"]),
+        "methods": methods,
+        "situations": situations,
+    }
 
 
 def export(
@@ -343,14 +387,7 @@ def export(
     parent of `out`.
     """
     thresholds = _read_json(run / "policies" / FIRST_POLICY / "thresholds.json")
-    policies = {
-        NO_NEW_DATA: _policy_files(run, NO_NEW_DATA),
-        **{m: _policy_files(run, collected_name(m, budget)) for m in ALL_METHODS},
-    }
-    test_order = {key: [c["seed"] for c in ev["conditions"]] for key, (_, ev) in policies.items()}
-    if len({json.dumps(order) for order in test_order.values()}) > 1:
-        raise ValueError("the policies were tested on different condition lists")
-
+    policies = _tested_policies(run, budget)
     stems = {m: run / "collect" / collected_name(m, budget) for m in ALL_METHODS}
     summaries = {m: _read_json(stem.with_suffix(".json")) for m, stem in stems.items()}
     methods = [
@@ -363,78 +400,30 @@ def export(
         stale.unlink()
     readers = {m: DatasetReader(stem.with_suffix(".hdf5")) for m, stem in stems.items()}
     try:
-        for method, reader in readers.items():
-            if reader.version_id != summaries[method]["dataset_version"]:
-                raise ValueError(f"{method}: data file and summary name different versions")
-            if len(reader.attempt_names()) != len(summaries[method]["attempts"]):
-                raise ValueError(f"{method}: data file and summary list different attempts")
+        _check_readers(readers, summaries)
         situations = []
         largest_difference = 0.0
         for condition in conditions:
-            lanes, starts, scores = {}, {}, {}
-            for method, reader in readers.items():
-                sheet_name = f"c{condition:02d}_{method}.webp"
-                listed = summaries[method]["attempts"][condition]
-                lane, sheet, info = _lane(
-                    method, reader, listed, condition, every, f"{out.name}/{sheet_name}"
-                )
-                write_webp(sheet, out / sheet_name, quality)
-                lanes[method] = lane
-                starts[method] = (info.seed, info.look)
-                name = reader.attempt_names()[condition]
-                scores[method] = score_prefix(reader.array(name, "monitor_score"))
-            check_same_start(starts)
-            recorded = scores[SCORE_METHOD]
-            full_score, difference = _situation_score(condition, readers, lanes, scores, scorer)
-            largest_difference = max(largest_difference, difference)
-            family = summaries[SCORE_METHOD]["attempts"][condition]["family"]
-            situations.append(
-                {
-                    "condition": condition,
-                    "seed": starts[SCORE_METHOD][0],
-                    "family": family,
-                    "score": significant(full_score),
-                    "score_recorded": len(recorded),
-                    "lanes": lanes,
-                    "tests": {
-                        key: outcomes_in_look(ev["conditions"], family)
-                        for key, (_, ev) in policies.items()
-                    },
-                }
+            situation, difference = _situation(
+                condition, readers, summaries, policies, out, every, quality, scorer
             )
+            situations.append(situation)
+            largest_difference = max(largest_difference, difference)
     finally:
         for reader in readers.values():
             reader.close()
 
-    reference_train, reference_eval = policies[NO_NEW_DATA]
-    study = {
-        "study_seed": study_seed,
-        "study_seed_count": study_seed_count,
-        "budget": budget,
-        "seconds_per_step": 1 / CONTROL_HZ,
-        "frame_stride": every,
-        "tile": {"width": TILE_WIDTH, "height": TILE_HEIGHT},
-        "sheet_columns": SHEET_COLUMNS,
-        "monitor": {
-            "novelty_threshold": thresholds["thresholds"]["novelty"]["threshold"],
-            "failure_threshold": thresholds["thresholds"]["failure"]["threshold"],
-            "consecutive": thresholds["consecutive"],
-            "opening_steps": thresholds["opening_steps"],
-        },
-        "looks": [{"key": f, "name": labels.looks[f]} for f in (TRAINING, *FAMILIES)],
-        "reference": {
-            "key": NO_NEW_DATA,
-            "name": labels.names[NO_NEW_DATA],
-            "color": labels.colors[NO_NEW_DATA],
-            "version": reference_train["policy_version"],
-            "unfamiliar_passed": unfamiliar_passed(reference_eval["conditions"]),
-        },
-        "unfamiliar_test_attempts": sum(
-            c["family"] != TRAINING for c in reference_eval["conditions"]
-        ),
-        "methods": methods,
-        "situations": situations,
-    }
+    study = _study(
+        study_seed=study_seed,
+        study_seed_count=study_seed_count,
+        budget=budget,
+        every=every,
+        thresholds=thresholds,
+        labels=labels,
+        reference=policies[NO_NEW_DATA],
+        methods=methods,
+        situations=situations,
+    )
     text = json.dumps(study, separators=(",", ":"), ensure_ascii=False)
     (out / STUDY_FILE).write_text(text + "\n", encoding="utf-8", newline="\n")
     return study, largest_difference

@@ -14,21 +14,20 @@ from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from multiprocessing import get_context
+from typing import Any
 
 import numpy as np
 from scipy.stats import rankdata
 
-from mtd.monitor import FiringRule
+from mtd.monitor import RNDMonitor, first_fire_step
 from mtd.rollout import Env, Policy, run_attempt
 from mtd.seeds import Condition
 from mtd.stats import wilson_interval
+from mtd.study import MAX_WORKERS
 
 # Evaluation attempts are never recorded. This method name is not in `mtd.dataset.METHODS`, so
 # `DatasetWriter` refuses such an attempt if one is ever passed to it by mistake.
 _EVALUATION = "evaluation"
-
-# One simulator process holds a few GB of memory, which limits how many can run at once.
-MAX_WORKERS = 4
 
 
 @dataclass(frozen=True)
@@ -42,13 +41,16 @@ class ConditionResult:
     scores: np.ndarray  # (steps,) monitor score per step, NaN where no monitor ran
 
 
-_worker: dict = {}
+# Lives in each worker process: `_start_worker` builds the environment, policy and monitor once,
+# and every condition the process is handed reuses them, because building them takes seconds and
+# gigabytes of memory.
+_worker: dict[str, Any] = {}
 
 
 def _start_worker(
     make_env: Callable[[], Env],
     make_policy: Callable[[], Policy],
-    make_monitor: Callable[[], object] | None,
+    make_monitor: Callable[[], RNDMonitor] | None,
 ) -> None:
     _worker["env"] = make_env()
     _worker["policy"] = make_policy()
@@ -78,7 +80,7 @@ def evaluate(
     conditions: Sequence[Condition],
     make_env: Callable[[], Env],
     make_policy: Callable[[], Policy],
-    make_monitor: Callable[[], object] | None = None,
+    make_monitor: Callable[[], RNDMonitor] | None = None,
     workers: int = MAX_WORKERS,
 ) -> list[ConditionResult]:
     """Run the policy once on every condition and return the results in the same order.
@@ -97,17 +99,6 @@ def evaluate(
         initargs=(make_env, make_policy, make_monitor),
     ) as pool:
         return list(pool.map(_run_condition, conditions))
-
-
-def first_fire_step(
-    scores: np.ndarray, threshold: float, consecutive: int, opening_steps: int = 0
-) -> int:
-    """The step at which a `FiringRule` watching these scores first fires, or -1 if never."""
-    rule = FiringRule(threshold, consecutive, opening_steps)
-    for step, score in enumerate(scores):
-        if rule.update(float(score)):
-            return step
-    return -1
 
 
 def step_auroc(familiar: np.ndarray, unfamiliar: np.ndarray) -> float:

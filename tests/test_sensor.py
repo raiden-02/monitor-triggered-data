@@ -1,3 +1,5 @@
+"""The camera model: gain, blur, distortion, vignetting, noise and input checks."""
+
 import numpy as np
 import pytest
 

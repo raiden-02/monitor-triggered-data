@@ -13,6 +13,7 @@ from mtd.contract import CAMERAS, IMAGE_SIZE
 from mtd.video import (
     BAR,
     CAP_GAP,
+    FOOTNOTE_FONT,
     FPS,
     HEIGHT,
     HOLD_SECONDS,
@@ -136,7 +137,7 @@ def test_card_rejects_counts_outside_its_axis():
 
 
 def test_wrap_keeps_lines_within_the_width():
-    typeface = font(False, 18)
+    typeface = font(*FOOTNOTE_FONT)
     lines = wrap("one two three four five six seven", typeface, 120)
     assert len(lines) > 1 and " ".join(lines) == "one two three four five six seven"
     assert all(typeface.getlength(line) <= 120 for line in lines)
@@ -163,8 +164,8 @@ def test_unfamiliar_results_count_passes_outside_the_training_look(tmp_path):
 
 
 def test_card_sentences_use_the_chart_unit_and_fit_the_frame():
-    whole, method_1, method_2 = (129, 131), (130, 130), (138, 139)
-    lines = card_sentences(method_1, method_2, whole, 200)
+    whole, failure_monitor, failure_restart = (129, 131), (130, 130), (138, 139)
+    lines = card_sentences(failure_monitor, failure_restart, whole, 200)
     assert lines == [
         "Method 1 matched whole expert attempts: 130.0 against 130.0 of 200.",
         "Method 2 passed 8.5 more of 200 than whole expert attempts (4.2 percentage points).",
@@ -172,4 +173,4 @@ def test_card_sentences_use_the_chart_unit_and_fit_the_frame():
     typeface = font(*SENTENCE_FONT)
     assert all(typeface.getlength(line) <= WIDTH - 2 * MARGIN for line in lines)
     with pytest.raises(ValueError, match="not more than whole"):
-        card_sentences(method_1, whole, whole, 200)
+        card_sentences(failure_monitor, whole, whole, 200)

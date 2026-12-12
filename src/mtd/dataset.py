@@ -25,14 +25,13 @@ from torch.utils.data import Dataset
 
 from mtd.contract import ACTION_DIM, CAMERAS, IMAGE_SIZE, PROPRIO_DIM, TASKS
 
-METHODS: tuple[str, ...] = (
-    "base",
-    "whole",
-    "novelty_monitor",
-    "failure_monitor",
-    "random_time",
-    "failure_restart",
-)
+# The four methods of the protocol's planned comparisons.
+PLANNED_METHODS: tuple[str, ...] = ("whole", "novelty_monitor", "failure_monitor", "random_time")
+# The method reported apart from them.
+ADDED_METHODS: tuple[str, ...] = ("failure_restart",)
+# Every method name an attempt may carry: "base" for the base data, then the collection methods.
+METHODS: tuple[str, ...] = ("base", *PLANNED_METHODS, *ADDED_METHODS)
+
 ACTOR_POLICY = 0
 ACTOR_EXPERT = 1
 
@@ -205,9 +204,9 @@ class DatasetReader:
             takeover_step=int(attrs["takeover_step"]),
             success=bool(attrs["success"]),
             task=str(attrs["task"]),
-            # Files of attempts that are never cut (the base data) do not store the attribute.
+            # A format 1 file may lack these two attributes; its attempts then read as not cut
+            # and not a rerun.
             cut=bool(attrs.get("cut", False)),
-            # Files written without the attribute hold no reruns.
             fired_step=int(attrs.get("fired_step", -1)),
         )
 
@@ -296,11 +295,13 @@ class TrainingWindows(Dataset):
     """Training windows from one or more dataset files, held in memory.
 
     A sample is anchored at one expert step t of an attempt:
-      - observations at steps t-1 and t (step 0 repeats itself as its own previous step),
+      - the observations at the `n_obs_steps` steps that end at t (step 0 stands in for the
+        steps before it),
       - the `horizon` expert actions from t on (the last action repeats past the attempt's end).
 
-    Only the steps from one before the first expert step to the end of each attempt are loaded:
-    earlier policy steps are never part of a window. Images stay uint8 (about 42 KB per step).
+    Only the steps from `n_obs_steps - 1` before the first expert step to the end of each attempt
+    are loaded: earlier policy steps are never part of a window. Images stay uint8 (about 42 KB
+    per step).
     """
 
     def __init__(self, paths: Sequence[Path | str], n_obs_steps: int = 2, horizon: int = 16):
@@ -327,7 +328,7 @@ class TrainingWindows(Dataset):
                     takeover = first_expert_step(reader.array(name, "actor"))
                     if takeover < 0:
                         continue
-                    start = max(takeover - 1, 0)
+                    start = max(takeover - (self.n_obs_steps - 1), 0)
                     attempt = reader.load(name, start)
                     length = attempt.actor.shape[0]
                     images.append(attempt.images)

@@ -4,15 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Attempt viewer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
   :root {
     --surface: #fcfcfb;
     --ink: #0b0b0b;
     --ink-2: #52514e;
     --rule: #e1e0d9;
+    --failed: #d0cfc7;
     --policy: #c9c8c0;
     --band: #efeee8;
     --selected: #f2f1ec;
@@ -22,8 +20,8 @@
     --look-camera: #1c9bb3;
     --look-sensor: #9a7442;
     --look-mixed: #3f4fa8;
-    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
     --name-w: 132px;
     --tile-w: 210px;
     --tile-h: 105px;
@@ -32,11 +30,12 @@
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root {
       --surface: #141413;
       --ink: #f2f1ec;
       --ink-2: #a9a8a1;
       --rule: #34332f;
+      --failed: #45443f;
       --policy: #57564f;
       --band: #1f1f1d;
       --selected: #1e1e1b;
@@ -48,22 +47,6 @@
       --look-mixed: #7a86e0;
       color-scheme: dark;
     }
-  }
-  :root[data-theme="dark"] {
-    --surface: #141413;
-    --ink: #f2f1ec;
-    --ink-2: #a9a8a1;
-    --rule: #34332f;
-    --policy: #57564f;
-    --band: #1f1f1d;
-    --selected: #1e1e1b;
-    --look-training: #9aa3ad;
-    --look-lighting: #a98bf0;
-    --look-surfaces: #e0645a;
-    --look-camera: #3fbdd4;
-    --look-sensor: #c09a68;
-    --look-mixed: #7a86e0;
-    color-scheme: dark;
   }
 
   * { box-sizing: border-box; }
@@ -78,7 +61,8 @@
     margin: 0 auto;
     padding: 24px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px));
   }
-  h1 { font-size: 20px; font-weight: 600; margin: 0 0 14px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .subtitle { margin: 0 0 18px; color: var(--ink-2); }
   button {
     font: inherit;
     color: inherit;
@@ -91,10 +75,9 @@
   button:disabled { cursor: default; opacity: 0.45; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   canvas { display: block; }
-  .mono { font-family: var(--mono); }
   .error { font-family: var(--mono); }
 
-  /* Situation buttons: the first fixed-camera frame above the look kind. */
+  /* Situation buttons: the first camera frame above the look's name. */
   .situations {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -153,6 +136,7 @@
   dt { color: var(--ink-2); }
   dd { margin: 0; overflow-wrap: anywhere; }
   footer { margin-top: 26px; font-size: 12px; color: var(--ink-2); }
+  footer a { color: var(--ink); }
 
   @media (max-width: 960px) {
     /* One column: name, camera tile, timeline bar, test strip. */
@@ -175,8 +159,9 @@
 <body>
 <main>
   <h1>Attempt viewer</h1>
-  <p class="error" id="error" hidden></p>
+  <p class="error" id="error" role="alert" hidden></p>
   <div id="viewer" hidden>
+    <p class="subtitle" id="subtitle"></p>
     <nav class="situations" id="situations" aria-label="Starting situation"></nav>
 
     <section id="stage">
@@ -209,13 +194,18 @@
 "use strict";
 
 const DATA_URL = "data/study.json";
-const EXPORT_COMMAND = "uv run python scripts/export_viewer.py";
+const SERVE_COMMAND = "uv run python -m http.server --directory viewer 8765";
 const SPEEDS = [1, 2, 4];
 const DEFAULT_LOOK = "surfaces";
 const DEFAULT_LANE = "failure_monitor";
-// Lanes whose takeover is the monitor firing, with the threshold it fired at.
-const FIRING_LANES = { novelty_monitor: "novelty_threshold", failure_monitor: "failure_threshold" };
+// Lanes whose takeover is the monitor firing: the threshold it fired at and its line's label.
+const FIRING_LANES = {
+  novelty_monitor: { threshold: "novelty_threshold", label: "novelty" },
+  failure_monitor: { threshold: "failure_threshold", label: "failure" },
+};
 const RESTART_LANE = "failure_restart";
+// Every lane starts from the same scene, so any lane's first frame shows the situation.
+const THUMBNAIL_LANE = "whole";
 const CAP_ROOM = 16;          // px right of the time axis, where the end caps sit
 const BAR_HEIGHT = 14;        // px of the who-moved bar
 const CELL = 5;               // px of one test-attempt cell
@@ -233,7 +223,7 @@ const view = {
   playing: false,
   clock: null,
   speed: 1,
-  ready: false,         // the situation's five sprite sheets are decoded
+  ready: false,         // every lane's sprite sheet of the situation is decoded
   sheets: {},           // method key -> image, for the shown situation
   lanes: {},            // method key -> { row, name, tile, barCell, bar, strip }
   chart: null,          // layer of the score chart
@@ -246,7 +236,7 @@ const $ = (id) => document.getElementById(id);
 
 async function loadStudy() {
   const response = await fetch(DATA_URL);
-  if (!response.ok) throw new Error(response.statusText);
+  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
   return response.json();
 }
 
@@ -254,9 +244,18 @@ function loadImage(path) {
   if (!images.has(path)) {
     const image = new Image();
     image.src = path;
-    images.set(path, image.decode().then(() => image));
+    images.set(path, image.decode().then(
+      () => image,
+      () => { throw new Error(`Could not load ${path}`); },
+    ));
   }
   return images.get(path);
+}
+
+function showError(message) {
+  const error = $("error");
+  error.textContent = message;
+  error.hidden = false;
 }
 
 function methodOf(key) {
@@ -284,7 +283,7 @@ function palette() {
   const token = (name) => style.getPropertyValue(`--${name}`).trim();
   return {
     surface: token("surface"), ink: token("ink"), ink2: token("ink-2"), rule: token("rule"),
-    policy: token("policy"), band: token("band"), mono: token("mono"),
+    failed: token("failed"), policy: token("policy"), band: token("band"), mono: token("mono"),
   };
 }
 
@@ -354,7 +353,7 @@ function dot(context, x, y, radius, fill, ring) {
   }
 }
 
-function superscript(exponent) {
+function powerOfTen(exponent) {
   return "10" + String(exponent).split("").map((c) => SUPERSCRIPT[c]).join("");
 }
 
@@ -420,7 +419,7 @@ function drawScoreScale(context, { axis, y, right }, low, high, colors) {
     context.moveTo(axis.x(0), lineY);
     context.lineTo(right, lineY);
     context.stroke();
-    const label = superscript(exponent);
+    const label = powerOfTen(exponent);
     context.fillStyle = colors.ink2;
     if (outside) {
       context.textAlign = "right";
@@ -466,7 +465,7 @@ function fittedText(context, text, x, y, width) {
 }
 
 function drawThresholds(context, { axis, y, right }) {
-  for (const [key, threshold] of Object.entries(FIRING_LANES)) {
+  for (const [key, { threshold, label }] of Object.entries(FIRING_LANES)) {
     const color = methodOf(key).color;
     const lineY = Math.round(y(view.data.monitor[threshold])) + 0.5;
     context.strokeStyle = color;
@@ -478,7 +477,7 @@ function drawThresholds(context, { axis, y, right }) {
     context.fillStyle = color;
     context.textAlign = "right";
     context.textBaseline = "bottom";
-    context.fillText(key === "novelty_monitor" ? "novelty" : "failure", right, lineY - 3);
+    context.fillText(label, right, lineY - 3);
   }
 }
 
@@ -661,7 +660,7 @@ function buildStrip(container, outcomes, color) {
   count.className = "count";
   count.textContent = `${passed} of ${outcomes.length}`;
   container.replaceChildren(canvas, count);
-  const failed = palette().rule;
+  const failed = palette().failed;
   outcomes.forEach((outcome, index) => {
     context.fillStyle = outcome ? color : failed;
     context.fillRect((index % CELLS_PER_ROW) * pitch, Math.floor(index / CELLS_PER_ROW) * pitch, CELL, CELL);
@@ -715,15 +714,15 @@ function drawTrace() {
   $("facts").replaceChildren(...facts(method));
 }
 
-/** The current segment's step range under it; near either end it aligns to the segment's outer
- *  edge, so the text stays inside the bar's width. */
+/** The current segment's step range under it, counted from 0 like the chart; near either end it
+ *  aligns to the segment's outer edge, so the text stays inside the bar's width. */
 function segmentLabel(current, total) {
   const label = document.createElement("span");
   if (current === null) {
     label.textContent = "nothing recorded from this situation";
     return label;
   }
-  label.textContent = `steps ${current.start + 1} to ${current.start + current.steps}`;
+  label.textContent = `expert steps ${current.start} to ${current.start + current.steps - 1}`;
   const middle = ((current.start + current.steps / 2) / total) * 100;
   if (middle < 30) label.style.left = `${(current.start / total) * 100}%`;
   else if (middle > 70) label.style.right = `${100 - ((current.start + current.steps) / total) * 100}%`;
@@ -792,10 +791,10 @@ function buildSituationButtons() {
     button.append(thumbnail, label);
     button.addEventListener("click", () => selectSituation(index));
     nav.append(button);
-    loadImage(situation.lanes.whole.sheet).then((sheet) => {
+    loadImage(situation.lanes[THUMBNAIL_LANE].sheet).then((sheet) => {
       const size = view.data.tile.height;
       thumbnail.getContext("2d").drawImage(sheet, 0, 0, size, size, 0, 0, size, size);
-    });
+    }, (error) => showError(error.message));
   });
 }
 
@@ -806,6 +805,7 @@ function selectSituation(index) {
   view.sheets = {};
   view.step = view.position = 0;
   $("play").disabled = true;
+  $("error").hidden = true;
   [...$("situations").children].forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
   drawStrips();
   drawTrace();
@@ -815,7 +815,13 @@ function selectSituation(index) {
 
 async function preloadSheets(situation) {
   const keys = Object.keys(situation.lanes);
-  const sheets = await Promise.all(keys.map((key) => loadImage(situation.lanes[key].sheet)));
+  let sheets;
+  try {
+    sheets = await Promise.all(keys.map((key) => loadImage(situation.lanes[key].sheet)));
+  } catch (error) {
+    if (situation === view.situation) showError(error.message);
+    return;
+  }
   if (situation !== view.situation) return;
   keys.forEach((key, i) => { view.sheets[key] = sheets[i]; });
   view.ready = true;
@@ -930,6 +936,8 @@ function buildSpeeds() {
 }
 
 function onKey(event) {
+  // A focused button handles its own Space and Enter.
+  if ((event.key === " " || event.key === "Enter") && event.target.closest("button")) return;
   if (event.key === " ") {
     event.preventDefault();
     if (view.playing) pause();
@@ -956,8 +964,8 @@ function buildLegend() {
     [glyph((c) => { c.fillStyle = colors.policy; c.fillRect(0, 3, 22, 8); }), "policy"],
     [glyph((c) => { c.fillStyle = failure; c.fillRect(0, 3, 22, 8); }), "expert, recorded"],
     [glyph((c) => dot(c, 11, 7, 5, failure, colors.surface)), "monitor fired"],
-    [glyph((c) => { c.strokeStyle = colors.ink2; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 10); c.lineTo(8, 5); c.lineTo(14, 8); c.lineTo(22, 3); c.stroke(); }), "score with no takeover"],
-    [glyph((c) => { c.strokeStyle = colors.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(11, 0); c.lineTo(11, 14); c.stroke(); }), "fired, then put back"],
+    [glyph((c) => { c.strokeStyle = colors.ink2; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 10); c.lineTo(8, 5); c.lineTo(14, 8); c.lineTo(22, 3); c.stroke(); }), "score computed afterwards"],
+    [glyph((c) => { c.strokeStyle = colors.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(11, 0); c.lineTo(11, 14); c.stroke(); }), "fired, scene put back"],
     [glyph((c) => drawEndCap(c, 6, 7, true, colors.ink)), "passed"],
     [glyph((c) => drawEndCap(c, 6, 7, false, colors.ink)), "failed"],
   ];
@@ -970,13 +978,13 @@ function buildLegend() {
 
 function buildFooter() {
   const { study_seed, study_seed_count } = view.data;
-  $("footer").textContent = `Study seed ${study_seed} of ${study_seed_count}. Results over all five seeds: docs/results.md`;
+  $("footer").textContent =
+    `Study seed ${study_seed} of ${study_seed_count}. Results over all ${study_seed_count} seeds: docs/results.md`;
 }
 
-function showMissingData() {
-  const error = $("error");
-  error.textContent = `Data folder not found. Export it with: ${EXPORT_COMMAND}`;
-  error.hidden = false;
+function buildSubtitle() {
+  $("subtitle").textContent =
+    `One starting situation, as each of the ${view.data.methods.length} collection methods recorded it.`;
 }
 
 function redrawAll() {
@@ -996,18 +1004,19 @@ function watchLayoutAndTheme() {
     }
   }).observe($("stage"));
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll);
-  new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  document.fonts.ready.then(redrawAll);
 }
 
 async function start() {
   try {
     view.data = await loadStudy();
-  } catch {
-    showMissingData();
+  } catch (error) {
+    showError(location.protocol === "file:"
+      ? `Open this page through a local server: ${SERVE_COMMAND}, then http://localhost:8765`
+      : `Could not load ${DATA_URL} (${error.message})`);
     return;
   }
   $("viewer").hidden = false;
+  buildSubtitle();
   buildSituationButtons();
   buildLanes();
   buildSpeeds();

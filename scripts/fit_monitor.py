@@ -19,7 +19,7 @@ the numbers behind them: firing per look family at each threshold, the first fir
 unfamiliar looks, sensitivity and specificity, one row per attempt) and thresholds_scores.npz
 (every step's score, by seed). Does nothing if thresholds.json exists.
 
-    uv run python scripts/fit_monitor.py --study-seed 0
+    uv run python scripts/fit_monitor.py --study-seed 1
 """
 
 from __future__ import annotations
@@ -33,8 +33,15 @@ import numpy as np
 
 from mtd.dataset import DatasetReader
 from mtd.env import ArmEnv
-from mtd.evaluate import ConditionResult, evaluate, first_fire_step
-from mtd.monitor import RNDMonitor, failure_threshold, fit, novelty_threshold, sustained_peak
+from mtd.evaluate import ConditionResult, evaluate
+from mtd.monitor import (
+    RNDMonitor,
+    failure_threshold,
+    first_fire_step,
+    fit,
+    novelty_threshold,
+    sustained_peak,
+)
 from mtd.policy.runner import BatchedPolicyRunner, PolicyRunner
 from mtd.policy.train import load_checkpoint
 from mtd.rollout import recorded_features
@@ -67,10 +74,10 @@ def base_features(checkpoint, base_path) -> np.ndarray:
 
 def firing_by_family(fire_steps: list[int], results: list[ConditionResult]) -> dict[str, dict]:
     """Per look family: attempts, failures, and in how many of each the rule fired."""
+    outcomes = [(s >= 0, r.success, r.family) for s, r in zip(fire_steps, results, strict=True)]
     rows = {}
     for family in dict.fromkeys(r.family for r in results):
-        mine = [(s >= 0, r.success) for s, r in zip(fire_steps, results, strict=True)]
-        mine = [m for m, r in zip(mine, results, strict=True) if r.family == family]
+        mine = [(fired, success) for fired, success, f in outcomes if f == family]
         rows[family] = {
             "attempts": len(mine),
             "failures": sum(not success for _, success in mine),
@@ -84,7 +91,7 @@ def firing_by_family(fire_steps: list[int], results: list[ConditionResult]) -> d
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--study-seed", type=int, default=0)
+    parser.add_argument("--study-seed", type=int, required=True)
     args = parser.parse_args()
     config = load_config()
     settings = config["monitor"]

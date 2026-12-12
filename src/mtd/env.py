@@ -13,16 +13,14 @@ from scipy.spatial.transform import Rotation
 
 from mtd.contract import ACTION_DIM, CAMERAS, CONTROL_HZ, IMAGE_SIZE, TASKS, Obs, PrivilegedState
 from mtd.looks import Look, Surface, surface_bitmap
+from mtd.seeds import SENSOR_NOISE_STREAM
 from mtd.sensor import apply_sensor
 
 # The cube counts as lifted this far above its starting height (robosuite's own success margin).
 _LIFT_GOAL_HEIGHT = 0.04
 
-# Keeps sensor noise independent of every other random stream seeded from the same seed.
-_SENSOR_NOISE_STREAM = 0x5E7502
-
 # A picture whose every pixel is zero means the renderer failed; no real scene is that dark.
-_BLACK_PICTURE_RETRIES = 3
+_BLACK_PICTURE_TRIES = 3
 
 # Materials painted for each surface role, with a brightness factor per material. The two bins
 # in PickPlaceCan ship as light and dark wood; the factor keeps one bin darker than the other.
@@ -93,7 +91,7 @@ class ArmEnv:
         self._scene.apply(self._env.sim, self.look)
         self._env.sim.forward()
         raw = self._render_observations()
-        self._sensor_rng = np.random.default_rng([seed, _SENSOR_NOISE_STREAM])
+        self._sensor_rng = np.random.default_rng([seed, SENSOR_NOISE_STREAM])
         if self.task == "Lift":
             self._lift_start_height = float(self._object_pos()[2])
         return self._to_obs(raw)
@@ -195,13 +193,14 @@ class ArmEnv:
 
     def _rendered_pictures(self, raw: dict) -> np.ndarray:
         """Camera pictures upright, rendered again if the renderer returned an all-black one."""
-        for _ in range(_BLACK_PICTURE_RETRIES):
+        for check in range(_BLACK_PICTURE_TRIES):
             # robosuite returns pictures bottom row first.
             images = np.stack([raw[f"{camera}_image"][::-1] for camera in CAMERAS])
             if images.reshape(len(CAMERAS), -1).max(axis=1).all():
                 return images
-            raw = self._render_observations()
-        raise RuntimeError(f"renderer returned an all-black picture {_BLACK_PICTURE_RETRIES} times")
+            if check + 1 < _BLACK_PICTURE_TRIES:
+                raw = self._render_observations()
+        raise RuntimeError(f"renderer returned an all-black picture {_BLACK_PICTURE_TRIES} times")
 
     def _to_obs(self, raw: dict) -> Obs:
         images = apply_sensor(self._rendered_pictures(raw), self.look.sensor, self._sensor_rng)

@@ -1,8 +1,8 @@
-# Every number the study scripts use (docs/protocol.md). Scripts write under runs/<study_seed>/.
+# The study's settings (docs/protocol.md). Scripts write under runs/<study_seed>/.
 
 task: PickPlaceCan
 horizon: 400 # control steps per attempt (20 seconds)
-workers: 4 # simulator processes; each holds a few GB of memory
+workers: 4 # simulator processes, at most `mtd.study.MAX_WORKERS`; each holds a few GB of memory
 
 base:
   # Expert attempts in the training look. Only successful ones are kept; tries stop once this
@@ -11,8 +11,7 @@ base:
   max_tries: 400
   expert_noise_std: 0.05
 
-# Policies trained on the base data. `first` is the study's first policy; any further entry is a
-# configuration tried when `first` falls short, kept so every tried configuration stays on record.
+# Policies trained on the base data. `first` is the study's first policy.
 policies:
   first:
     updates: 30000

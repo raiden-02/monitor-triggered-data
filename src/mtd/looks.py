@@ -29,8 +29,8 @@ from scipy.ndimage import zoom
 
 from mtd.sensor import SensorParams
 
-FAMILIES: tuple[str, ...] = ("lighting", "surfaces", "camera", "sensor", "mixed")
 SINGLE_FAMILIES: tuple[str, ...] = ("lighting", "surfaces", "camera", "sensor")
+FAMILIES: tuple[str, ...] = (*SINGLE_FAMILIES, "mixed")
 SPLITS: tuple[str, ...] = ("collect", "test")
 SURFACE_ROLES: tuple[str, ...] = ("table", "bins", "object")
 PATTERNS: tuple[str, ...] = ("original", "checker", "stripes", "blotches", "waves")

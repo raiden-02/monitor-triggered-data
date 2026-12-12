@@ -40,10 +40,10 @@ def squared_cosine_alpha_bars(num_steps: int, max_beta: float = 0.999) -> torch.
 class NoiseScheduler:
     """DDPM noise schedule with epsilon prediction and DDIM sampling."""
 
-    def __init__(self, num_train_steps: int = 100, clip_sample: float = 1.0):
+    def __init__(self, num_train_steps: int = 100, clip_sample: float | None = 1.0):
         self.num_train_steps = num_train_steps
         # Actions are normalised to [-1, 1], so estimates of x0 are clipped to that range,
-        # as in Diffusion Policy's configuration.
+        # as in Diffusion Policy's configuration. None leaves them unclipped.
         self.clip_sample = clip_sample
         self.alpha_bars = squared_cosine_alpha_bars(num_train_steps).float()
 
@@ -55,8 +55,9 @@ class NoiseScheduler:
     def inference_timesteps(self, num_inference_steps: int) -> list[int]:
         """Noise levels visited by DDIM, from the noisiest down.
 
-        Evenly spaced and ending at the last training step ("trailing" spacing, Lin et al.,
-        2024), so sampling starts from the same noise level the network saw as pure noise.
+        Starts at the last training step and steps down by num_train_steps / num_inference_steps
+        (rounded), e.g. 99, 89, ..., 9 for 100 and 10 ("trailing" spacing, Lin et al., 2024), so
+        sampling starts from the noise level the network saw as the noisiest in training.
         """
         ratio = self.num_train_steps / num_inference_steps
         return [round(self.num_train_steps - i * ratio) - 1 for i in range(num_inference_steps)]
@@ -79,7 +80,7 @@ class NoiseScheduler:
             # The final step goes to the clean sample, whose abar is 1.
             abar_prev = alpha_bars[steps[i + 1]] if i + 1 < len(steps) else alpha_bars.new_ones(())
             x0 = (x - (1 - abar).sqrt() * eps) / abar.sqrt()
-            if self.clip_sample:
+            if self.clip_sample is not None:
                 x0 = x0.clamp(-self.clip_sample, self.clip_sample)
                 # Recompute the noise direction so it agrees with the clipped estimate.
                 eps = (x - abar.sqrt() * x0) / (1 - abar).sqrt()

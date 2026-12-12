@@ -6,7 +6,7 @@ the fixed camera every --every steps. Under each row: the can's highest lift abo
 and its final distance to the goal. Writes outputs/failures_<policy>_<set>.png and a JSON with
 the same numbers next to it.
 
-    uv run python scripts/show_attempts.py --study-seed 0 --policy first --set test_reduced
+    uv run python scripts/show_attempts.py --study-seed 1 --policy no_new_data
 """
 
 from __future__ import annotations
@@ -53,9 +53,9 @@ class _ObjectTracker:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--study-seed", type=int, default=0)
+    parser.add_argument("--study-seed", type=int, required=True)
     parser.add_argument("--policy", default="first")
-    parser.add_argument("--set", default="test_reduced", help="evaluation file eval_<set>.json")
+    parser.add_argument("--set", default="test_full", help="evaluation file eval_<set>.json")
     parser.add_argument("--per-family", type=int, default=1, help="failed attempts per family")
     parser.add_argument("--every", type=int, default=40, help="steps between drawn frames")
     args = parser.parse_args()
@@ -84,7 +84,8 @@ def main() -> None:
             env,
             row["seed"],
             Look.from_dict(row["look"]),
-            method="whole",
+            # The label evaluate_policy.py's runs carry; this attempt is never stored.
+            method="evaluation",
             expert_noise_std=0.0,
             policy=policy,
         )

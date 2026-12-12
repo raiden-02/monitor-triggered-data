@@ -1,3 +1,5 @@
+"""Look sampling: split ranges, determinism, serialisation and surface bitmaps."""
+
 import json
 
 import numpy as np
@@ -21,8 +23,8 @@ from mtd.sensor import SensorParams
 
 def _changed_parts(look: Look) -> set[str]:
     training = Look.training()
-    parts = {"lighting": "lighting", "surfaces": "surfaces", "camera": "camera", "sensor": "sensor"}
-    return {name for name, attr in parts.items() if getattr(look, attr) != getattr(training, attr)}
+    parts = ("lighting", "surfaces", "camera", "sensor")
+    return {name for name in parts if getattr(look, name) != getattr(training, name)}
 
 
 def _inside(value: float, spec: list) -> bool:

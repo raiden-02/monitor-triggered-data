@@ -21,11 +21,11 @@ from mtd.policy.scheduler import NoiseScheduler
 from mtd.policy.train import build_policy, load_checkpoint
 
 
-def _exact_convolutions() -> contextlib.AbstractContextManager:
-    """Deterministic float32 convolutions without TF32 rounding.
+def exact_convolutions() -> contextlib.AbstractContextManager:
+    """Deterministic float32 convolutions, with TF32 off.
 
-    TF32 rounding errors depend on the batch size, and the sampler amplifies them; without it a
-    plan barely depends on how many environments share the batch.
+    TF32 rounding depends on the batch size, and the sampler amplifies it. With TF32 off, a plan
+    does not depend on how many environments share the batch.
     """
     return torch.backends.cudnn.flags(
         enabled=True, benchmark=False, deterministic=True, allow_tf32=False
@@ -40,20 +40,12 @@ class BatchedPolicyRunner:
     plan at a step are sent through the network.
     """
 
-    def __init__(
-        self,
-        checkpoint: Path | str,
-        num_envs: int,
-        device: str = "cuda",
-        weights: str = "ema",
-        num_inference_steps: int | None = None,
-    ):
+    def __init__(self, checkpoint: Path | str, num_envs: int, device: str = "cuda"):
         stored = load_checkpoint(checkpoint, device)
         self.policy_version: str = stored["policy_version"]
-        self.policy = build_policy(stored, weights).to(device).eval()
+        self.policy = build_policy(stored).to(device).eval()
         self.config = self.policy.config
         self.scheduler = NoiseScheduler(self.config.num_train_steps)
-        self.num_inference_steps = num_inference_steps or self.config.num_inference_steps
         self.num_envs = num_envs
         self.device = device
         self._images: torch.Tensor | None = None  # (N, n_obs, cameras, H, W, 3) uint8
@@ -69,7 +61,7 @@ class BatchedPolicyRunner:
         env_ids = range(self.num_envs) if env_ids is None else env_ids
         if len(seeds) != len(env_ids):
             raise ValueError("one seed per environment")
-        for env, seed in zip(env_ids, seeds, strict=True):
+        for env, seed in zip(env_ids, seeds):
             self._generators[env].manual_seed(int(seed))
             self._started[env] = False
             self._plan_step[env] = self.config.n_action_steps
@@ -85,7 +77,7 @@ class BatchedPolicyRunner:
         self._started[:] = True
         stale = np.flatnonzero(self._plan_step >= self.config.n_action_steps)
         if stale.size:
-            with _exact_convolutions():
+            with exact_convolutions():
                 self._plan[stale] = self._sample(stale)
             self._plan_step[stale] = 0
             self.replans[stale] += 1
@@ -100,7 +92,7 @@ class BatchedPolicyRunner:
         Call it before `act` with the same observations; it does not change the history.
         """
         history_images, history_proprio = self._history_with(images, proprio)
-        with _exact_convolutions():
+        with exact_convolutions():
             return self.policy.condition(history_images, history_proprio).cpu().numpy()
 
     def _history_with(
@@ -132,7 +124,7 @@ class BatchedPolicyRunner:
         actions = self.scheduler.sample(
             lambda x, t: self.policy.predict_noise(x, t, cond),
             noise.to(self.device),
-            self.num_inference_steps,
+            self.config.num_inference_steps,
         )
         actions = self.policy.normalizer.unnormalize("action", actions)
         return actions[:, : self.config.n_action_steps].cpu().numpy()
@@ -141,8 +133,8 @@ class BatchedPolicyRunner:
 class PolicyRunner:
     """Drives one environment; the same computation as `BatchedPolicyRunner` with one env."""
 
-    def __init__(self, checkpoint: Path | str, device: str = "cuda", **kwargs: object):
-        self._batched = BatchedPolicyRunner(checkpoint, 1, device, **kwargs)
+    def __init__(self, checkpoint: Path | str, device: str = "cuda"):
+        self._batched = BatchedPolicyRunner(checkpoint, 1, device)
         self.policy_version = self._batched.policy_version
         self.config = self._batched.config
 

@@ -71,6 +71,8 @@ class EMA:
         decay = min(self.max_decay, max(0.0, 1 - (1 + self.updates) ** -self.power))
         averaged = list(self.model.parameters())
         current = list(model.parameters())
+        # Private, but the one call that updates every parameter at once instead of in a Python
+        # loop; torch's own optimisers use the same `_foreach` functions.
         torch._foreach_lerp_(averaged, current, 1 - decay)
         for avg_buffer, buffer in zip(self.model.buffers(), model.buffers(), strict=True):
             avg_buffer.copy_(buffer)
@@ -238,6 +240,7 @@ def train(
                 record = {
                     "update": done,
                     "loss": running.item() / count,
+                    # Read after `lr_schedule.step()`: the rate the next update will use.
                     "lr": optimizer.param_groups[0]["lr"],
                     "seconds": round(time.perf_counter() - started, 2),
                 }
@@ -251,7 +254,11 @@ def train(
 
 
 class _EpochSampler:
-    """Batches of sample indices that visit every sample once per epoch, in seeded random order."""
+    """Batches of sample indices in seeded random order, a new shuffle per epoch.
+
+    An epoch visits each sample at most once: the last partial batch of a shuffle is dropped, so
+    a few samples (fewer than one batch) are left out of each epoch, different ones each time.
+    """
 
     def __init__(self, size: int, batch_size: int, seed: int, device: str):
         self.size = size

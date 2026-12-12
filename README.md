@@ -10,17 +10,12 @@ Four ways of collecting expert data are compared at an equal number of expert st
 simulated Franka Panda arm in MuJoCo. The full design is in [docs/protocol.md](docs/protocol.md).
 It was written before any result existed.
 
-## Status
-
-The full study is complete: five seeds, at both budgets. Full numbers, the checks and the open
-points are in [docs/results.md](docs/results.md).
-
-New to robot learning? [docs/walkthrough.md](docs/walkthrough.md) explains the study from the
-ground up, with diagrams drawn from the run files.
+## Result
 
 ![Successes on the unfamiliar test attempts](docs/figures/unfamiliar_success.png)
 
-Each dot is one seed. Each policy ran the same 200 test attempts in unfamiliar looks.
+Each dot is one seed, which is one full repetition of the study. Each policy ran the same 200
+test attempts in unfamiliar looks.
 
 - Data recorded after the failure monitor fired was worth the same as whole expert attempts.
 - It was worth more than data recorded at random moments, so the monitor's choice does carry
@@ -35,29 +30,66 @@ Each dot is one seed. Each policy ran the same 200 test attempts in unfamiliar l
   seeds. It is reported apart from the planned comparisons, and it relies on setting the scene
   back to the same starting condition, which a real robot cannot do exactly.
 
+The study covers one task, one monitor and one simulator, with five seeds.
+[docs/results.md](docs/results.md) has every number, the checks on them and what is not
+established.
+
+## Where to start
+
+| | |
+|---|---|
+| [docs/walkthrough.md](docs/walkthrough.md) | The study explained from the ground up, for a reader new to robot learning, with diagrams drawn from the run files |
+| [docs/protocol.md](docs/protocol.md) | The question, the methods and the measures, with every later change and its reason |
+| [docs/results.md](docs/results.md) | Every number of the outcome |
+| [The video](docs/media/monitor_triggered_data.mp4) | The study in 30 seconds |
+| [The attempt viewer](#attempt-viewer) | A page that replays recorded attempts step by step |
+
 ## Setup
 
-Requires an NVIDIA GPU and [uv](https://docs.astral.sh/uv/).
+Install [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 and the pinned versions of
+every dependency.
 
 ```
 uv sync
 uv run pytest
 ```
 
+The tests take about five minutes. Tests that need a CUDA device are skipped on a machine
+without one. Running the study, exporting the viewer's data and rendering the video need an
+NVIDIA GPU. The study was built and run on Windows 11, and the lock file also holds the Linux
+packages.
+
+## Checking the numbers without running the study
+
+[records/](records) holds the small result files of every run: whether each test attempt of
+each policy passed, the summary of each collection run, and the attempts each threshold was set
+on. The report reads them and prints every table of the results page in about a minute:
+
+```
+uv run python scripts/report_seed.py --runs records --study-seeds 1 2 3 4 5 --budget 4000
+uv run python scripts/report_seed.py --runs records --study-seeds 1 2 3 4 5 --budget 8000
+uv run python scripts/plot_result.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
+```
+
+The last command draws the three figures of the results page from what the reports wrote.
+
 ## Running the study
 
-One command runs every stage for the given seeds and budgets and can be restarted after a stop:
+One command runs every stage for the given seeds and budgets. It can be stopped and started
+again, and it skips every stage whose output exists.
 
 ```
 uv run python scripts/run_study.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
-uv run python scripts/report_seed.py --study-seeds 1 2 3 4 5 --budget 4000
-uv run python scripts/report_seed.py --study-seeds 1 2 3 4 5 --budget 8000
-uv run python scripts/plot_result.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
-uv run python scripts/plot_walkthrough.py
 ```
 
-The reports print every table of the results page. The last two commands draw the figures of the
-results page and of the walkthrough.
+This takes about 19 hours on one RTX 4080 SUPER and writes about 41 GB to `runs/`. Training on a
+GPU is not repeatable bit for bit, so a new run gives numbers close to the published ones, not
+the same ones. The report reads `runs/` when `--runs` is left out, and this command draws the
+figures of the walkthrough from the run files:
+
+```
+uv run python scripts/plot_walkthrough.py
+```
 
 ## Attempt viewer
 
@@ -89,6 +121,47 @@ from the run files:
 ```
 uv run python scripts/make_video.py
 ```
+
+## The code
+
+`src/mtd/` is the library, `scripts/` holds one command per stage, `configs/` the settings and
+`tests/` the tests.
+
+| Part | Modules |
+|---|---|
+| The simulated arm and how the scene is drawn | `env`, `looks`, `sensor`, `contract` |
+| The scripted expert | `expert` |
+| Recorded attempts, with the trace of every step | `dataset` |
+| The policy (Diffusion Policy) | `policy/model`, `policy/scheduler`, `policy/train`, `policy/runner` |
+| The monitor and its two thresholds | `monitor` |
+| One attempt, and the collection methods | `rollout`, `collect` |
+| Testing a policy, reading stored test results, and the intervals | `evaluate`, `records`, `stats` |
+| Starting conditions, settings and where files go | `seeds`, `study` |
+| The viewer's data and the video | `viewer`, `rescore`, `replay`, `video` |
+| Names and colours shared by every picture | `labels` |
+
+| Script | What it does |
+|---|---|
+| `run_study.py` | Runs the stages below in order for some seeds and budgets |
+| `collect_base.py`, `train_policy.py`, `fit_monitor.py`, `collect_round.py`, `continue_policy.py`, `evaluate_policy.py` | The stages: expert attempts in the training look, the first policy, the monitor and its thresholds, one collection run, continued training, the test |
+| `report_seed.py`, `plot_result.py` | The tables and figures of the results page |
+| `plot_walkthrough.py`, `export_viewer.py`, `make_video.py` | The walkthrough's diagrams, the viewer's data and the video |
+| `copy_records.py` | Copies the small result files from `runs/` to `records/` |
+| `expert_check.py`, `look_sheet.py`, `show_attempts.py`, `time_training.py` | Checks used while building: how reliable the expert is, what each kind of look does to the picture, a video of chosen test attempts, and how long training and planning take |
+
+## References
+
+- C. Chi, S. Feng, Y. Du, Z. Xu, E. Cousineau, B. Burchfiel and S. Song. Diffusion Policy:
+  Visuomotor Policy Learning via Action Diffusion. Robotics: Science and Systems, 2023.
+- Y. Burda, H. Edwards, A. Storkey and O. Klimov. Exploration by Random Network Distillation.
+  arXiv:1810.12894, 2018.
+- S. Ross, G. Gordon and D. Bagnell. A Reduction of Imitation Learning and Structured Prediction
+  to No-Regret Online Learning. AISTATS, 2011.
+- M. Kelly, C. Sidrane, K. Driggs-Campbell and M. Kochenderfer. HG-DAgger: Interactive Imitation
+  Learning with Human Experts. ICRA, 2019.
+- Y. Zhu and others. robosuite: A Modular Simulation Framework and Benchmark for Robot Learning.
+  arXiv:2009.12293, 2020.
+- E. Todorov, T. Erez and Y. Tassa. MuJoCo: A Physics Engine for Model-Based Control. IROS, 2012.
 
 ## Licence
 

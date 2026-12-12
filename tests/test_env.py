@@ -1,3 +1,5 @@
+"""The simulator wrapper: observation contract, looks, determinism and rendering."""
+
 import gc
 
 import numpy as np
@@ -42,7 +44,7 @@ def env():
     env.close()
 
 
-def test_existing_api_still_works(env):
+def test_reset_step_and_state_have_the_contract_shapes(env):
     obs = env.reset(0)
     assert obs.images.shape == (len(CAMERAS), IMAGE_SIZE, IMAGE_SIZE, 3)
     assert obs.images.dtype == np.uint8
@@ -105,7 +107,7 @@ def test_camera_offset_moves_only_the_fixed_camera(env):
 
 
 def test_looks_are_reapplied_after_every_rebuild(env):
-    # robosuite rebuilds the whole model at every reset; the look must still show each time and
+    # robosuite rebuilds the whole model at every reset; the look must show each time and
     # the training look must come back exactly afterwards.
     assert env._env.hard_reset
     look = sample_look("surfaces", "collect", np.random.default_rng(0))
@@ -152,8 +154,8 @@ def test_render_view_leaves_observations_unchanged(env):
 
 
 def test_pictures_survive_garbage_collection(env):
-    # Freeing an old renderer while another context is bound used to delete the live renderer's
-    # buffers, making every later picture black.
+    # Freeing an old renderer while another context is bound must not delete the live renderer's
+    # buffers.
     for seed in range(3):
         _assert_pictures_not_black(env.reset(seed).images)
         gc.collect()

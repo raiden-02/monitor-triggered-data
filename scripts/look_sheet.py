@@ -10,7 +10,6 @@ writes outputs/look_sheet.png (PickPlaceCan) and outputs/look_sheet_lift.png (Li
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 
 import imageio.v3 as iio
 import numpy as np
@@ -18,6 +17,7 @@ from PIL import Image, ImageDraw
 
 from mtd.env import ArmEnv
 from mtd.looks import FAMILIES, SPLITS, sample_look
+from mtd.study import OUTPUTS
 
 SAMPLES_PER_SPLIT = 4
 SCALE = 3
@@ -25,7 +25,6 @@ GAP = 6
 LABEL_WIDTH = 90
 HEADER_HEIGHT = 22
 BACKGROUND = 255
-OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
 
 
 def _cell(images: np.ndarray) -> np.ndarray:

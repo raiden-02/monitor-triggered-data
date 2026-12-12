@@ -66,7 +66,7 @@ def _predictor_net(input_dim: int, hidden: int, output_dim: int) -> nn.Sequentia
     )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class RNDMonitor:
     """A fitted monitor. `threshold` is None until `with_threshold` is called."""
 
@@ -209,23 +209,6 @@ def fit(
     return RNDMonitor(target, predictor, mean, std, hidden, output_dim)
 
 
-def calibrate(scores: np.ndarray, false_alarm_rate: float = 0.05) -> float:
-    """The threshold that at most `false_alarm_rate` of these familiar scores exceed.
-
-    `scores` must come from familiar steps the monitor was *not* fitted on (held-out successful
-    attempts in the training look): on its own training data the predictor has an unfairly
-    small error, which would put the threshold too low and fire too often.
-    """
-    scores = np.asarray(scores, dtype=np.float64).ravel()
-    if scores.size == 0:
-        raise ValueError("calibrate needs at least one score")
-    if not 0.0 < false_alarm_rate < 1.0:
-        raise ValueError("false_alarm_rate must be between 0 and 1")
-    # The smallest observed score with at most the given share strictly above it.
-    allowed_above = math.floor(false_alarm_rate * scores.size)
-    return float(np.sort(scores)[scores.size - 1 - allowed_above])
-
-
 @dataclass
 class FiringRule:
     """Fires once the score has been above `threshold` for `consecutive` steps in a row.
@@ -275,13 +258,33 @@ def sustained_peak(scores: np.ndarray, consecutive: int, opening_steps: int) -> 
     return float(windows.min(axis=1).max())
 
 
-def novelty_threshold(peaks: np.ndarray, false_alarm_rate: float) -> float:
-    """The lowest threshold at which the rule fires in at most `false_alarm_rate` of attempts.
+def first_fire_step(
+    scores: np.ndarray, threshold: float, consecutive: int, opening_steps: int = 0
+) -> int:
+    """The step at which a `FiringRule` watching these scores first fires, or -1 if never."""
+    rule = FiringRule(threshold, consecutive, opening_steps)
+    for step, score in enumerate(scores):
+        if rule.update(float(score)):
+            return step
+    return -1
 
-    `peaks` are the `sustained_peak` values of successful training-look attempts the monitor was
-    not fitted on.
+
+def novelty_threshold(peaks: np.ndarray, false_alarm_rate: float) -> float:
+    """The lowest threshold that at most `false_alarm_rate` of `peaks` lie above.
+
+    Fed the `sustained_peak` values of successful training-look attempts, the rule at this
+    threshold fires in at most that share of them. The attempts must be ones the monitor was not
+    fitted on: on its own fit data the predictor has an unfairly small error, which would put the
+    threshold too low and fire too often elsewhere.
     """
-    return calibrate(peaks, false_alarm_rate)
+    peaks = np.asarray(peaks, dtype=np.float64).ravel()
+    if peaks.size == 0:
+        raise ValueError("novelty_threshold needs at least one peak")
+    if not 0.0 < false_alarm_rate < 1.0:
+        raise ValueError("false_alarm_rate must be between 0 and 1")
+    # The smallest observed peak with at most the given share strictly above it.
+    allowed_above = math.floor(false_alarm_rate * peaks.size)
+    return float(np.sort(peaks)[peaks.size - 1 - allowed_above])
 
 
 @dataclass(frozen=True)

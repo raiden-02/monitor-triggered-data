@@ -180,7 +180,7 @@ def test_random_time_records_nothing_when_the_policy_finishes_first():
     assert attempt.info.takeover_step == -1 and expert_step_count(attempt) == 0
 
 
-def test_methods_get_the_programs_they_need():
+def test_collect_rejects_programs_that_do_not_fit_the_method():
     conditions = collection_conditions(0, 1)
     with pytest.raises(ValueError):
         next(

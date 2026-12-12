@@ -12,6 +12,7 @@ import argparse
 import statistics
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -34,7 +35,17 @@ def write_synthetic(path: Path, steps: int, attempt_length: int, seed: int) -> N
             images = np.clip(base + noise, 0, 255).astype(np.uint8)
             writer.add(
                 Attempt(
-                    info=AttemptInfo(index, {}, "whole", "", "", float("nan"), 0, True, "Lift"),
+                    info=AttemptInfo(
+                        seed=index,
+                        look={},
+                        method="whole",
+                        policy_version="",
+                        monitor_version="",
+                        threshold=float("nan"),
+                        takeover_step=0,
+                        success=True,
+                        task="Lift",
+                    ),
                     images=images,
                     proprio=rng.normal(size=(attempt_length, PROPRIO_DIM)).astype(np.float32),
                     actions=rng.uniform(-1, 1, (attempt_length, ACTION_DIM)).astype(np.float32),
@@ -44,13 +55,13 @@ def write_synthetic(path: Path, steps: int, attempt_length: int, seed: int) -> N
             )
 
 
-def replan_seconds(runner, observe, repeats: int) -> float:
+def replan_seconds(observe: Callable[..., None], repeats: int) -> float:
     """Median wall time of one `act` call that samples a new plan (forced by a reset)."""
     times = []
     for repeat in range(repeats + 2):
         observe(reset=True)
         start = time.perf_counter()
-        observe(reset=False)  # returns numpy, so the GPU work has finished
+        observe(reset=False)  # `act` returns numpy, so the GPU work has finished
         if repeat >= 2:  # the first calls include one-off kernel loading
             times.append(time.perf_counter() - start)
     return statistics.median(times)
@@ -97,7 +108,10 @@ def main() -> None:
         obs = Obs(rng.integers(0, 256, shape, np.uint8), np.zeros(PROPRIO_DIM, np.float32))
 
         def observe_single(reset: bool) -> None:
-            single.reset(0) if reset else single.act(obs)
+            if reset:
+                single.reset(0)
+            else:
+                single.act(obs)
 
         envs = 16
         batched = BatchedPolicyRunner(checkpoint, envs)
@@ -105,10 +119,13 @@ def main() -> None:
         proprio = np.zeros((envs, PROPRIO_DIM), np.float32)
 
         def observe_batched(reset: bool) -> None:
-            batched.reset(list(range(envs))) if reset else batched.act(images, proprio)
+            if reset:
+                batched.reset(list(range(envs)))
+            else:
+                batched.act(images, proprio)
 
-        one = replan_seconds(single, observe_single, repeats=20)
-        many = replan_seconds(batched, observe_batched, repeats=20)
+        one = replan_seconds(observe_single, repeats=20)
+        many = replan_seconds(observe_batched, repeats=20)
         print(f"replan, 1 environment: {one * 1e3:.1f} ms")
         print(f"replan, {envs} environments at once: {many * 1e3:.1f} ms")
 

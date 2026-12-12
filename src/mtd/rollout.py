@@ -7,8 +7,8 @@ Who chooses each hand movement:
   whether the expert takes over now; from that step on the expert drives to the end.
 
 If a monitor is given, the policy's feature vector for each policy step is scored before the
-policy acts, and the takeover rule sees that score (NaN without a monitor). Steps the expert
-drives after a takeover are not scored.
+policy acts, and the takeover rule sees that score (NaN without a monitor). Steps after the
+takeover step are not scored.
 
 An attempt ends at success or after `env.horizon` steps. Step t records the observation the
 movement was chosen from and the movement actually applied (clipped to [-1, 1]).
@@ -26,13 +26,11 @@ from mtd.contract import Obs, PrivilegedState
 from mtd.dataset import ACTOR_EXPERT, ACTOR_POLICY, Attempt, AttemptInfo
 from mtd.expert import ScriptedExpert
 from mtd.looks import Look
+from mtd.policy.runner import BatchedPolicyRunner, exact_convolutions
+from mtd.seeds import EXPERT_NOISE_STREAM
 
 if TYPE_CHECKING:
     from mtd.monitor import RNDMonitor
-    from mtd.policy.runner import BatchedPolicyRunner
-
-# Separates the expert's noise from every other random stream seeded with the attempt's seed.
-_EXPERT_NOISE_STREAM = 0xE4E7
 
 # Asked before every policy step: (step, monitor score or NaN) -> does the expert take over now?
 TakeoverRule = Callable[[int, float], bool]
@@ -61,7 +59,7 @@ class Policy(Protocol):
 
 def make_expert(task: str, seed: int, noise_std: float) -> ScriptedExpert:
     """The expert for one attempt, its noise seeded from the attempt's seed."""
-    rng = np.random.default_rng([seed, _EXPERT_NOISE_STREAM])
+    rng = np.random.default_rng([seed, EXPERT_NOISE_STREAM])
     return ScriptedExpert(task, noise_std=noise_std, rng=rng)
 
 
@@ -153,13 +151,8 @@ def recorded_features(
     steps = len(images)
     history = np.maximum(np.arange(steps)[:, None] + np.arange(1 - n_obs, 1)[None], 0)
     features = []
-    # The runner's settings: exact float32 convolutions, so features do not depend on batch size.
-    with (
-        torch.no_grad(),
-        torch.backends.cudnn.flags(
-            enabled=True, benchmark=False, deterministic=True, allow_tf32=False
-        ),
-    ):
+    # The runner's convolution settings, so features do not depend on the batch size.
+    with torch.no_grad(), exact_convolutions():
         for start in range(0, steps, batch_size):
             index = history[start : start + batch_size]
             batch_images = torch.as_tensor(images[index], device=runner.device)

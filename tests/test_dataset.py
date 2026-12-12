@@ -59,7 +59,7 @@ def write(path, version: str, attempts: list[Attempt]) -> None:
             writer.add(attempt)
 
 
-def test_round_trip(tmp_path):
+def test_attempt_round_trips_through_the_file(tmp_path):
     attempt = make_attempt(12, 5, seed=3)
     write(tmp_path / "a.hdf5", "v-a", [attempt])
     with DatasetReader(tmp_path / "a.hdf5") as reader:
@@ -105,7 +105,7 @@ def test_existing_file_is_never_overwritten(tmp_path):
         DatasetWriter(tmp_path / "a.hdf5", "v-b", {})
 
 
-def test_suffix_rule():
+def test_first_expert_step_requires_the_expert_steps_to_form_a_suffix():
     assert first_expert_step(np.array([0, 0, 1, 1], np.uint8)) == 2
     assert first_expert_step(np.array([0, 0, 0], np.uint8)) == -1
     assert first_expert_step(np.array([1, 1], np.uint8)) == 0
@@ -141,6 +141,25 @@ def test_windows_pad_and_train_only_on_expert_steps(tmp_path):
     last = windows[3]
     np.testing.assert_array_equal(last["proprio"][:, 0].numpy(), [8, 9])
     np.testing.assert_array_equal(last["actions"][:, 0].numpy(), [9] * 16)
+
+
+def test_windows_hold_the_whole_observation_history_before_the_takeover(tmp_path):
+    # Expert from step 6 of 10, and from step 1 of 5 (fewer earlier steps than the history needs).
+    write(tmp_path / "a.hdf5", "v-a", [make_attempt(10, 6), make_attempt(5, 1, seed=1)])
+    three = TrainingWindows([tmp_path / "a.hdf5"], n_obs_steps=3)
+    np.testing.assert_array_equal(three[0]["proprio"][:, 0].numpy(), [4, 5, 6])
+    np.testing.assert_array_equal(three[4]["proprio"][:, 0].numpy(), [1000, 1000, 1001])
+    two = TrainingWindows([tmp_path / "a.hdf5"], n_obs_steps=2)
+    assert [two[i]["proprio"][:, 0].tolist() for i in range(len(two))] == [
+        [5, 6],
+        [6, 7],
+        [7, 8],
+        [8, 9],
+        [1000, 1001],
+        [1001, 1002],
+        [1002, 1003],
+        [1003, 1004],
+    ]
 
 
 def test_first_step_repeats_as_its_own_history(tmp_path):
@@ -200,7 +219,7 @@ def test_norm_stats_and_constant_dimension(tmp_path):
     np.testing.assert_array_equal(restored.action_max, stats.action_max)
 
 
-def test_monitor_score_keeps_values(tmp_path):
+def test_monitor_score_round_trips_infinite_values(tmp_path):
     attempt = make_attempt(4, 2)
     attempt.monitor_score[:] = [0.1, 0.2, math.inf, 0.4]
     write(tmp_path / "a.hdf5", "v-a", [attempt])

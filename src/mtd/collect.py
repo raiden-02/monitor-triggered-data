@@ -36,23 +36,26 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import Future, ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from multiprocessing import get_context
+from typing import Any
 
 import numpy as np
 
-from mtd.dataset import ACTOR_EXPERT, Attempt, AttemptInfo, first_expert_step
-from mtd.evaluate import MAX_WORKERS
+from mtd.dataset import (
+    ACTOR_EXPERT,
+    ADDED_METHODS,
+    PLANNED_METHODS,
+    Attempt,
+    AttemptInfo,
+    first_expert_step,
+)
 from mtd.looks import FAMILIES
-from mtd.monitor import FiringRule
+from mtd.monitor import FiringRule, RNDMonitor
 from mtd.rollout import Env, Policy, TakeoverRule, run_attempt
-from mtd.seeds import TRAINING, Condition, condition_look, stage_seed
+from mtd.seeds import RANDOM_TIME_STREAM, TRAINING, Condition, condition_look, stage_seed
 from mtd.stats import quartiles
+from mtd.study import MAX_WORKERS
 
-# The planned methods of protocol section 3.
-COLLECTION_METHODS: tuple[str, ...] = ("whole", "novelty_monitor", "failure_monitor", "random_time")
-# Methods the protocol's last section adds to the planned ones. Their comparisons are reported
-# apart from the planned comparisons.
-ADDED_METHODS: tuple[str, ...] = ("failure_restart",)
-ALL_METHODS: tuple[str, ...] = (*COLLECTION_METHODS, *ADDED_METHODS)
+ALL_METHODS: tuple[str, ...] = (*PLANNED_METHODS, *ADDED_METHODS)
 # The methods that run a monitor, and the threshold kind each one runs it at.
 MONITOR_METHODS: dict[str, str] = {
     "novelty_monitor": "novelty",
@@ -63,8 +66,6 @@ MONITOR_METHODS: dict[str, str] = {
 # The family of each position in one cycle of the condition sequence: one training-look
 # condition, then one per unfamiliar family (protocol section 5: one in six in the training look).
 _CYCLE: tuple[str, ...] = (TRAINING, *FAMILIES)
-# Separates the random-time draw from every other random stream seeded with the condition's seed.
-_RANDOM_TIME_STREAM = 0x7A4E
 # Conditions handed to the workers ahead of the one being accepted, per worker.
 _LOOKAHEAD_PER_WORKER = 2
 
@@ -114,7 +115,7 @@ class RandomTimeTakeover:
 
     def step(self, seed: int) -> int:
         """The drawn takeover step for the condition with this seed, or -1 for no takeover."""
-        rng = np.random.default_rng([_RANDOM_TIME_STREAM, seed])
+        rng = np.random.default_rng([RANDOM_TIME_STREAM, seed])
         if rng.random() >= self.share:
             return -1
         return int(self.steps[rng.integers(len(self.steps))])
@@ -173,7 +174,10 @@ def spend_budget(
     raise RuntimeError(f"conditions ran out with {spent} of {budget} expert steps spent")
 
 
-_worker: dict = {}
+# Lives in each worker process: `_start_worker` builds the environment, policy and monitor once,
+# and every condition the process is handed reuses them, because building them takes seconds and
+# gigabytes of memory.
+_worker: dict[str, Any] = {}
 
 
 def _start_worker(
@@ -181,7 +185,7 @@ def _start_worker(
     expert_noise_std: float,
     make_env: Callable[[], Env],
     make_policy: Callable[[], Policy] | None,
-    make_monitor: Callable[[], object] | None,
+    make_monitor: Callable[[], RNDMonitor] | None,
     takeover: Takeover | None,
 ) -> None:
     _worker["method"] = method
@@ -264,7 +268,7 @@ def collect(
     expert_noise_std: float,
     make_env: Callable[[], Env],
     make_policy: Callable[[], Policy] | None = None,
-    make_monitor: Callable[[], object] | None = None,
+    make_monitor: Callable[[], RNDMonitor] | None = None,
     takeover: Takeover | None = None,
     workers: int = MAX_WORKERS,
 ) -> Iterator[tuple[Condition, Attempt]]:

@@ -1,7 +1,8 @@
 """Draw the pictures of the teaching walkthrough from stored run files.
 
-Every picture shows real recorded data; nothing is simulated or rendered again. Files read, for
-one study seed (`--study-seed`) unless said otherwise, and pictures written to
+Every picture shows recorded data, and nothing is simulated. denoising.png also runs the stored
+first policy on one recorded observation, to show its plan at each stage of sampling. Files
+read, for one study seed (`--study-seed`) unless said otherwise, and pictures written to
 docs/figures/walkthrough/:
 
 attempt_strip.png         One successful expert attempt of base.hdf5: frames of both cameras at
@@ -44,15 +45,27 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from matplotlib.colors import to_rgb
-from plot_result import _COLORS, _GRID, _INK, _LOOK_NAMES, _NAMES, _SECONDARY_INK, _SURFACE, style
 
-from mtd.collect import ADDED_METHODS, COLLECTION_METHODS
+from mtd.collect import ADDED_METHODS, PLANNED_METHODS
 from mtd.contract import CONTROL_HZ
 from mtd.dataset import ACTOR_EXPERT, ACTOR_POLICY
+from mtd.labels import (
+    COLORS,
+    GRID,
+    INK,
+    POLICY_NAMES,
+    SECONDARY_INK,
+    SURFACE,
+    SURFACES,
+    look_name,
+    one_line_name,
+    style,
+)
 from mtd.looks import FAMILIES
-from mtd.monitor import FiringRule, sustained_peak
+from mtd.monitor import first_fire_step, sustained_peak
 from mtd.policy.scheduler import NoiseScheduler
 from mtd.policy.train import build_policy, load_checkpoint
+from mtd.records import Outcomes, read_outcomes
 from mtd.seeds import TRAINING
 from mtd.study import (
     FIGURES,
@@ -67,11 +80,9 @@ from mtd.study import (
 
 OUT = FIGURES / "walkthrough"
 GROUPS = (TRAINING, *FAMILIES)  # every kind of look, in the order the study lists them
-SURFACES = "surfaces"
 BUDGET = 8000  # the budget whose collection runs and policies are drawn
 BUDGETS = (4000, 8000)  # the budgets whose comparisons are drawn
-METHODS = (*COLLECTION_METHODS, *ADDED_METHODS)
-POLICIES = (NO_NEW_DATA, *METHODS)
+METHODS = (*PLANNED_METHODS, *ADDED_METHODS)
 
 # Proprio columns 0 to 2 are the hand position (x, y, z) in metres. The side view shows y
 # (from the can's bin towards the goal bin) against z (height), where the task reads as: down to
@@ -80,13 +91,15 @@ _SIDEWAYS, _UP = 1, 2
 # Action column 6 is the gripper: -1 opens, +1 closes.
 _GRIPPER = 6
 _FAILED = "#d1495b"  # attempts that failed, in the monitor pictures
-_PALE = "#ecebe5"  # failed test attempts in the study tree, and the policy's steps
+_PALE = "#ecebe5"  # failed test attempts in the study tree
 _LIGHT = "#c9c8c0"  # faint reference lines
 _SIDE_VIEW_SIZE = (7.0, 2.9)  # inches; the side view is about four times wider than tall
+# Under the study tree's narrow columns, a look name that needs two lines.
+_STRIP_LOOK_NAMES = {"mixed": "several\nat once"}
 
 
 def save(fig, name: str) -> None:
-    fig.patch.set_facecolor(_SURFACE)
+    fig.patch.set_facecolor(SURFACE)
     # Equal-aspect pictures leave empty bands that tight_layout cannot remove; cut them here.
     fig.savefig(OUT / name, bbox_inches="tight", pad_inches=0.08)
     plt.close(fig)
@@ -94,19 +107,19 @@ def save(fig, name: str) -> None:
 
 def bare(ax) -> None:
     """An axes with no frame or ticks, for pictures whose position is not a measured value."""
-    ax.set_facecolor(_SURFACE)
+    ax.set_facecolor(SURFACE)
     ax.set_xticks([])
     ax.set_yticks([])
     ax.spines[:].set_visible(False)
 
 
 def label(ax, text: str, axis: str) -> None:
-    getattr(ax, f"set_{axis}label")(text, fontsize=8, color=_SECONDARY_INK)
+    getattr(ax, f"set_{axis}label")(text, fontsize=8, color=SECONDARY_INK)
 
 
-def attempts_of(path: Path) -> list[h5py.Group]:
+def attempts_of(file: h5py.File) -> list[h5py.Group]:
     """The attempt groups of an open dataset file, in recording order."""
-    group = path["attempts"]
+    group = file["attempts"]
     return [group[name] for name in sorted(group.keys())]
 
 
@@ -159,7 +172,7 @@ def plot_attempt_strip(study_seed: int, frames: int = 8) -> None:
     ax.set_yticks([-width / 2, -width * 1.56], ["fixed\ncamera", "hand\ncamera"])
     ax.spines[["left"]].set_visible(False)
     ax.tick_params(axis="y", length=0)
-    label(ax, "step of the attempt (20 steps per second)", "x")
+    label(ax, f"step of the attempt ({CONTROL_HZ} steps per second)", "x")
     fig.tight_layout()
     save(fig, "attempt_strip.png")
 
@@ -192,10 +205,10 @@ def passed_by_look(study_seeds: list[int], policy: str) -> dict[str, tuple[int, 
     """Per kind of look: test attempts one policy passed and test attempts run, over the seeds."""
     totals = {group: [0, 0] for group in GROUPS}
     for seed in study_seeds:
-        evaluation = json.loads((policy_dir(seed, policy) / "eval_test_full.json").read_text())
-        for condition in evaluation["conditions"]:
-            totals[condition["family"]][0] += bool(condition["success"])
-            totals[condition["family"]][1] += 1
+        outcomes = read_outcomes(policy_dir(seed, policy))
+        for family, passed in zip(outcomes.families, outcomes.passed, strict=True):
+            totals[family][0] += bool(passed)
+            totals[family][1] += 1
     return {group: (passed, run) for group, (passed, run) in totals.items()}
 
 
@@ -210,13 +223,13 @@ def plot_looks(study_seed: int, study_seeds: list[int], step: int = 10) -> None:
         top, bottom = axes[:, column]
         bare(top)
         top.imshow(frames[group], interpolation="nearest")
-        top.set_title(_LOOK_NAMES.get(group, group), fontsize=8, color=_INK)
+        top.set_title(look_name(group), fontsize=8, color=INK)
         wins, runs = passed[group]
         bare(bottom)
-        bottom.barh(0, 1, height=0.5, color=_GRID)
-        bottom.barh(0, wins / runs, height=0.5, color=_COLORS[NO_NEW_DATA])
+        bottom.barh(0, 1, height=0.5, color=GRID)
+        bottom.barh(0, wins / runs, height=0.5, color=COLORS[NO_NEW_DATA])
         bottom.text(
-            1, -0.55, f"{wins} of {runs} passed", ha="right", va="top", fontsize=7, color=_INK
+            1, -0.55, f"{wins} of {runs} passed", ha="right", va="top", fontsize=7, color=INK
         )
         bottom.set_xlim(0, 1)
         bottom.set_ylim(-1.1, 0.4)
@@ -246,11 +259,9 @@ def plot_takeover_path(study_seed: int, shown: int = 2, references: int = 25) ->
             proprio = groups[index]["proprio"][()]
             takeover = listed[index]["takeover_step"]
             y, z = side_view(proprio)
-            ax.plot(y[: takeover + 1], z[: takeover + 1], color=_COLORS[NO_NEW_DATA], lw=1.8)
-            ax.plot(y[takeover:], z[takeover:], color=_COLORS["failure_monitor"], lw=1.8)
-            ax.scatter(
-                y[takeover], z[takeover], s=40, color=_INK, edgecolor=_SURFACE, zorder=4, lw=1
-            )
+            ax.plot(y[: takeover + 1], z[: takeover + 1], color=COLORS[NO_NEW_DATA], lw=1.8)
+            ax.plot(y[takeover:], z[takeover:], color=COLORS["failure_monitor"], lw=1.8)
+            ax.scatter(y[takeover], z[takeover], s=40, color=INK, edgecolor=SURFACE, zorder=4, lw=1)
     ax.set_aspect("equal")
     label(ax, "sideways (m)", "x")
     label(ax, "height (m)", "y")
@@ -302,7 +313,8 @@ def denoising_stages(study_seed: int, step: int, noise_seed: int) -> tuple[list,
         eps = (x - abar.sqrt() * x0) / (1 - abar).sqrt()
         x = abar_prev.sqrt() * x0 + (1 - abar_prev).sqrt() * eps
         plans.append(x)
-    assert scheduler.clip_sample == 1.0, "the loop above clips like the scheduler's default"
+    if scheduler.clip_sample != 1.0:
+        raise ValueError("the loop above clips to [-1, 1], which does not match the scheduler")
     unnormalised = [policy.normalizer.unnormalize("action", p)[0].cpu().numpy() for p in plans]
     return unnormalised, recorded, config.n_action_steps
 
@@ -324,21 +336,21 @@ def plot_denoising(study_seed: int, step: int = 40, noise_seed: int = 0) -> None
         bare(ax)
         ax.plot(*planned_path(recorded), color=_LIGHT, lw=3, solid_capstyle="round", zorder=1)
         y, z = planned_path(plans[stage])
-        ax.plot(y, z, color=_SECONDARY_INK, lw=0.8, zorder=2)
-        ax.scatter(y[1 : executed + 1], z[1 : executed + 1], s=14, color=_INK, zorder=3)
+        ax.plot(y, z, color=SECONDARY_INK, lw=0.8, zorder=2)
+        ax.scatter(y[1 : executed + 1], z[1 : executed + 1], s=14, color=INK, zorder=3)
         ax.scatter(
             y[executed + 1 :],
             z[executed + 1 :],
             s=14,
-            facecolor=_SURFACE,
-            edgecolor=_SECONDARY_INK,
+            facecolor=SURFACE,
+            edgecolor=SECONDARY_INK,
             lw=0.8,
             zorder=3,
         )
-        ax.scatter(0, 0, s=30, marker="s", color=_COLORS["whole"], zorder=4)
+        ax.scatter(0, 0, s=30, marker="s", color=COLORS["whole"], zorder=4)
         ax.set_aspect("equal")
-        ax.set_xlabel(f"{stage} of {len(plans) - 1}", fontsize=8, color=_SECONDARY_INK)
-    fig.supxlabel("denoising steps done", fontsize=8, color=_SECONDARY_INK)
+        ax.set_xlabel(f"{stage} of {len(plans) - 1}", fontsize=8, color=SECONDARY_INK)
+    fig.supxlabel("denoising steps done", fontsize=8, color=SECONDARY_INK)
     fig.tight_layout()
     save(fig, "denoising.png")
 
@@ -358,12 +370,6 @@ def threshold_data(study_seed: int) -> tuple[dict, list[dict], dict[str, np.ndar
     return thresholds, thresholds["attempts"], scores
 
 
-def first_fire(scores: np.ndarray, threshold: float, consecutive: int, opening: int) -> int:
-    """The step at which the firing rule fires, or -1."""
-    rule = FiringRule(threshold, consecutive, opening)
-    return next((t for t, s in enumerate(scores) if rule.update(s)), -1)
-
-
 def plot_monitor_trace(study_seed: int) -> None:
     """Score per step of successful training-look attempts (grey) and failed surface-look
     attempts, with both thresholds, the unconsulted opening, and where each line fires at the
@@ -374,9 +380,9 @@ def plot_monitor_trace(study_seed: int) -> None:
     failure = thresholds["thresholds"]["failure"]["threshold"]
     fig, ax = plt.subplots(figsize=(8, 3.8), dpi=150)
     style(ax)
-    ax.axvspan(0, opening, color=_GRID, lw=0, zorder=0)
+    ax.axvspan(0, opening, color=GRID, lw=0, zorder=0)
     groups = (
-        (lambda a: a["family"] == TRAINING and a["success"], _COLORS[NO_NEW_DATA], 0.25),
+        (lambda a: a["family"] == TRAINING and a["success"], COLORS[NO_NEW_DATA], 0.25),
         (lambda a: a["family"] == SURFACES and not a["success"], _FAILED, 0.8),
     )
     fires = []
@@ -384,15 +390,19 @@ def plot_monitor_trace(study_seed: int) -> None:
         for attempt in filter(chosen, listed):
             trace = scores[str(attempt["seed"])]
             ax.plot(trace, color=color, lw=0.6, alpha=alpha, zorder=2)
-            step = first_fire(trace, failure, consecutive, opening)
-            assert step == attempt["first_fire_step_failure"], "rule disagrees with stored step"
+            step = first_fire_step(trace, failure, consecutive, opening)
+            if step != attempt["first_fire_step_failure"]:
+                raise ValueError(
+                    f"attempt {attempt['seed']}: the rule fires at step {step}, "
+                    f"the thresholds file says {attempt['first_fire_step_failure']}"
+                )
             if step >= 0:
                 fires.append((step, trace[step]))
     ax.scatter(
         *zip(*fires, strict=True),
         s=12,
-        color=_COLORS["failure_monitor"],
-        edgecolor=_SURFACE,
+        color=COLORS["failure_monitor"],
+        edgecolor=SURFACE,
         lw=0.5,
         zorder=4,
     )
@@ -402,7 +412,7 @@ def plot_monitor_trace(study_seed: int) -> None:
         (novelty, "novelty threshold", "novelty_monitor"),
         (failure, "failure threshold", "failure_monitor"),
     ):
-        ax.axhline(value, color=_COLORS[kind], lw=1.4, zorder=3)
+        ax.axhline(value, color=COLORS[kind], lw=1.4, zorder=3)
         ax.text(
             right * 1.01,
             value,
@@ -410,7 +420,7 @@ def plot_monitor_trace(study_seed: int) -> None:
             ha="left",
             va="center",
             fontsize=8,
-            color=_COLORS[kind],
+            color=COLORS[kind],
         )
     ax.text(
         opening / 2,
@@ -420,7 +430,7 @@ def plot_monitor_trace(study_seed: int) -> None:
         ha="center",
         va="top",
         fontsize=7,
-        color=_SECONDARY_INK,
+        color=SECONDARY_INK,
     )
     ax.set_xlim(0, right)
     label(ax, "step of the attempt", "x")
@@ -441,8 +451,8 @@ def plot_thresholds(study_seed: int) -> None:
     training = np.array([a["family"] == TRAINING for a in listed])
     success = np.array([a["success"] for a in listed])
     rows = (
-        ("training look,\npassed", training & success, _COLORS[NO_NEW_DATA]),
-        ("unfamiliar look,\npassed", ~training & success, _SECONDARY_INK),
+        ("training look,\npassed", training & success, COLORS[NO_NEW_DATA]),
+        ("unfamiliar look,\npassed", ~training & success, SECONDARY_INK),
         ("unfamiliar look,\nfailed", ~training & ~success, _FAILED),
     )
     rng = np.random.default_rng(0)  # vertical spread of the dots only
@@ -463,14 +473,14 @@ def plot_thresholds(study_seed: int) -> None:
         (novelty, "novelty\nthreshold", "novelty_monitor"),
         (failure, "failure\nthreshold", "failure_monitor"),
     ):
-        ax.axvline(value, color=_COLORS[kind], lw=1.4, zorder=3)
-        ax.text(value * 1.06, -0.62, name, ha="left", va="center", fontsize=7, color=_COLORS[kind])
+        ax.axvline(value, color=COLORS[kind], lw=1.4, zorder=3)
+        ax.text(value * 1.06, -0.62, name, ha="left", va="center", fontsize=7, color=COLORS[kind])
     ax.set_xscale("log")
     ax.set_yticks(range(len(rows)), [name for name, _, _ in rows])
     ax.set_ylim(len(rows) - 0.5, -0.85)
     ax.tick_params(axis="y", length=0)
     ax.spines[["left"]].set_visible(False)
-    label(ax, "highest score held for 3 steps in a row after step 16", "x")
+    label(ax, f"highest score held for {consecutive} steps in a row after step {opening}", "x")
     fig.tight_layout()
     save(fig, "thresholds.png")
 
@@ -484,8 +494,11 @@ def plot_thresholds(study_seed: int) -> None:
         sum(by_family["failure"]["firing_by_family"][f][key] for f in FAMILIES)
         for key in ("fired_in_successes", "fired_in_failures")
     ]
-    assert novelty_fired == expected_novelty, (novelty_fired, expected_novelty)
-    assert unfamiliar_fired == expected_failure, (unfamiliar_fired, expected_failure)
+    if novelty_fired != expected_novelty or unfamiliar_fired != expected_failure:
+        raise ValueError(
+            f"peaks past the thresholds ({novelty_fired}, {unfamiliar_fired}) disagree with the "
+            f"thresholds file ({expected_novelty}, {expected_failure})"
+        )
     print(
         "thresholds: rows",
         [int(m.sum()) for _, m, _ in rows],
@@ -506,8 +519,9 @@ def who_moved(study_seed: int, method: str) -> tuple[np.ndarray, list[dict]]:
         actors = [a["actor"][()] for a in attempts_of(file)]
     grid = np.zeros((len(actors), max(len(a) for a in actors)), dtype=np.uint8)
     for row, actor in enumerate(actors):
+        if not np.isin(actor, (ACTOR_POLICY, ACTOR_EXPERT)).all():
+            raise ValueError(f"{path}: attempt {row} has a step moved by neither policy nor expert")
         grid[row, : len(actor)] = np.where(actor == ACTOR_EXPERT, 2, 1)
-        assert np.isin(actor, (ACTOR_POLICY, ACTOR_EXPERT)).all()
     return grid, listed
 
 
@@ -520,8 +534,8 @@ def plot_collection_timelines(study_seed: int) -> None:
     fig, axes = plt.subplots(1, len(METHODS), figsize=(11, 7.5), dpi=150, sharey=True)
     for ax, method in zip(axes, METHODS, strict=True):
         grid, listed = grids[method]
-        colours = np.array([to_rgb(c) for c in (_SURFACE, _GRID, _COLORS[method])])
-        picture = np.full((rows, steps, 3), to_rgb(_SURFACE))
+        colours = np.array([to_rgb(c) for c in (SURFACE, GRID, COLORS[method])])
+        picture = np.full((rows, steps, 3), to_rgb(SURFACE))
         picture[: len(grid), : grid.shape[1]] = colours[grid]
         style(ax)
         ax.imshow(
@@ -529,8 +543,8 @@ def plot_collection_timelines(study_seed: int) -> None:
         )
         fired = [(a["fired_step"], i) for i, a in enumerate(listed) if a.get("fired_step", -1) > 0]
         if fired:
-            ax.scatter(*zip(*fired, strict=True), marker="|", s=10, color=_INK, lw=0.8)
-        ax.set_title(_NAMES[method], fontsize=8, color=_INK)
+            ax.scatter(*zip(*fired, strict=True), marker="|", s=10, color=INK, lw=0.8)
+        ax.set_title(POLICY_NAMES[method], fontsize=8, color=INK)
         ax.set_xticks([0, 200, 400])
         print(
             f"collection_timelines: {method} {len(grid)} attempts, "
@@ -538,7 +552,7 @@ def plot_collection_timelines(study_seed: int) -> None:
         )
     axes[0].set_yticks([0, 50, 100, 150, 200])
     label(axes[0], "starting condition, in collection order", "y")
-    fig.supxlabel("step of the attempt", fontsize=8, color=_SECONDARY_INK)
+    fig.supxlabel("step of the attempt", fontsize=8, color=SECONDARY_INK)
     fig.tight_layout()
     save(fig, "collection_timelines.png")
 
@@ -548,7 +562,7 @@ def plot_collection_timelines(study_seed: int) -> None:
 
 def comparison_name(key: str) -> str:
     first, second = key.split(" - ")
-    return f"{_NAMES[first].replace(chr(10), ' ')}  minus  {_NAMES[second]}"
+    return f"{one_line_name(first)}  minus  {one_line_name(second)}"
 
 
 def plot_comparisons(study_seeds: list[int]) -> None:
@@ -566,27 +580,27 @@ def plot_comparisons(study_seeds: list[int]) -> None:
         entries = [report["comparisons"][k]["unfamiliar"] for k in planned]
         entries += [report["added_comparisons"][k]["unfamiliar"] for k in added]
         style(ax)
-        ax.grid(axis="x", color=_GRID, lw=0.6)
+        ax.grid(axis="x", color=GRID, lw=0.6)
         ax.set_axisbelow(True)
-        ax.axvline(0, color=_SECONDARY_INK, lw=0.8)
-        ax.axhline(len(planned) - 0.1, color=_GRID, lw=0.8)
+        ax.axvline(0, color=SECONDARY_INK, lw=0.8)
+        ax.axhline(len(planned) - 0.1, color=GRID, lw=0.8)
         for y, entry in zip(positions, entries, strict=True):
             low, high = (100 * v for v in entry["interval"])
             # Secondary ink is too close to ink at this size, so intervals that include zero
             # use the faint reference colour.
-            color = _INK if low > 0 or high < 0 else _LIGHT
+            color = INK if low > 0 or high < 0 else _LIGHT
             seeds = 100 * np.array(list(entry["per_seed"].values()))
             ax.plot([low, high], [y, y], color=color, lw=2.4, solid_capstyle="butt", zorder=2)
             ax.scatter(seeds, np.full(len(seeds), y - 0.22), s=7, color=color, zorder=3)
-            ax.scatter(100 * entry["estimate"], y, s=46, color=color, edgecolor=_SURFACE, zorder=4)
-        ax.set_title(f"{budget:,} expert steps", fontsize=8, color=_INK)
+            ax.scatter(100 * entry["estimate"], y, s=46, color=color, edgecolor=SURFACE, zorder=4)
+        ax.set_title(f"{budget:,} expert steps", fontsize=8, color=INK)
     axes[0].set_yticks(positions, [comparison_name(k) for k in (*planned, *added)])
     axes[0].set_ylim(positions[-1] + 0.6, -0.6)
     axes[0].tick_params(axis="y", length=0)
     fig.supxlabel(
         "difference in unfamiliar test attempts passed (percentage points)",
         fontsize=8,
-        color=_SECONDARY_INK,
+        color=SECONDARY_INK,
     )
     fig.tight_layout()
     save(fig, "comparisons.png")
@@ -607,7 +621,7 @@ def plot_expert_paths(study_seed: int, shown: int = 3) -> None:
             proprio, actions = attempt["proprio"][()], attempt["actions"][()]
             ax.plot(*side_view(proprio), color=_LIGHT, lw=0.4, alpha=0.6, zorder=1)
             grasps.append(proprio[first_closing_step(actions)])
-    ax.scatter(*side_view(np.array(grasps)), s=4, color=_SECONDARY_INK, lw=0, zorder=2)
+    ax.scatter(*side_view(np.array(grasps)), s=4, color=SECONDARY_INK, lw=0, zorder=2)
     path, listed = collection(study_seed, "failure_monitor")
     alone = [
         i
@@ -618,13 +632,14 @@ def plot_expert_paths(study_seed: int, shown: int = 3) -> None:
         groups = attempts_of(file)
         paths = {}
         for index in alone:
-            assert (groups[index]["actor"][()] == ACTOR_POLICY).all()
+            if not (groups[index]["actor"][()] == ACTOR_POLICY).all():
+                raise ValueError(f"{path}: attempt {index} is listed without takeover but is not")
             proprio, actions = groups[index]["proprio"][()], groups[index]["actions"][()]
             paths[index] = (proprio, proprio[first_closing_step(actions), _SIDEWAYS])
     by_grasp = sorted(paths, key=lambda i: paths[i][1])
     chosen = [by_grasp[round(q * (len(by_grasp) - 1))] for q in np.linspace(0, 1, shown)]
     for index in chosen:
-        ax.plot(*side_view(paths[index][0]), color=_INK, lw=1.4, zorder=3)
+        ax.plot(*side_view(paths[index][0]), color=INK, lw=1.4, zorder=3)
     ax.set_aspect("equal")
     label(ax, "sideways (m)", "x")
     label(ax, "height (m)", "y")
@@ -639,21 +654,19 @@ def plot_expert_paths(study_seed: int, shown: int = 3) -> None:
 # 10. Study tree ---------------------------------------------------------------------------------
 
 
-def test_outcomes(study_seed: int, policy: str) -> tuple[np.ndarray, list[str]]:
-    evaluation = json.loads((policy_dir(study_seed, policy) / "eval_test_full.json").read_text())
-    conditions = evaluation["conditions"]
-    return np.array([c["success"] for c in conditions]), [c["family"] for c in conditions]
-
-
 def plot_study_tree(study_seed: int, gap: int = 12) -> None:
     """The first policy branching into the continued policies, each branch ending in a strip of
     its test outcomes: a filled cell per passed test attempt, a pale one per failed attempt."""
     policies = [(NO_NEW_DATA, NO_NEW_DATA), *((m, collected_name(m, BUDGET)) for m in METHODS)]
-    outcomes = {kind: test_outcomes(study_seed, folder) for kind, folder in policies}
-    families = outcomes[NO_NEW_DATA][1]
-    assert all(f == families for _, f in outcomes.values()), "test lists must match"
+    outcomes: dict[str, Outcomes] = {
+        kind: read_outcomes(policy_dir(study_seed, folder)) for kind, folder in policies
+    }
+    families = outcomes[NO_NEW_DATA].families
+    if any(o.families != families for o in outcomes.values()):
+        raise ValueError(f"the policies of seed {study_seed} ran different test lists")
     split = families.count(TRAINING)
-    assert families[:split] == [TRAINING] * split
+    if families[:split] != [TRAINING] * split:
+        raise ValueError("the test list must start with all its training-look attempts")
     columns = len(families) + gap
     fig = plt.figure(figsize=(11, 3.4), dpi=150)
     tree = fig.add_axes((0.01, 0.12, 0.17, 0.86))
@@ -665,20 +678,20 @@ def plot_study_tree(study_seed: int, gap: int = 12) -> None:
     for row, (kind, _) in enumerate(policies):
         curve = np.linspace(0, 1, 50)
         ease = (1 - np.cos(np.pi * curve)) / 2
-        tree.plot(0.12 + 0.5 * curve, root + (row - root) * ease, color=_COLORS[kind], lw=1.6)
-        tree.plot([0.62, 1.0], [row, row], color=_COLORS[kind], lw=1.6)
+        tree.plot(0.12 + 0.5 * curve, root + (row - root) * ease, color=COLORS[kind], lw=1.6)
+        tree.plot([0.62, 1.0], [row, row], color=COLORS[kind], lw=1.6)
         tree.text(
             0.98,
             row - 0.2,
-            _NAMES[kind].replace("\n", " "),
+            one_line_name(kind),
             ha="right",
             va="bottom",
             fontsize=7,
-            color=_INK,
+            color=INK,
         )
-        passed, _ = outcomes[kind]
-        cells = np.full((1, columns, 3), to_rgb(_SURFACE))
-        colours = np.where(passed[:, None], to_rgb(_COLORS[kind]), to_rgb(_PALE))
+        passed = outcomes[kind].passed
+        cells = np.full((1, columns, 3), to_rgb(SURFACE))
+        colours = np.where(passed[:, None], to_rgb(COLORS[kind]), to_rgb(_PALE))
         cells[0, :split] = colours[:split]
         cells[0, split + gap :] = colours[split:]
         strips.imshow(
@@ -688,14 +701,14 @@ def plot_study_tree(study_seed: int, gap: int = 12) -> None:
             f"study_tree: {kind} passed {int(passed[:split].sum())} of {split} training, "
             f"{int(passed[split:].sum())} of {len(passed) - split} unfamiliar"
         )
-    tree.scatter(0.12, root, s=60, color=_INK, zorder=3)
-    tree.text(0.12, root + 0.45, "first\npolicy", ha="center", va="top", fontsize=7, color=_INK)
+    tree.scatter(0.12, root, s=60, color=INK, zorder=3)
+    tree.text(0.12, root + 0.45, "first\npolicy", ha="center", va="top", fontsize=7, color=INK)
     tree.set_xlim(0, 1)
     start = 0
     for group in GROUPS:
         count = families.count(group)
         offset = 0 if group == TRAINING else gap
-        name = _LOOK_NAMES.get(group, group).replace("several at once", "several\nat once")
+        name = _STRIP_LOOK_NAMES.get(group, look_name(group))
         strips.text(
             start + offset + count / 2,
             rows - 0.55,
@@ -703,7 +716,7 @@ def plot_study_tree(study_seed: int, gap: int = 12) -> None:
             ha="center",
             va="top",
             fontsize=7,
-            color=_SECONDARY_INK,
+            color=SECONDARY_INK,
         )
         start += count
     strips.set_xlim(0, columns)

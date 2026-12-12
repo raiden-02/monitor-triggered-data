@@ -26,6 +26,9 @@ from torch import nn
 from mtd.contract import ACTION_DIM, CAMERAS, PROPRIO_DIM
 from mtd.dataset import NormStats
 
+# A dimension whose half range (max - min) / 2 is below this is treated as constant.
+CONSTANT_HALF_RANGE = 1e-6
+
 
 @dataclass(frozen=True)
 class PolicyConfig:
@@ -58,9 +61,10 @@ class PolicyConfig:
 class Normalizer(nn.Module):
     """Scales actions and proprio to [-1, 1] per dimension from stored min and max.
 
-    A dimension that never changed in the data (max == min) is not divided by its zero range:
-    it normalises to its offset from the constant (0 on the data) and always unnormalises to the
-    constant, because the data gives no reason to ever output anything else.
+    A dimension that (nearly) never changed in the data, with a half range below
+    `CONSTANT_HALF_RANGE`, is not divided by that range: it is treated as the constant `min`,
+    normalises to its offset from it (about 0 on the data) and always unnormalises to it, because
+    the data gives no reason to ever output anything else.
     """
 
     def __init__(self, stats: NormStats):
@@ -69,7 +73,7 @@ class Normalizer(nn.Module):
             low = torch.as_tensor(getattr(stats, f"{name}_min"), dtype=torch.float32)
             high = torch.as_tensor(getattr(stats, f"{name}_max"), dtype=torch.float32)
             half_range = (high - low) / 2
-            constant = half_range < 1e-6
+            constant = half_range < CONSTANT_HALF_RANGE
             self.register_buffer(f"{name}_center", torch.where(constant, low, low + half_range))
             self.register_buffer(f"{name}_half_range", torch.where(constant, 0.0, half_range))
             self.register_buffer(
@@ -122,6 +126,7 @@ def _resnet18_groupnorm() -> nn.Sequential:
         for name, child in module.named_children():
             if isinstance(child, nn.BatchNorm2d):
                 channels = child.num_features
+                # 16 channels per group, as in Diffusion Policy's reference implementation.
                 setattr(module, name, nn.GroupNorm(channels // 16, channels))
             else:
                 replace(child)

@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from mtd.contract import ACTION_DIM, PrivilegedState
+from mtd.env import ArmEnv
 from mtd.expert import ScriptedExpert
 
 HORIZON = 400
@@ -83,8 +84,6 @@ def test_closed_gripper_away_from_object_opens_and_rises_first():
 @pytest.mark.parametrize("task", ["Lift", "PickPlaceCan"])
 @pytest.mark.parametrize("seed", [0, 1, 2])
 def test_succeeds_from_reset(task, seed):
-    from mtd.env import ArmEnv
-
     env = ArmEnv(task, HORIZON)
     try:
         env.reset(seed)
@@ -97,8 +96,6 @@ def test_succeeds_from_reset(task, seed):
 @pytest.mark.parametrize("task", ["Lift", "PickPlaceCan"])
 def test_succeeds_after_a_disturbance(task):
     """Close the gripper early, wander sideways and down, then hand over to the expert."""
-    from mtd.env import ArmEnv
-
     disturbance = np.zeros(ACTION_DIM)
     disturbance[:3] = [0.4, 0.3, -0.5]
     disturbance[6] = 1.0

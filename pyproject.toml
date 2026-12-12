@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
 dependencies = [
+    # The study ran on mujoco 3.9.0 (uv.lock); later versions are untested with robosuite 1.5.2.
     "mujoco>=3.3.0,<3.10",
     "robosuite==1.5.2",
     "torch>=2.6",

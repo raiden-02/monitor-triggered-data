@@ -2,10 +2,10 @@
 
 The policy's settings are an entry under `policies` in configs/study.yaml. Writes
 runs/<study_seed>/policies/<name>/ (policy.pt, loss.jsonl, train.json) and
-outputs/loss_<name>.png; does nothing if train.json exists. Waits while other programs use more
-than half of the GPU.
+outputs/loss_<name>_seed<study_seed>.png; does nothing if train.json exists. Waits while other
+programs use more than half of the GPU.
 
-    uv run python scripts/train_policy.py --study-seed 0 --policy first
+    uv run python scripts/train_policy.py --study-seed 1 --policy first
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def plot_loss(records: list[dict], title: str, path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--study-seed", type=int, default=0)
+    parser.add_argument("--study-seed", type=int, required=True)
     parser.add_argument("--policy", default="first", help="entry under `policies` in the config")
     args = parser.parse_args()
     settings = load_config()["policies"][args.policy]
@@ -61,7 +61,7 @@ def main() -> None:
     plot_loss(
         records,
         f"policy '{args.policy}', study seed {args.study_seed}",
-        OUTPUTS / f"loss_{args.policy}.png",
+        OUTPUTS / f"loss_{args.policy}_seed{args.study_seed}.png",
     )
     summary = {
         "settings": settings,

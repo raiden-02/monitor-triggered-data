@@ -18,12 +18,12 @@ from dataclasses import dataclass
 from itertools import chain
 
 import numpy as np
-from export_viewer import display_name
-from plot_result import _COLORS, _NAMES
 
 from mtd.dataset import DatasetReader
 from mtd.env import ArmEnv
+from mtd.labels import COLORS, display_name
 from mtd.replay import Recording, replay
+from mtd.rescore import check_same_start, first_policy_scorer, joined_score, score_prefix
 from mtd.study import (
     FIRST_POLICY,
     NO_NEW_DATA,
@@ -49,7 +49,6 @@ from mtd.video import (
     unfamiliar_results,
     write_video,
 )
-from mtd.viewer import check_same_start, first_policy_scorer, joined_score, score_prefix
 
 OUT = ROOT / "docs" / "media" / "monitor_triggered_data.mp4"
 VIEW_SIZE = 480  # the simulator view's side in the frame layout
@@ -125,7 +124,7 @@ def panels(study_seed: int, budget: int) -> tuple[list[tuple[AttemptPanel, Recor
         raise ValueError("attempts A and B must be moved by the policy alone")
     if restarted.fired_step != taken_over.takeover_step:
         raise ValueError("the restart must follow the firing shown in attempt C")
-    failure = _COLORS["failure_monitor"]
+    failure = COLORS["failure_monitor"]
     segments = [
         AttemptPanel(
             caption="A robot policy learned this task from 200 expert attempts.",
@@ -142,7 +141,7 @@ def panels(study_seed: int, budget: int) -> tuple[list[tuple[AttemptPanel, Recor
             subcaption="The monitor's score rises above its threshold.",
             actor=alone.actor,
             success=alone.recording.success,
-            expert_color=_COLORS["random_time"],
+            expert_color=COLORS["random_time"],
             score=policy_alone_score(study_seed, alone, taken_over),
             score_color=INK,
             speed=4,
@@ -164,7 +163,7 @@ def panels(study_seed: int, budget: int) -> tuple[list[tuple[AttemptPanel, Recor
             subcaption="The expert records the whole attempt from its first step.",
             actor=restarted.actor,
             success=restarted.recording.success,
-            expert_color=_COLORS["failure_restart"],
+            expert_color=COLORS["failure_restart"],
             score=taken_over.score,
             score_color=SECONDARY_INK,
             speed=1.5,
@@ -201,9 +200,9 @@ def result_card(study_seeds: list[int], budget: int) -> Iterator[np.ndarray]:
     passed, attempts = unfamiliar_results(RUNS, study_seeds, list(names.values()))
     rows = [
         CardRow(
-            name=display_name(_NAMES[key]),
+            name=display_name(key),
             tag=CARD_TAGS.get(key, ""),
-            color=_COLORS[key],
+            color=COLORS[key],
             passed=passed[names[key]],
         )
         for key in CARD_ORDER
@@ -230,7 +229,7 @@ def main() -> None:
 
     segments, threshold = panels(args.study_seed, args.budget)
     scores = np.concatenate([panel.score for panel, _ in segments])
-    scale = ScoreScale(*log_range([*scores, threshold]), threshold, _COLORS["failure_monitor"])
+    scale = ScoreScale(*log_range([*scores, threshold]), threshold, COLORS["failure_monitor"])
     config = load_config()
     env = ArmEnv(config["task"], config["horizon"])
     try:
@@ -245,9 +244,9 @@ def main() -> None:
     size = OUT.stat().st_size
     print(f"result card: {CARD_SECONDS:.2f} s")
     print(
-        f"wrote {OUT.relative_to(ROOT).as_posix()}: {frames} frames, {frames / FPS:.2f} s, ", end=""
+        f"wrote {OUT.relative_to(ROOT).as_posix()}: {frames} frames, {frames / FPS:.2f} s, "
+        f"{size / 1e6:.2f} MB"
     )
-    print(f"{size / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":

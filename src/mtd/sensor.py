@@ -15,7 +15,7 @@ the storage format.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, lru_cache
 
 import numpy as np
 from scipy.ndimage import gaussian_filter
@@ -72,7 +72,9 @@ def _radius_grid(height: int, width: int) -> tuple[np.ndarray, np.ndarray]:
     return np.meshgrid(y, x, indexing="ij")
 
 
-@cache
+# This cache and the vignette one are keyed by drawn floats, new with almost every look, so they
+# keep only the latest few.
+@lru_cache(maxsize=16)
 def _distortion_map(height: int, width: int, k1: float) -> tuple[np.ndarray, ...]:
     """Where each output pixel samples the input: corner indices and bilinear weights."""
     y, x = _radius_grid(height, width)
@@ -96,7 +98,7 @@ def _distort(linear: np.ndarray, k1: float) -> np.ndarray:
     return top * (1.0 - wy) + bottom * wy
 
 
-@cache
+@lru_cache(maxsize=16)
 def _vignette_gain(height: int, width: int, strength: float) -> np.ndarray:
     """Brightness factor per pixel: 1 at the centre, 1 - strength in the corners."""
     y, x = _radius_grid(height, width)

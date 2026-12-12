@@ -10,6 +10,10 @@ A **seed** is one full repetition of the study with its own first policy.
 
 ## What was run
 
+The task is the one the protocol names first, putting a can in a bin (robosuite's
+`PickPlaceCan`). One policy training took about 22 minutes, well under the protocol's limit of
+2 hours for this task.
+
 For each seed: a first policy was trained on expert attempts in the training look. Each of the
 four collection methods then recorded the same number of expert steps (4,000, and again 8,000).
 The first policy was trained further on each method's data, and once more with no new data.
