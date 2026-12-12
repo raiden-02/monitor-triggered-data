@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "updates": 10000,
+    "lr": 0.0001
+  },
+  "datasets": [
+    "base.hdf5",
+    "novelty_monitor_4000.hdf5"
+  ],
+  "dataset_versions": [
+    "base-s4",
+    "novelty_monitor_4000-s4"
+  ],
+  "policy_version": "7482cea275214e90",
+  "parent_policy_version": "065c1630e9c9e2da",
+  "first_loss": 0.1013015079498291,
+  "final_loss": 0.0816927433013916,
+  "updates_per_second": 22.4,
+  "seconds": 445.8
+}

@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "updates": 10000,
+    "lr": 0.0001
+  },
+  "datasets": [
+    "base.hdf5",
+    "failure_monitor_8000.hdf5"
+  ],
+  "dataset_versions": [
+    "base-s2",
+    "failure_monitor_8000-s2"
+  ],
+  "policy_version": "2039045d3b54aeab",
+  "parent_policy_version": "200f927cc0e6b22c",
+  "first_loss": 0.12380322456359863,
+  "final_loss": 0.08972852706909179,
+  "updates_per_second": 22.4,
+  "seconds": 447.3
+}

@@ -1,0 +1,1855 @@
+{
+ "method": "random_time",
+ "budget": 8000,
+ "policy_version": "0fd462bd7fe2c978",
+ "random_time": {
+  "share": 0.37254901960784315,
+  "from": "failure_monitor_8000.json"
+ },
+ "dataset_version": "random_time_8000-s3",
+ "seconds": 238.5,
+ "file_bytes": 1151367239,
+ "training_windows": 8000,
+ "summary": {
+  "conditions_used": 214,
+  "attempts_with_takeover": 77,
+  "takeover_share": 0.3598130841121495,
+  "expert_steps": 8000,
+  "cut_attempts": 1,
+  "by_family": {
+   "training": {
+    "conditions": 36,
+    "takeovers": 13,
+    "expert_steps": 887
+   },
+   "lighting": {
+    "conditions": 36,
+    "takeovers": 13,
+    "expert_steps": 1431
+   },
+   "surfaces": {
+    "conditions": 36,
+    "takeovers": 12,
+    "expert_steps": 2074
+   },
+   "camera": {
+    "conditions": 36,
+    "takeovers": 16,
+    "expert_steps": 1282
+   },
+   "sensor": {
+    "conditions": 35,
+    "takeovers": 12,
+    "expert_steps": 824
+   },
+   "mixed": {
+    "conditions": 35,
+    "takeovers": 11,
+    "expert_steps": 1502
+   }
+  },
+  "takeover_step": {
+   "count": 77,
+   "q1": 24.0,
+   "median": 52.0,
+   "q3": 96.0
+  },
+  "takeover_steps": [
+   94,
+   109,
+   18,
+   84,
+   52,
+   18,
+   44,
+   32,
+   107,
+   18,
+   18,
+   18,
+   106,
+   34,
+   18,
+   24,
+   18,
+   106,
+   52,
+   48,
+   76,
+   18,
+   96,
+   25,
+   96,
+   52,
+   24,
+   133,
+   52,
+   18,
+   76,
+   134,
+   71,
+   29,
+   48,
+   18,
+   25,
+   18,
+   48,
+   45,
+   32,
+   94,
+   111,
+   18,
+   26,
+   83,
+   24,
+   52,
+   107,
+   26,
+   54,
+   112,
+   34,
+   52,
+   112,
+   129,
+   52,
+   71,
+   107,
+   129,
+   18,
+   18,
+   37,
+   181,
+   18,
+   44,
+   111,
+   96,
+   18,
+   106,
+   24,
+   106,
+   18,
+   84,
+   134,
+   96,
+   45
+  ],
+  "expert_successes_after_takeover": 75,
+  "expert_success_share_after_takeover": 0.974025974025974,
+  "attempts_without_takeover": 137,
+  "policy_successes_without_takeover": 85
+ },
+ "attempts": [
+  {
+   "seed": 2750000,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750001,
+   "family": "lighting",
+   "takeover_step": 94,
+   "expert_steps": 51,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750002,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750003,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750004,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750005,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750006,
+   "family": "training",
+   "takeover_step": 109,
+   "expert_steps": 4,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750007,
+   "family": "lighting",
+   "takeover_step": 18,
+   "expert_steps": 108,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750008,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750009,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750010,
+   "family": "sensor",
+   "takeover_step": 84,
+   "expert_steps": 47,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750011,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750012,
+   "family": "training",
+   "takeover_step": 52,
+   "expert_steps": 84,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750013,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750014,
+   "family": "surfaces",
+   "takeover_step": 18,
+   "expert_steps": 125,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750015,
+   "family": "camera",
+   "takeover_step": 44,
+   "expert_steps": 90,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750016,
+   "family": "sensor",
+   "takeover_step": 32,
+   "expert_steps": 98,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750017,
+   "family": "mixed",
+   "takeover_step": 107,
+   "expert_steps": 157,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750018,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750019,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750020,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750021,
+   "family": "camera",
+   "takeover_step": 18,
+   "expert_steps": 102,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750022,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750023,
+   "family": "mixed",
+   "takeover_step": 18,
+   "expert_steps": 145,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750024,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750025,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750026,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750027,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750028,
+   "family": "sensor",
+   "takeover_step": 18,
+   "expert_steps": 128,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750029,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750030,
+   "family": "training",
+   "takeover_step": 106,
+   "expert_steps": 15,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750031,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750032,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750033,
+   "family": "camera",
+   "takeover_step": 34,
+   "expert_steps": 109,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750034,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750035,
+   "family": "mixed",
+   "takeover_step": 18,
+   "expert_steps": 121,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750036,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750037,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750038,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750039,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750040,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750041,
+   "family": "mixed",
+   "takeover_step": 24,
+   "expert_steps": 106,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750042,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750043,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750044,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750045,
+   "family": "camera",
+   "takeover_step": 18,
+   "expert_steps": 110,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750046,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750047,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750048,
+   "family": "training",
+   "takeover_step": 106,
+   "expert_steps": 8,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750049,
+   "family": "lighting",
+   "takeover_step": 52,
+   "expert_steps": 100,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750050,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750051,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750052,
+   "family": "sensor",
+   "takeover_step": 48,
+   "expert_steps": 107,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750053,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750054,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750055,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750056,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750057,
+   "family": "camera",
+   "takeover_step": 76,
+   "expert_steps": 66,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750058,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750059,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750060,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750061,
+   "family": "lighting",
+   "takeover_step": 18,
+   "expert_steps": 106,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750062,
+   "family": "surfaces",
+   "takeover_step": 96,
+   "expert_steps": 200,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750063,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750064,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750065,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750066,
+   "family": "training",
+   "takeover_step": 25,
+   "expert_steps": 129,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750067,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750068,
+   "family": "surfaces",
+   "takeover_step": 96,
+   "expert_steps": 138,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750069,
+   "family": "camera",
+   "takeover_step": 52,
+   "expert_steps": 100,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750070,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750071,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750072,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750073,
+   "family": "lighting",
+   "takeover_step": 24,
+   "expert_steps": 105,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750074,
+   "family": "surfaces",
+   "takeover_step": 133,
+   "expert_steps": 146,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750075,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750076,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750077,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750078,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750079,
+   "family": "lighting",
+   "takeover_step": 52,
+   "expert_steps": 96,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750080,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750081,
+   "family": "camera",
+   "takeover_step": 18,
+   "expert_steps": 131,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750082,
+   "family": "sensor",
+   "takeover_step": 76,
+   "expert_steps": 53,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750083,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750084,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750085,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750086,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750087,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750088,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750089,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750090,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750091,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750092,
+   "family": "surfaces",
+   "takeover_step": 134,
+   "expert_steps": 172,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750093,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750094,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750095,
+   "family": "mixed",
+   "takeover_step": 71,
+   "expert_steps": 209,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750096,
+   "family": "training",
+   "takeover_step": 29,
+   "expert_steps": 120,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750097,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750098,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750099,
+   "family": "camera",
+   "takeover_step": 48,
+   "expert_steps": 80,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750100,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750101,
+   "family": "mixed",
+   "takeover_step": 18,
+   "expert_steps": 112,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750102,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750103,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750104,
+   "family": "surfaces",
+   "takeover_step": 25,
+   "expert_steps": 131,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750105,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750106,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750107,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750108,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750109,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750110,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750111,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750112,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750113,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750114,
+   "family": "training",
+   "takeover_step": 18,
+   "expert_steps": 102,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750115,
+   "family": "lighting",
+   "takeover_step": 48,
+   "expert_steps": 124,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750116,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750117,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750118,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750119,
+   "family": "mixed",
+   "takeover_step": 45,
+   "expert_steps": 134,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750120,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750121,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750122,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750123,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750124,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750125,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750126,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750127,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750128,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750129,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750130,
+   "family": "sensor",
+   "takeover_step": 32,
+   "expert_steps": 94,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750131,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750132,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750133,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750134,
+   "family": "surfaces",
+   "takeover_step": 94,
+   "expert_steps": 218,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750135,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750136,
+   "family": "sensor",
+   "takeover_step": 111,
+   "expert_steps": 4,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750137,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750138,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750139,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750140,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750141,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750142,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750143,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750144,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750145,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750146,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750147,
+   "family": "camera",
+   "takeover_step": 18,
+   "expert_steps": 110,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750148,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750149,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750150,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750151,
+   "family": "lighting",
+   "takeover_step": 26,
+   "expert_steps": 92,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750152,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750153,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750154,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750155,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750156,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750157,
+   "family": "lighting",
+   "takeover_step": 83,
+   "expert_steps": 317,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750158,
+   "family": "surfaces",
+   "takeover_step": 24,
+   "expert_steps": 132,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750159,
+   "family": "camera",
+   "takeover_step": 52,
+   "expert_steps": 69,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750160,
+   "family": "sensor",
+   "takeover_step": 107,
+   "expert_steps": 24,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750161,
+   "family": "mixed",
+   "takeover_step": 26,
+   "expert_steps": 125,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750162,
+   "family": "training",
+   "takeover_step": 54,
+   "expert_steps": 66,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750163,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750164,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750165,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750166,
+   "family": "sensor",
+   "takeover_step": 112,
+   "expert_steps": 37,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750167,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750168,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750169,
+   "family": "lighting",
+   "takeover_step": 34,
+   "expert_steps": 81,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750170,
+   "family": "surfaces",
+   "takeover_step": 52,
+   "expert_steps": 197,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750171,
+   "family": "camera",
+   "takeover_step": 112,
+   "expert_steps": 36,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750172,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750173,
+   "family": "mixed",
+   "takeover_step": 129,
+   "expert_steps": 134,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750174,
+   "family": "training",
+   "takeover_step": 52,
+   "expert_steps": 117,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750175,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750176,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750177,
+   "family": "camera",
+   "takeover_step": 71,
+   "expert_steps": 70,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750178,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750179,
+   "family": "mixed",
+   "takeover_step": 107,
+   "expert_steps": 136,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750180,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750181,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750182,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750183,
+   "family": "camera",
+   "takeover_step": 129,
+   "expert_steps": 3,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750184,
+   "family": "sensor",
+   "takeover_step": 18,
+   "expert_steps": 115,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750185,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750186,
+   "family": "training",
+   "takeover_step": 18,
+   "expert_steps": 117,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750187,
+   "family": "lighting",
+   "takeover_step": 37,
+   "expert_steps": 110,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750188,
+   "family": "surfaces",
+   "takeover_step": 181,
+   "expert_steps": 163,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750189,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750190,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750191,
+   "family": "mixed",
+   "takeover_step": 18,
+   "expert_steps": 123,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750192,
+   "family": "training",
+   "takeover_step": 44,
+   "expert_steps": 74,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750193,
+   "family": "lighting",
+   "takeover_step": 111,
+   "expert_steps": 35,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750194,
+   "family": "surfaces",
+   "takeover_step": 96,
+   "expert_steps": 304,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750195,
+   "family": "camera",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750196,
+   "family": "sensor",
+   "takeover_step": 18,
+   "expert_steps": 104,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750197,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750198,
+   "family": "training",
+   "takeover_step": 106,
+   "expert_steps": 22,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750199,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750200,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750201,
+   "family": "camera",
+   "takeover_step": 24,
+   "expert_steps": 130,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750202,
+   "family": "sensor",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750203,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750204,
+   "family": "training",
+   "takeover_step": 106,
+   "expert_steps": 29,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750205,
+   "family": "lighting",
+   "takeover_step": 18,
+   "expert_steps": 106,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750206,
+   "family": "surfaces",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750207,
+   "family": "camera",
+   "takeover_step": 84,
+   "expert_steps": 47,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750208,
+   "family": "sensor",
+   "takeover_step": 134,
+   "expert_steps": 13,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750209,
+   "family": "mixed",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": false,
+   "cut": false
+  },
+  {
+   "seed": 2750210,
+   "family": "training",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750211,
+   "family": "lighting",
+   "takeover_step": -1,
+   "expert_steps": 0,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750212,
+   "family": "surfaces",
+   "takeover_step": 96,
+   "expert_steps": 148,
+   "success": true,
+   "cut": false
+  },
+  {
+   "seed": 2750213,
+   "family": "camera",
+   "takeover_step": 45,
+   "expert_steps": 29,
+   "success": true,
+   "cut": true
+  }
+ ]
+}

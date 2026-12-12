@@ -1,0 +1,8664 @@
+{
+ "policy": "first",
+ "policy_version": "68daac99053435c5",
+ "condition_set": "test_reduced",
+ "seconds": 170.4,
+ "summary": {
+  "training": {
+   "attempts": 50,
+   "successes": 50,
+   "success_rate": 1.0,
+   "success_interval": [
+    0.9286524008666414,
+    1.0
+   ]
+  },
+  "lighting": {
+   "attempts": 10,
+   "successes": 7,
+   "success_rate": 0.7,
+   "success_interval": [
+    0.39677814746114537,
+    0.8922087325936989
+   ]
+  },
+  "surfaces": {
+   "attempts": 10,
+   "successes": 0,
+   "success_rate": 0.0,
+   "success_interval": [
+    0.0,
+    0.2775327998628892
+   ]
+  },
+  "camera": {
+   "attempts": 10,
+   "successes": 10,
+   "success_rate": 1.0,
+   "success_interval": [
+    0.7224672001371107,
+    0.9999999999999999
+   ]
+  },
+  "sensor": {
+   "attempts": 10,
+   "successes": 10,
+   "success_rate": 1.0,
+   "success_interval": [
+    0.7224672001371107,
+    0.9999999999999999
+   ]
+  },
+  "mixed": {
+   "attempts": 10,
+   "successes": 2,
+   "success_rate": 0.2,
+   "success_interval": [
+    0.05668215145437519,
+    0.5098375284633583
+   ]
+  }
+ },
+ "conditions": [
+  {
+   "seed": 750000000,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 122
+  },
+  {
+   "seed": 750000001,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 146
+  },
+  {
+   "seed": 750000002,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 151
+  },
+  {
+   "seed": 750000003,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 129
+  },
+  {
+   "seed": 750000004,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 146
+  },
+  {
+   "seed": 750000005,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 134
+  },
+  {
+   "seed": 750000006,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 134
+  },
+  {
+   "seed": 750000007,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 147
+  },
+  {
+   "seed": 750000008,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 147
+  },
+  {
+   "seed": 750000009,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 119
+  },
+  {
+   "seed": 750000010,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 151
+  },
+  {
+   "seed": 750000011,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 126
+  },
+  {
+   "seed": 750000012,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 127
+  },
+  {
+   "seed": 750000013,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 114
+  },
+  {
+   "seed": 750000014,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 118
+  },
+  {
+   "seed": 750000015,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 120
+  },
+  {
+   "seed": 750000016,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 135
+  },
+  {
+   "seed": 750000017,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 122
+  },
+  {
+   "seed": 750000018,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 154
+  },
+  {
+   "seed": 750000019,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 156
+  },
+  {
+   "seed": 750000020,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 136
+  },
+  {
+   "seed": 750000021,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 131
+  },
+  {
+   "seed": 750000022,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 149
+  },
+  {
+   "seed": 750000023,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 149
+  },
+  {
+   "seed": 750000024,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 128
+  },
+  {
+   "seed": 750000025,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 138
+  },
+  {
+   "seed": 750000026,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 148
+  },
+  {
+   "seed": 750000027,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 126
+  },
+  {
+   "seed": 750000028,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 125
+  },
+  {
+   "seed": 750000029,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 120
+  },
+  {
+   "seed": 750000030,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 133
+  },
+  {
+   "seed": 750000031,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 136
+  },
+  {
+   "seed": 750000032,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 139
+  },
+  {
+   "seed": 750000033,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 131
+  },
+  {
+   "seed": 750000034,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 115
+  },
+  {
+   "seed": 750000035,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 153
+  },
+  {
+   "seed": 750000036,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 121
+  },
+  {
+   "seed": 750000037,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 138
+  },
+  {
+   "seed": 750000038,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 115
+  },
+  {
+   "seed": 750000039,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 141
+  },
+  {
+   "seed": 750000040,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 123
+  },
+  {
+   "seed": 750000041,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 133
+  },
+  {
+   "seed": 750000042,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 122
+  },
+  {
+   "seed": 750000043,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 152
+  },
+  {
+   "seed": 750000044,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 140
+  },
+  {
+   "seed": 750000045,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 117
+  },
+  {
+   "seed": 750000046,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 136
+  },
+  {
+   "seed": 750000047,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 117
+  },
+  {
+   "seed": 750000048,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 127
+  },
+  {
+   "seed": 750000049,
+   "family": "training",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 119
+  },
+  {
+   "seed": 750100000,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.963132431527402,
+      0.34827767801438586,
+      0.7605932381140457
+     ],
+     "diffuse_scale": 1.9441199236656042,
+     "ambient_scale": 3.3658853577376258,
+     "tint": [
+      0.8136751791653659,
+      1.080938432791777,
+      0.7468904401213909
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750100001,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -0.04626191570457521,
+      -1.229239991602616,
+      -0.4207571482415202
+     ],
+     "diffuse_scale": 1.7134768200647232,
+     "ambient_scale": 3.3174818074852954,
+     "tint": [
+      1.2328098777583614,
+      0.9061387045509539,
+      1.2442412533757654
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 143
+  },
+  {
+   "seed": 750100002,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -0.585575367005124,
+      -0.9079646780523313,
+      0.2768271667097944
+     ],
+     "diffuse_scale": 1.9807438376824755,
+     "ambient_scale": 3.8064106203134473,
+     "tint": [
+      0.7791857675934216,
+      1.0611733423439245,
+      1.0442372765272008
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 123
+  },
+  {
+   "seed": 750100003,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      1.2250517474387517,
+      -0.22070038476324552,
+      -0.024781171420245558
+     ],
+     "diffuse_scale": 2.034673381673067,
+     "ambient_scale": 4.2662493925523455,
+     "tint": [
+      1.2496814924737267,
+      0.9272762263612195,
+      0.9851766981515443
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750100004,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -0.5003942577056703,
+      0.24441378004007586,
+      -0.8020388200215723
+     ],
+     "diffuse_scale": 2.0096347622988575,
+     "ambient_scale": 3.602731567169272,
+     "tint": [
+      0.798421663271946,
+      1.058863167058043,
+      1.0104794641062576
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 139
+  },
+  {
+   "seed": 750100005,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -1.203490760288783,
+      -0.25307887091883374,
+      -0.3211396627937993
+     ],
+     "diffuse_scale": 0.38603891357630965,
+     "ambient_scale": 3.059445870344002,
+     "tint": [
+      1.1674364224485725,
+      0.9634995717328273,
+      0.8685335579517367
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 161
+  },
+  {
+   "seed": 750100006,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -0.6656738118963956,
+      -0.9102948161075971,
+      0.5216171167606874
+     ],
+     "diffuse_scale": 1.9240675153611133,
+     "ambient_scale": 3.6385902222100466,
+     "tint": [
+      1.0254511382227127,
+      0.9632624496317282,
+      1.2889720780781067
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 131
+  },
+  {
+   "seed": 750100007,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      1.251598728606293,
+      0.3647312017806672,
+      0.1195269915305906
+     ],
+     "diffuse_scale": 0.43864375035584796,
+     "ambient_scale": 0.19361512563946698,
+     "tint": [
+      0.8965387594363542,
+      1.0477001281407718,
+      0.8321430484425361
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 163
+  },
+  {
+   "seed": 750100008,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -0.9335606424769356,
+      0.43815031298318624,
+      0.293219824799231
+     ],
+     "diffuse_scale": 1.782198026145711,
+     "ambient_scale": 0.1601821861865631,
+     "tint": [
+      0.7727047007929397,
+      1.092675489694678,
+      0.7512669027948378
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 133
+  },
+  {
+   "seed": 750100009,
+   "family": "lighting",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.9879358656418152,
+      -0.899821589518524,
+      -0.013691750576044765
+     ],
+     "diffuse_scale": 2.069142383533445,
+     "ambient_scale": 3.445073603761841,
+     "tint": [
+      0.7570990339953235,
+      1.0609177490026591,
+      1.1118056964805036
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200000,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "blotches",
+      "color": [
+       0.5047485787684031,
+       0.770436001743657,
+       0.9426899814301053
+      ],
+      "color2": [
+       0.19659190147391795,
+       0.3312794528938295,
+       0.3671634230292518
+      ],
+      "seed": 1605947870
+     },
+     "bins": {
+      "pattern": "blotches",
+      "color": [
+       0.6240106320442097,
+       0.2471104757847931,
+       0.3205518773904182
+      ],
+      "color2": [
+       0.3507849833087918,
+       0.13891212692904084,
+       0.22250766591614807
+      ],
+      "seed": 738552171
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.9038874803220805,
+       0.23882166931254514,
+       0.59151731808166
+      ],
+      "color2": [
+       0.3607600158982789,
+       0.09531862216671816,
+       0.3005838226511776
+      ],
+      "seed": 915637213
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200001,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.6358133814954788,
+       0.2965514723256936,
+       0.39462439865701054
+      ],
+      "color2": [
+       0.23863863085405568,
+       0.11566250271582705,
+       0.11130410179022181
+      ],
+      "seed": 1966001818
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.8066525086768916,
+       0.3141875547356978,
+       0.3834635010329549
+      ],
+      "color2": [
+       0.3834380999478579,
+       0.1493474299270728,
+       0.22973035514100873
+      ],
+      "seed": 470570882
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.4133874514057411,
+       0.8471818210613731,
+       0.9127061268967931
+      ],
+      "color2": [
+       0.17690661967302898,
+       0.3064439267344245,
+       0.3905869786688254
+      ],
+      "seed": 1029534231
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200002,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "blotches",
+      "color": [
+       0.5945738723773913,
+       0.31999714893447706,
+       0.5553436049563072
+      ],
+      "color2": [
+       0.3541761922998596,
+       0.19061613202621064,
+       0.2826731197052706
+      ],
+      "seed": 1925671069
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.6879339189854352,
+       0.24781087588023437,
+       0.6843626658254353
+      ],
+      "color2": [
+       0.4112383999260188,
+       0.14813828082724675,
+       0.3726003946942255
+      ],
+      "seed": 857839073
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.3434937419697259,
+       0.14777176898067432,
+       0.5711439887278127
+      ],
+      "color2": [
+       0.21984815910742048,
+       0.08755697410678519,
+       0.33841132022197784
+      ],
+      "seed": 1534478159
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200003,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "blotches",
+      "color": [
+       0.7406906684361642,
+       0.3859844722325208,
+       0.6207122218141791
+      ],
+      "color2": [
+       0.33639675470520675,
+       0.1753011471033707,
+       0.27834259533303324
+      ],
+      "seed": 123126391
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.2821717962751927,
+       0.4055302040228424,
+       0.9026150377433385
+      ],
+      "color2": [
+       0.14122823482564023,
+       0.10877784866196655,
+       0.34796008414641144
+      ],
+      "seed": 721430653
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.6387000289689347,
+       0.23710356153822623,
+       0.42556751901529444
+      ],
+      "color2": [
+       0.3703161810411288,
+       0.13747186697615885,
+       0.24833950555515083
+      ],
+      "seed": 704815936
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200004,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "blotches",
+      "color": [
+       0.9319839857870904,
+       0.36633223583199653,
+       0.4314825046208827
+      ],
+      "color2": [
+       0.4855071210206208,
+       0.19083687259457993,
+       0.20827549750555321
+      ],
+      "seed": 377015552
+     },
+     "bins": {
+      "pattern": "blotches",
+      "color": [
+       0.6844448869798482,
+       0.22291147852734633,
+       0.8259536951087882
+      ],
+      "color2": [
+       0.26471275015756063,
+       0.09622447636421684,
+       0.35654046322779687
+      ],
+      "seed": 2029521315
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.652137773516092,
+       0.27426405613835586,
+       0.6803584537924559
+      ],
+      "color2": [
+       0.3613443191145528,
+       0.14566403646560905,
+       0.32803637665067553
+      ],
+      "seed": 1939912564
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200005,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.45915853952873664,
+       0.31604253676466243,
+       0.6324849288459368
+      ],
+      "color2": [
+       0.1856768883324156,
+       0.16552439678803396,
+       0.3312582141520518
+      ],
+      "seed": 1759743274
+     },
+     "bins": {
+      "pattern": "blotches",
+      "color": [
+       0.2045890111320211,
+       0.39823268419034036,
+       0.5882401111558843
+      ],
+      "color2": [
+       0.08089382200102506,
+       0.1364390293085063,
+       0.23258820492074592
+      ],
+      "seed": 1191013217
+     },
+     "object": {
+      "pattern": "blotches",
+      "color": [
+       0.7305162880833252,
+       0.46055745191787134,
+       0.7225834977242565
+      ],
+      "color2": [
+       0.2521693701928348,
+       0.17191339911795497,
+       0.27268158982656227
+      ],
+      "seed": 109487786
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200006,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "blotches",
+      "color": [
+       0.6685519249062952,
+       0.2922273511773317,
+       0.5778522669270061
+      ],
+      "color2": [
+       0.23883044530877873,
+       0.10439396823645254,
+       0.1989450810045249
+      ],
+      "seed": 1391461359
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.36602597550566857,
+       0.20223048014047432,
+       0.5805954431253966
+      ],
+      "color2": [
+       0.16171350550929242,
+       0.10764285618945324,
+       0.3090382406508999
+      ],
+      "seed": 1034041056
+     },
+     "object": {
+      "pattern": "blotches",
+      "color": [
+       0.6939136160770579,
+       0.19916714122877432,
+       0.38169311556755087
+      ],
+      "color2": [
+       0.3355080867231325,
+       0.09629755771266131,
+       0.19685448749928672
+      ],
+      "seed": 981502398
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200007,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.6108355454226322,
+       0.23513202503549605,
+       0.551890380987452
+      ],
+      "color2": [
+       0.27040094947446086,
+       0.10408680912218427,
+       0.20763319893920584
+      ],
+      "seed": 288356163
+     },
+     "bins": {
+      "pattern": "blotches",
+      "color": [
+       0.53141426200277,
+       0.37740356781058604,
+       0.6714723049367354
+      ],
+      "color2": [
+       0.18927996947832704,
+       0.15594785997012467,
+       0.277460728820258
+      ],
+      "seed": 864214876
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.7961163630159145,
+       0.5077453850157246,
+       0.722001940632397
+      ],
+      "color2": [
+       0.47550651684472434,
+       0.30326752556395375,
+       0.4355852858457082
+      ],
+      "seed": 342191254
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200008,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.6748784196225049,
+       0.4582529962967751,
+       0.8505377209062809
+      ],
+      "color2": [
+       0.34907800672485195,
+       0.20481616285404303,
+       0.3801478086699274
+      ],
+      "seed": 1226607283
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.16462524579896637,
+       0.4769789542658162,
+       0.6277473714228357
+      ],
+      "color2": [
+       0.06739116642066569,
+       0.17779800844029262,
+       0.2569753343260148
+      ],
+      "seed": 1623770806
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.7586795063362787,
+       0.6108773121913939,
+       0.9448673467751952
+      ],
+      "color2": [
+       0.28028185501831626,
+       0.26491931462046686,
+       0.4097608552804102
+      ],
+      "seed": 290823011
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750200009,
+   "family": "surfaces",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.8345041289164637,
+       0.44971925121402767,
+       0.8437279906391739
+      ],
+      "color2": [
+       0.31846399492266914,
+       0.18832613403152387,
+       0.3533227235043148
+      ],
+      "seed": 1051964791
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.7871032672418469,
+       0.23505672629802954,
+       0.24230338154834669
+      ],
+      "color2": [
+       0.3049901763983874,
+       0.09108079638454339,
+       0.10147022955742234
+      ],
+      "seed": 189661761
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.7883666596066009,
+       0.41190973053197155,
+       0.663534528305804
+      ],
+      "color2": [
+       0.2862238477800348,
+       0.1495476585345835,
+       0.23722719731586517
+      ],
+      "seed": 1257798327
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750300000,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.005388663724622346,
+      -0.013376758076415427,
+      -0.08490207134620807
+     ],
+     "rotation_deg": [
+      -0.2440604017453783,
+      5.764399915195417,
+      3.2107838359137033
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 150
+  },
+  {
+   "seed": 750300001,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      -0.012277324760587752,
+      0.03648869078570691,
+      0.07794063875768778
+     ],
+     "rotation_deg": [
+      -4.903791490776761,
+      0.195591566328979,
+      3.679064276738846
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 144
+  },
+  {
+   "seed": 750300002,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.03424770891635042,
+      0.032444133349045445,
+      -0.06598746478317996
+     ],
+     "rotation_deg": [
+      -3.2395955847282827,
+      0.8819431081611192,
+      -4.647044240116438
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 152
+  },
+  {
+   "seed": 750300003,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      -0.02414587847352963,
+      -0.03223185192210639,
+      0.055353570312303264
+     ],
+     "rotation_deg": [
+      5.104033795262352,
+      -1.4143984153330944,
+      -2.835227982691664
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 148
+  },
+  {
+   "seed": 750300004,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      -0.02318395236714254,
+      0.03578027906157798,
+      0.08600216551309776
+     ],
+     "rotation_deg": [
+      -2.161396792669436,
+      2.204466974410143,
+      -3.4909217739747955
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 146
+  },
+  {
+   "seed": 750300005,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.020924840051915666,
+      -0.061356719762034585,
+      0.020151642624852886
+     ],
+     "rotation_deg": [
+      2.141552501652761,
+      0.6373470395636693,
+      5.893198181005899
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 127
+  },
+  {
+   "seed": 750300006,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      -0.06208561143909632,
+      0.02030319081847584,
+      0.021234154269761864
+     ],
+     "rotation_deg": [
+      -0.6172471019350233,
+      3.6603508898946644,
+      -4.235206601627224
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 147
+  },
+  {
+   "seed": 750300007,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      -0.019475327693948472,
+      -0.027256518937317953,
+      -0.06301466256525178
+     ],
+     "rotation_deg": [
+      -4.830635611003578,
+      -3.1853993130554104,
+      -0.5080625660872958
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 139
+  },
+  {
+   "seed": 750300008,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      -0.018453087482896462,
+      -0.03580519786807129,
+      0.06675030697150504
+     ],
+     "rotation_deg": [
+      -3.2398473927035423,
+      -4.368937515210401,
+      -2.2754917901079588
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 125
+  },
+  {
+   "seed": 750300009,
+   "family": "camera",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.004932756441141393,
+      0.07547956022300689,
+      -0.041890746664970724
+     ],
+     "rotation_deg": [
+      -3.0498519098549957,
+      5.263934910933701,
+      -0.46815957322338053
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 143
+  },
+  {
+   "seed": 750400000,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.7640497198941332,
+     "shot_noise": 0.04775811620005527,
+     "read_noise": 0.009974654642906526,
+     "blur_sigma": 0.8019578087402355,
+     "k1": 0.21066292357999974,
+     "vignette": 0.3606270263485663
+    }
+   },
+   "success": true,
+   "steps": 124
+  },
+  {
+   "seed": 750400001,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.7457010827440178,
+     "shot_noise": 0.03817655039880255,
+     "read_noise": 0.007683033215407432,
+     "blur_sigma": 1.1638833004234481,
+     "k1": -0.20877241695277998,
+     "vignette": 0.3773450850607706
+    }
+   },
+   "success": true,
+   "steps": 145
+  },
+  {
+   "seed": 750400002,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 0.4982358917153191,
+     "shot_noise": 0.04062561251530648,
+     "read_noise": 0.008871713518414138,
+     "blur_sigma": 1.1334466504371705,
+     "k1": 0.20635732029377374,
+     "vignette": 0.3636071932805122
+    }
+   },
+   "success": true,
+   "steps": 133
+  },
+  {
+   "seed": 750400003,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.8522799081990557,
+     "shot_noise": 0.04780279500053955,
+     "read_noise": 0.008534636051997344,
+     "blur_sigma": 0.8605113707493833,
+     "k1": -0.29553357322378143,
+     "vignette": 0.44991852800748344
+    }
+   },
+   "success": true,
+   "steps": 113
+  },
+  {
+   "seed": 750400004,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.7860222161607122,
+     "shot_noise": 0.03549136892549335,
+     "read_noise": 0.00655655870133895,
+     "blur_sigma": 1.009566396846092,
+     "k1": -0.2598058492884496,
+     "vignette": 0.3960409565430026
+    }
+   },
+   "success": true,
+   "steps": 131
+  },
+  {
+   "seed": 750400005,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.7991164970612585,
+     "shot_noise": 0.049310290039449686,
+     "read_noise": 0.007596130388140018,
+     "blur_sigma": 1.0495703063702635,
+     "k1": -0.2215735749614729,
+     "vignette": 0.39372758862092794
+    }
+   },
+   "success": true,
+   "steps": 129
+  },
+  {
+   "seed": 750400006,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.7408674857498256,
+     "shot_noise": 0.052544562949154314,
+     "read_noise": 0.008697930205191662,
+     "blur_sigma": 0.9790092388146878,
+     "k1": 0.22824596361083188,
+     "vignette": 0.36836734756338907
+    }
+   },
+   "success": true,
+   "steps": 126
+  },
+  {
+   "seed": 750400007,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.7133136595737557,
+     "shot_noise": 0.046962655455755176,
+     "read_noise": 0.007443479284338827,
+     "blur_sigma": 0.9938802501239404,
+     "k1": -0.27363112884892593,
+     "vignette": 0.4655999897777995
+    }
+   },
+   "success": true,
+   "steps": 151
+  },
+  {
+   "seed": 750400008,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.707078161698418,
+     "shot_noise": 0.03745767681538312,
+     "read_noise": 0.009371286380833285,
+     "blur_sigma": 1.0125652339779065,
+     "k1": -0.2843175507524797,
+     "vignette": 0.40106728757191445
+    }
+   },
+   "success": true,
+   "steps": 162
+  },
+  {
+   "seed": 750400009,
+   "family": "sensor",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.6029987435798188,
+     "shot_noise": 0.038371903077604734,
+     "read_noise": 0.007575704036840318,
+     "blur_sigma": 1.0673212462073038,
+     "k1": 0.235651105565853,
+     "vignette": 0.36122408153497937
+    }
+   },
+   "success": true,
+   "steps": 153
+  },
+  {
+   "seed": 750500000,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -1.0391665863924082,
+      0.5169570104432135,
+      -0.5878412688161521
+     ],
+     "diffuse_scale": 2.02119681870489,
+     "ambient_scale": 3.565655042512334,
+     "tint": [
+      1.2595559129092309,
+      0.930854533372411,
+      0.9206544411017901
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.7532114260647161,
+       0.2608295132309995,
+       0.6554346193289246
+      ],
+      "color2": [
+       0.4105152706705461,
+       0.15222693230384227,
+       0.4395939069383151
+      ],
+      "seed": 1970986755
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.744094162831598,
+       0.21774914895044065,
+       0.4210651928744852
+      ],
+      "color2": [
+       0.2952393010965844,
+       0.08639781060216933,
+       0.23119385568167256
+      ],
+      "seed": 19143881
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.5779345687882887,
+       0.2416054837293246,
+       0.3170853820061882
+      ],
+      "color2": [
+       0.24496465362258882,
+       0.10628650343137712,
+       0.102407446848456
+      ],
+      "seed": 2084378887
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.845823721909427,
+     "shot_noise": 0.04260299955599559,
+     "read_noise": 0.007157390832879644,
+     "blur_sigma": 1.052209786816325,
+     "k1": 0.21484839283134546,
+     "vignette": 0.38605190201777606
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750500001,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      1.0939696441513802,
+      0.5690057080303298,
+      0.6385207619169692
+     ],
+     "diffuse_scale": 1.8482921842148026,
+     "ambient_scale": 3.3794479591363342,
+     "tint": [
+      0.8675871048881135,
+      1.0553079838798136,
+      0.8420320142651573
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "blotches",
+      "color": [
+       0.6552941281380579,
+       0.5415032402735851,
+       0.9092160442217816
+      ],
+      "color2": [
+       0.38445159520595334,
+       0.31410915788437505,
+       0.5274078985033877
+      ],
+      "seed": 1647308781
+     },
+     "bins": {
+      "pattern": "blotches",
+      "color": [
+       0.30198589476331994,
+       0.2173308387518991,
+       0.8686247103213178
+      ],
+      "color2": [
+       0.19286627694558256,
+       0.09670875567309083,
+       0.3865241369540317
+      ],
+      "seed": 253109261
+     },
+     "object": {
+      "pattern": "blotches",
+      "color": [
+       0.416298050785406,
+       0.29990443527918387,
+       0.7202284489784331
+      ],
+      "color2": [
+       0.21525232590224483,
+       0.1183478300227296,
+       0.2842154500912446
+      ],
+      "seed": 1649597325
+     }
+    },
+    "camera": {
+     "position": [
+      -0.03677614103703396,
+      -0.08287877352335633,
+      -0.0403260951936257
+     ],
+     "rotation_deg": [
+      -0.6824477837653374,
+      1.725099262355337,
+      -4.380825792875709
+     ]
+    },
+    "sensor": {
+     "gain": 1.837631381720723,
+     "shot_noise": 0.0440926539273024,
+     "read_noise": 0.007213035614622442,
+     "blur_sigma": 1.1227369484796321,
+     "k1": 0.29052835290725576,
+     "vignette": 0.396080156250521
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750500002,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.18692407473334713,
+      0.7363040683224321,
+      -0.6229876092234665
+     ],
+     "diffuse_scale": 1.7108495641481918,
+     "ambient_scale": 0.2995677433928934,
+     "tint": [
+      1.189039831311327,
+      0.9153765790810616,
+      1.2816177632193437
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "blotches",
+      "color": [
+       0.826294279658669,
+       0.545247688024066,
+       0.8532820052182013
+      ],
+      "color2": [
+       0.3406526536125301,
+       0.21767723995772953,
+       0.3351482150388281
+      ],
+      "seed": 1780949105
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.3356421096497265,
+       0.5067076031237145,
+       0.683758842652102
+      ],
+      "color2": [
+       0.17350966049259828,
+       0.313851284609017,
+       0.3534680579000907
+      ],
+      "seed": 990918737
+     },
+     "object": {
+      "pattern": "blotches",
+      "color": [
+       0.4591966796103016,
+       0.4049628632739672,
+       0.7291241474199818
+      ],
+      "color2": [
+       0.22759470446682703,
+       0.2457970637727661,
+       0.40977780903186745
+      ],
+      "seed": 426797070
+     }
+    },
+    "camera": {
+     "position": [
+      -0.03341514623005311,
+      0.006748387545604606,
+      0.06433752980109034
+     ],
+     "rotation_deg": [
+      4.807534310133683,
+      -0.40123364969553954,
+      3.5246605972789045
+     ]
+    },
+    "sensor": {
+     "gain": 1.8634739514814203,
+     "shot_noise": 0.0545995078363552,
+     "read_noise": 0.008794848615723074,
+     "blur_sigma": 1.0783726608155886,
+     "k1": -0.24088076192238597,
+     "vignette": 0.4898005849021876
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750500003,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -0.7732039616180544,
+      -0.6794313376135992,
+      0.9254143895348632
+     ],
+     "diffuse_scale": 1.9390116270080748,
+     "ambient_scale": 4.253630926506247,
+     "tint": [
+      0.8175347367755907,
+      1.0403676576080136,
+      1.1374122747958162
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.9429534239479618,
+       0.30234967089014175,
+       0.8976548231409727
+      ],
+      "color2": [
+       0.5218014443589108,
+       0.1673110155445216,
+       0.4714289385377705
+      ],
+      "seed": 664433462
+     },
+     "bins": {
+      "pattern": "blotches",
+      "color": [
+       0.7002395212419635,
+       0.244812830861246,
+       0.8887847590907091
+      ],
+      "color2": [
+       0.2473120350985466,
+       0.11287411437753894,
+       0.4097856807655539
+      ],
+      "seed": 308997340
+     },
+     "object": {
+      "pattern": "blotches",
+      "color": [
+       0.676126706975378,
+       0.36435356853358497,
+       0.7041527129950972
+      ],
+      "color2": [
+       0.27334062283380517,
+       0.14143612531303712,
+       0.23877581045941873
+      ],
+      "seed": 1930315257
+     }
+    },
+    "camera": {
+     "position": [
+      0.04141123519339998,
+      0.03135739915548954,
+      -0.05354464086995571
+     ],
+     "rotation_deg": [
+      -3.424353886393999,
+      -1.3419067396288666,
+      5.427497527415104
+     ]
+    },
+    "sensor": {
+     "gain": 1.6431905871082344,
+     "shot_noise": 0.0402523463190607,
+     "read_noise": 0.006273771872845301,
+     "blur_sigma": 1.1902755153999995,
+     "k1": -0.28403403764133067,
+     "vignette": 0.4010464789033325
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750500004,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -0.31102117665748497,
+      0.9088908268695708,
+      0.9070287364304481
+     ],
+     "diffuse_scale": 1.7181289950171146,
+     "ambient_scale": 0.29051510301062866,
+     "tint": [
+      1.2432322713253923,
+      0.9191357517192273,
+      1.0848051175433542
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.05801269893360656,
+      0.01773093010668602,
+      0.028931442863462706
+     ],
+     "rotation_deg": [
+      -2.926375534197354,
+      -5.485336329197089,
+      -1.5006462445519424
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": true,
+   "steps": 130
+  },
+  {
+   "seed": 750500005,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      1.0608900750127506,
+      -0.804263676515803,
+      0.24174799373957412
+     ],
+     "diffuse_scale": 0.4025982876469404,
+     "ambient_scale": 0.15285376175585447,
+     "tint": [
+      1.2503718679205214,
+      0.9264562582969801,
+      0.9912662734916483
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.06025396046834634,
+      -0.04739500407493044,
+      -0.045233270565122864
+     ],
+     "rotation_deg": [
+      -4.172789061591661,
+      -0.8988335197907082,
+      -3.958922727465871
+     ]
+    },
+    "sensor": {
+     "gain": 1.644158352762749,
+     "shot_noise": 0.04774924534700843,
+     "read_noise": 0.00983427136705608,
+     "blur_sigma": 0.9036233215394177,
+     "k1": -0.20868156023708562,
+     "vignette": 0.4536375171688189
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750500006,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -0.4964180539505651,
+      0.5189847537303003,
+      -0.7050019295214066
+     ],
+     "diffuse_scale": 2.079503419830285,
+     "ambient_scale": 3.064106703218298,
+     "tint": [
+      1.1858275954539825,
+      0.9398417492237939,
+      1.0487290050086702
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "bins": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     },
+     "object": {
+      "pattern": "original",
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "color2": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "seed": 0
+     }
+    },
+    "camera": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_deg": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "sensor": {
+     "gain": 1.6370283292336218,
+     "shot_noise": 0.05043388389404411,
+     "read_noise": 0.007163511313436595,
+     "blur_sigma": 1.0339702014266823,
+     "k1": -0.17710027073324616,
+     "vignette": 0.36460466657501756
+    }
+   },
+   "success": true,
+   "steps": 114
+  },
+  {
+   "seed": 750500007,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse_scale": 1.0,
+     "ambient_scale": 1.0,
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.8268265836563284,
+       0.40506491013185025,
+       0.7772817651226464
+      ],
+      "color2": [
+       0.4951974807202921,
+       0.24259878309483343,
+       0.47897502520800517
+      ],
+      "seed": 138749147
+     },
+     "bins": {
+      "pattern": "blotches",
+      "color": [
+       0.2766890082665525,
+       0.27215874615386215,
+       0.7874201126906093
+      ],
+      "color2": [
+       0.149171846419403,
+       0.13417638000010965,
+       0.3882042438583782
+      ],
+      "seed": 655220236
+     },
+     "object": {
+      "pattern": "blotches",
+      "color": [
+       0.2816799137091996,
+       0.5733014624625195,
+       0.8528876843486053
+      ],
+      "color2": [
+       0.14030319491800017,
+       0.2372653708625068,
+       0.4248186015274827
+      ],
+      "seed": 1247943165
+     }
+    },
+    "camera": {
+     "position": [
+      -0.04372683353825571,
+      0.05797517326159495,
+      0.03455763606014671
+     ],
+     "rotation_deg": [
+      -4.33824798282645,
+      2.371792252814555,
+      -3.88691191689518
+     ]
+    },
+    "sensor": {
+     "gain": 1.7756542366450365,
+     "shot_noise": 0.05368985403635776,
+     "read_noise": 0.0076826399830372235,
+     "blur_sigma": 1.1295136287402272,
+     "k1": -0.24633055944698498,
+     "vignette": 0.4572395765447374
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750500008,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      -0.39671203193150184,
+      0.23175761478285964,
+      -0.9745689411287894
+     ],
+     "diffuse_scale": 2.01372652136063,
+     "ambient_scale": 3.4787538784457586,
+     "tint": [
+      1.2310476594174193,
+      0.937723776259312,
+      0.9365543327866589
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.6698448101390961,
+       0.5900796057289586,
+       0.9233903071676948
+      ],
+      "color2": [
+       0.2938719465914323,
+       0.2875441812926373,
+       0.44996557635657547
+      ],
+      "seed": 1274765632
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.7759191770096354,
+       0.3842250563072373,
+       0.9473984947226275
+      ],
+      "color2": [
+       0.32575499780171435,
+       0.15529692666681186,
+       0.38292160322188884
+      ],
+      "seed": 1968318994
+     },
+     "object": {
+      "pattern": "blotches",
+      "color": [
+       0.3846756832927198,
+       0.40224607405725044,
+       0.8819363560239195
+      ],
+      "color2": [
+       0.18343890405528815,
+       0.18625684051225996,
+       0.42056580548772116
+      ],
+      "seed": 1016472941
+     }
+    },
+    "camera": {
+     "position": [
+      0.0446007501596899,
+      0.034262853150839954,
+      0.04037547466122878
+     ],
+     "rotation_deg": [
+      -0.8130667864822583,
+      -2.8896686750117473,
+      4.067594986327534
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  },
+  {
+   "seed": 750500009,
+   "family": "mixed",
+   "look": {
+    "lighting": {
+     "position_offset": [
+      1.1584481138972615,
+      -0.37547246689679453,
+      -0.517544559128327
+     ],
+     "diffuse_scale": 1.7048125640913907,
+     "ambient_scale": 3.6876305151429016,
+     "tint": [
+      1.0878478066356452,
+      0.9922334271451674,
+      0.8182577453606394
+     ]
+    },
+    "surfaces": {
+     "table": {
+      "pattern": "waves",
+      "color": [
+       0.3957431549931538,
+       0.6751191535188112,
+       0.70591136384474
+      ],
+      "color2": [
+       0.1562642112416445,
+       0.27873806807756435,
+       0.26467871595082004
+      ],
+      "seed": 947044023
+     },
+     "bins": {
+      "pattern": "waves",
+      "color": [
+       0.6599481021085797,
+       0.3074134916068664,
+       0.4325994844906824
+      ],
+      "color2": [
+       0.281698892759351,
+       0.13121947002840614,
+       0.15132362968620208
+      ],
+      "seed": 1600162374
+     },
+     "object": {
+      "pattern": "waves",
+      "color": [
+       0.5168268610366727,
+       0.8658492492760584,
+       0.910359432806608
+      ],
+      "color2": [
+       0.2965883237772933,
+       0.4751377208568698,
+       0.522422494971291
+      ],
+      "seed": 47573219
+     }
+    },
+    "camera": {
+     "position": [
+      0.0360008627699562,
+      -0.06717416660632067,
+      -0.06390151407880973
+     ],
+     "rotation_deg": [
+      -3.1236315632425633,
+      -2.4046673706028807,
+      -2.9031687403764344
+     ]
+    },
+    "sensor": {
+     "gain": 1.0,
+     "shot_noise": 0.0,
+     "read_noise": 0.0,
+     "blur_sigma": 0.0,
+     "k1": 0.0,
+     "vignette": 0.0
+    }
+   },
+   "success": false,
+   "steps": 400
+  }
+ ]
+}

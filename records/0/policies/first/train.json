@@ -1,0 +1,10 @@
+{
+  "settings": {
+    "updates": 30000,
+    "lr": 0.0001
+  },
+  "checkpoint": "policy.pt",
+  "final_loss": 0.08749592781066895,
+  "updates_per_second": 22.1,
+  "seconds": 1358.1
+}

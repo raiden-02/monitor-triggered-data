@@ -1,0 +1,10 @@
+{
+  "attempts_tried": 200,
+  "attempts_kept": 200,
+  "attempts_discarded": 0,
+  "steps_recorded": 26966,
+  "expert_steps": 26966,
+  "file_bytes": 623024037,
+  "expert_noise_std": 0.05,
+  "seconds": 68.9
+}
