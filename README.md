@@ -56,8 +56,8 @@ uv run pytest
 
 The tests take about five minutes. Tests that need a CUDA device are skipped on a machine
 without one. Running the study, exporting the viewer's data and rendering the video need an
-NVIDIA GPU. The study was built and run on Windows 11, and the lock file also holds the Linux
-packages.
+NVIDIA GPU. The study was built and run on Windows 11. The tests that need no simulator also
+run on Linux on every push.
 
 ## Checking the numbers without running the study
 
