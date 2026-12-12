@@ -1,5 +1,8 @@
 """Bootstrap and Wilson confidence intervals for success rates and paired differences."""
 
+from collections import Counter
+from itertools import product
+
 import numpy as np
 import pytest
 
@@ -179,26 +182,16 @@ def test_shared_attempts_change_nothing_with_one_seed():
     assert paired_difference(a, b, seed=8, shared_attempts=True) == paired_difference(a, b, seed=8)
 
 
-def test_seed_draws_cover_every_set_once_with_its_probability():
-    draws = seed_draws(3)
+@pytest.mark.parametrize("n_seeds", [1, 2, 3, 4])
+def test_seed_draws_give_every_set_the_share_of_orders_that_make_it(n_seeds: int):
+    # Count every ordered draw, and group the orders that hold the same seeds.
+    orders = Counter(tuple(sorted(order)) for order in product(range(n_seeds), repeat=n_seeds))
 
-    assert [chosen for chosen, _ in draws] == sorted({tuple(sorted(c)) for c, _ in draws})
-    assert len(draws) == 10  # multisets of size 3 from 3 seeds
-    chance = dict(draws)
-    assert sum(chance.values()) == pytest.approx(1.0)
-    assert chance[(0, 0, 0)] == pytest.approx(1 / 27)  # one order
-    assert chance[(0, 0, 1)] == pytest.approx(3 / 27)  # three orders
-    assert chance[(0, 1, 2)] == pytest.approx(6 / 27)  # six orders
+    draws = seed_draws(n_seeds)
 
-
-def test_seed_draws_match_drawing_at_random():
-    rng = np.random.default_rng(5)
-    drawn = np.sort(rng.integers(0, 4, size=(200_000, 4)), axis=1)
-    all_same = (drawn == drawn[:, :1]).all(axis=1).mean()
-
-    chance = dict(seed_draws(4))
-
-    assert sum(chance[(s,) * 4] for s in range(4)) == pytest.approx(all_same, abs=0.002)
+    assert [chosen for chosen, _ in draws] == sorted(orders)
+    for chosen, chance in draws:
+        assert chance == pytest.approx(orders[chosen] / n_seeds**n_seeds)
 
 
 def test_seed_draws_reject_no_seeds():

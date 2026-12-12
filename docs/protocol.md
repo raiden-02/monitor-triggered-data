@@ -299,7 +299,10 @@ for every seed.
 
 **Reading**, fixed here:
 
-- Confirmed: `report_seed.py` gives the verdict "higher" for both intervals.
+The comparisons are read from `report_seed.py --study-seeds 6 7 8 9 10 --budget 8000`, in its
+rows for unfamiliar looks.
+
+- Confirmed: the report gives the verdict "higher" for both intervals.
 - Reversed: it gives the verdict "lower" for both intervals. The results page then says that the
   lead seen in seeds 1 to 5 turned into a deficit in seeds 6 to 10.
 - Not confirmed: any other outcome. The results page then says that the lead seen in seeds 1 to
@@ -310,10 +313,10 @@ No correction is made for there being two comparisons. Each is read alone, and t
 **How likely each reading is.** `scripts/confirmation_chance.py` goes through every way of
 drawing five seeds with replacement from seeds 1 to 5 and reads each draw by the rule above.
 Weighted by how likely each draw is, "Failure monitor, from the start" is confirmed in 97 of 100
-draws and "Novelty monitor" in 32 of 100. Both are upper estimates: they take the lead seen in
-seeds 1 to 5 as the true one, and both leads were picked out on those seeds. So "not confirmed"
-for the novelty monitor is likely even if its lead is real, and the results page will say that
-this reading does not show the lead to be absent.
+draws and "Novelty monitor" in 32 of 100. Both numbers are likely too high: they take the lead
+seen in seeds 1 to 5 as the true one, and both leads were picked out on those seeds. So "not
+confirmed" for the novelty monitor is likely even if its lead is real, and the results page will
+say that this reading does not show the lead to be absent.
 
 **Rules for the run**, so that nothing is chosen after seeing a result:
 
@@ -321,14 +324,16 @@ this reading does not show the lead to be absent.
 - A stage that fails is run again on the same seed. A stage that has finished is never deleted
   or run again, and no seed is replaced or run again after any of its results are seen.
 - Every seed counts, whatever its first policy's success. No seed is left out for any reason.
-- If the run cannot finish all five seeds, nothing is called confirmed. The seeds that finished
-  are reported as descriptions.
+- If a stage still fails after it has been run again, so that a seed cannot be finished,
+  nothing is called confirmed. The seeds that finished are reported as descriptions.
 - If a comparison is not confirmed, no seeds are added to it. Seeds 11 and later would need a
   new section, written before they run.
 
 **Also reported, as descriptions:** the same two comparisons at 4,000 expert steps, every other
 comparison of section 6 and of the added method on seeds 6 to 10, and every comparison on all
 ten seeds together. The result of the planned comparisons stays the one from seeds 1 to 5. The
-ten-seed numbers are marked as pooled over seeds 1 to 5 and the confirming seeds.
+ten-seed numbers are marked as pooled over seeds 1 to 5 and the confirming seeds. The small
+result files of seeds 6 to 10 are added to `records/`, so every one of these reports can be
+reprinted from that folder.
 
 All outcomes are results and are reported the same way.

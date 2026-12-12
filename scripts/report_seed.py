@@ -73,7 +73,8 @@ COMPARISONS: tuple[tuple[str, str], ...] = (
     ("novelty_monitor", "whole"),
     ("failure_monitor", "novelty_monitor"),
 )
-# The protocol's last section: comparisons of an added method, reported apart from the planned ones.
+# Protocol section "One method added after the first result": comparisons of the added method,
+# reported apart from the planned ones.
 ADDED_COMPARISONS: tuple[tuple[str, str], ...] = (
     ("failure_restart", "failure_monitor"),
     ("failure_restart", "whole"),

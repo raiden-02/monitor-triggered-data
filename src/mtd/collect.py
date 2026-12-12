@@ -6,7 +6,8 @@ six cycle through the five unfamiliar look families, collect split. A method use
 conditions from the start of the sequence as it needs to spend its budget.
 
 How each method decides when the expert drives. The first four are the planned methods of
-protocol section 3; failure_restart is specified in the protocol's last section.
+protocol section 3; failure_restart is specified in the protocol section "One method added
+after the first result".
 
 - whole: the expert drives every attempt from step 0.
 - novelty_monitor, failure_monitor: the policy drives, the monitor scores every step, and when

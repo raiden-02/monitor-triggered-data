@@ -1,12 +1,13 @@
 """Print how often the confirming run would confirm a lead, if new seeds behave like stored ones.
 
-The confirming run (protocol, last section) calls a lead confirmed when report_seed.py gives the
-verdict "higher" for both of its intervals on five new seeds. This script asks: if the new seeds
+The confirming run (protocol section "A confirming run, planned before it is run") calls a lead
+confirmed when report_seed.py gives the verdict "higher" for both of its intervals on five new
+seeds. This script asks: if the new seeds
 were drawn with replacement from the stored seeds, how often would that happen? It goes through
-every such draw, computes both intervals as report_seed.py does, and adds up the probabilities
-of the draws that read "higher".
+every such draw once, with its seeds in ascending order, computes both intervals as
+report_seed.py does, and adds up the probabilities of the draws that read "higher".
 
-The answer is an upper estimate. It takes the lead seen in the stored seeds as the true one, and
+The answer is likely too high. It takes the lead seen in the stored seeds as the true one, and
 new seeds can differ from the stored ones by more than the stored ones differ from each other.
 
 Reads the test results under records/ (or --runs) and writes nothing.
@@ -60,7 +61,7 @@ def chances(a: np.ndarray, b: np.ndarray) -> dict[str, float]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--study-seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
-    parser.add_argument("--budget", type=int, default=8000)
+    parser.add_argument("--budget", type=int, default=8000, help="expert steps per method")
     parser.add_argument(
         "--runs",
         type=Path,
