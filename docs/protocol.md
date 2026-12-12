@@ -263,3 +263,72 @@ in costs more than it gains. All three are results.
 This method was designed after seeing seeds 1 to 3. Its comparisons are therefore reported
 apart from the planned ones and named as added afterwards.
 
+### A confirming run, planned before it is run
+
+Written before any of study seeds 6 to 10 was run.
+
+**Why.** Two statements of the result rest on less than the planned comparisons do.
+
+1. "Failure monitor, from the start" was designed after seeing seeds 1 to 3. A method chosen to
+   explain data tends to look good on that data, so its lead over "Whole attempts" needs seeds
+   that had no part in its design. Seeds 4 and 5 are two such seeds. They are too few to carry
+   an interval alone.
+2. "Novelty monitor" has the highest mean in seeds 1 to 5, and its interval against "Whole
+   attempts" sits at the edge of zero. Five seeds did not settle it.
+
+**What is run.** Study seeds 6 to 10, each through the whole procedure of section 5, at both
+budgets, with the four planned methods, "Failure monitor, from the start" and the policy with no
+new data. The command is `run_study.py --study-seeds 6 7 8 9 10 --budgets 4000 8000`.
+
+The settings (`configs/study.yaml`, `configs/looks.yaml`) and the test list are the ones seeds 1
+to 5 used. The code is the version at the commit that adds this section. It was tidied after
+seeds 1 to 5 ran, without changing what it is meant to compute. Reports, figures and viewer data
+rebuilt from the stored run files came out byte for byte the same, and the tests pass. Training
+on the GPU is not repeatable bit for bit, so seeds 1 to 5 could not be reproduced exactly with
+either version.
+
+**The two confirming comparisons**, on seeds 6 to 10 alone, at 8,000 expert steps, on the main
+measure of section 6:
+
+- "Failure monitor, from the start" minus "Whole attempts".
+- "Novelty monitor" minus "Whole attempts".
+
+Each is reported with both intervals the results page already uses: the planned bootstrap, and
+the one in which one draw of test attempts is shared by all seeds. Each difference is also listed
+for every seed.
+
+**Reading**, fixed here:
+
+- Confirmed: `report_seed.py` gives the verdict "higher" for both intervals.
+- Reversed: it gives the verdict "lower" for both intervals. The results page then says that the
+  lead seen in seeds 1 to 5 turned into a deficit in seeds 6 to 10.
+- Not confirmed: any other outcome. The results page then says that the lead seen in seeds 1 to
+  5 was not confirmed, and shows the numbers of seeds 1 to 5 next to those of seeds 6 to 10.
+
+No correction is made for there being two comparisons. Each is read alone, and the page says so.
+
+**How likely each reading is.** `scripts/confirmation_chance.py` goes through every way of
+drawing five seeds with replacement from seeds 1 to 5 and reads each draw by the rule above.
+Weighted by how likely each draw is, "Failure monitor, from the start" is confirmed in 97 of 100
+draws and "Novelty monitor" in 32 of 100. Both are upper estimates: they take the lead seen in
+seeds 1 to 5 as the true one, and both leads were picked out on those seeds. So "not confirmed"
+for the novelty monitor is likely even if its lead is real, and the results page will say that
+this reading does not show the lead to be absent.
+
+**Rules for the run**, so that nothing is chosen after seeing a result:
+
+- No report on seeds 6 to 10 is run until the command above has finished every stage.
+- A stage that fails is run again on the same seed. A stage that has finished is never deleted
+  or run again, and no seed is replaced or run again after any of its results are seen.
+- Every seed counts, whatever its first policy's success. No seed is left out for any reason.
+- If the run cannot finish all five seeds, nothing is called confirmed. The seeds that finished
+  are reported as descriptions.
+- If a comparison is not confirmed, no seeds are added to it. Seeds 11 and later would need a
+  new section, written before they run.
+
+**Also reported, as descriptions:** the same two comparisons at 4,000 expert steps, every other
+comparison of section 6 and of the added method on seeds 6 to 10, and every comparison on all
+ten seeds together. The result of the planned comparisons stays the one from seeds 1 to 5. The
+ten-seed numbers are marked as pooled over seeds 1 to 5 and the confirming seeds.
+
+All outcomes are results and are reported the same way.

@@ -29,8 +29,11 @@ Two known limits of resampling at both levels, worth saying next to any result:
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import combinations_with_replacement
+from math import factorial, prod
 
 import numpy as np
 from scipy.stats import norm
@@ -125,6 +128,22 @@ def paired_difference(
     boot = _bootstrap_means(per_attempt, seed, resamples, shared_attempts=shared_attempts)
     interval = _percentile_interval(per_attempt.mean(), boot)
     return Comparison(interval.estimate, interval.low, interval.high, _verdict(interval))
+
+
+def seed_draws(n_seeds: int) -> list[tuple[tuple[int, ...], float]]:
+    """Every set of `n_seeds` seeds drawn with replacement from `n_seeds`, with its probability.
+
+    A set is the sorted indices of the drawn seeds: (0, 0, 3) stands for every order in which
+    seed 0 comes up twice and seed 3 once. The probabilities sum to 1.
+    """
+    if n_seeds < 1:
+        raise ValueError("n_seeds must be at least 1")
+    orders = factorial(n_seeds)
+    draws = []
+    for chosen in combinations_with_replacement(range(n_seeds), n_seeds):
+        same_orders = prod(factorial(count) for count in Counter(chosen).values())
+        draws.append((chosen, orders / same_orders / n_seeds**n_seeds))
+    return draws
 
 
 def quartiles(values: Sequence[float]) -> dict | None:

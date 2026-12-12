@@ -147,6 +147,7 @@ uv run python scripts/make_video.py
 | `report_seed.py`, `plot_result.py` | The tables and figures of the results page |
 | `plot_walkthrough.py`, `export_viewer.py`, `make_video.py` | The walkthrough's diagrams, the viewer's data and the video |
 | `copy_records.py` | Copies the small result files from `runs/` to `records/` |
+| `confirmation_chance.py` | How often the confirming run of the protocol would confirm a lead |
 | `expert_check.py`, `look_sheet.py`, `show_attempts.py`, `time_training.py` | Checks used while building: how reliable the expert is, what each kind of look does to the picture, a video of chosen test attempts, and how long training and planning take |
 
 ## References
