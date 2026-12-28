@@ -155,7 +155,8 @@ do not need: something has to decide when to take over.
 **Terms.** A takeover is an *intervention*. Collecting expert data in the situations the policy
 itself reaches is the idea behind *DAgger* (Ross et al., 2011), and the form in which a
 supervisor decides when to step in is *HG-DAgger* (Kelly et al., 2019). The family is called
-*interactive imitation learning*.
+*interactive imitation learning*. [Prior work](prior_work.md) lists the papers closest to this
+study.
 
 ---
 

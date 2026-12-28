@@ -249,6 +249,8 @@ Limits of this added result:
 
 ## What is not established
 
+- **That any of the ideas is new.** They were published before. [Prior work](prior_work.md) says
+  where.
 - **Whether the novelty monitor is better than whole attempts.** Its mean is higher at both
   budgets and the intervals sit at the edge of zero. Five seeds do not settle it.
 - **Why random time falls below whole attempts** has not been tested either.

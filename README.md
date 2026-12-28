@@ -30,7 +30,9 @@ test attempts in unfamiliar looks.
   seeds. It is reported apart from the planned comparisons, and it relies on setting the scene
   back to the same starting condition, which a real robot cannot do exactly.
 
-The study covers one task, one monitor and one simulator, with five seeds.
+The study covers one task, one monitor and one simulator, with five seeds. Its ideas were
+published before, most closely in SAFARI (2020) and Mulligan (2026).
+[docs/prior_work.md](docs/prior_work.md) says which paper did what and what this comparison adds.
 [docs/results.md](docs/results.md) has every number, the checks on them and what is not
 established.
 
@@ -41,6 +43,7 @@ established.
 | [docs/walkthrough.md](docs/walkthrough.md) | The study explained from the ground up, for a reader new to robot learning, with diagrams drawn from the run files |
 | [docs/protocol.md](docs/protocol.md) | The question, the methods and the measures, with every later change and its reason |
 | [docs/results.md](docs/results.md) | Every number of the outcome |
+| [docs/prior_work.md](docs/prior_work.md) | Which published papers asked the same questions, and how this study differs |
 | [The video](docs/media/monitor_triggered_data.mp4) | The study in 30 seconds |
 | [The attempt viewer](#attempt-viewer) | A page that replays recorded attempts step by step |
 
