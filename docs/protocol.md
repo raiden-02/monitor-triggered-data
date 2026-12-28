@@ -287,6 +287,23 @@ rebuilt from the stored run files came out byte for byte the same, and the tests
 on the GPU is not repeatable bit for bit, so seeds 1 to 5 could not be reproduced exactly with
 either version.
 
+**Where it is run.** Seeds 1 to 5 ran on one desktop computer with an NVIDIA RTX 4080 SUPER.
+Seeds 6 to 10 run on a rented cloud computer with an NVIDIA L4 and Windows Server, with no
+screen attached. The settings and the locked package versions (`uv.lock`) are the same, and the
+code differs only by the tidying described above. A different GPU can round numbers
+differently, which is one more reason seeds 6 to 10 cannot be compared with seeds 1 to 5 number
+for number.
+
+Every stage of seeds 6 to 10 runs on that one rented computer. So both sides of each confirming
+comparison come from the same computer, and the change of computer does not favour either side.
+The ten-seed numbers mix the two computers, and the results page will say so. The time a stage
+takes is not a result and is not compared.
+
+The provider can stop the rented computer at any moment. The stage it interrupts counts as a
+failed stage and is run again from its start on the same computer, under the rules below. A
+seed that cannot be finished on that computer counts as a seed that cannot be finished. It is
+not finished on another computer.
+
 **The two confirming comparisons**, on seeds 6 to 10 alone, at 8,000 expert steps, on the main
 measure of section 6:
 
