@@ -1,7 +1,9 @@
-# Result of the full study: seeds 1 to 5
+# Results
 
-This is the full study named in [the protocol](protocol.md), section 5: five seeds, at both
-budgets. The pilot seed is not part of it.
+This page first reports the full study named in [the protocol](protocol.md), section 5: seeds 1 to
+5, at both budgets. The pilot seed is not part of it. Five more seeds were then run to test two
+leads seen in the first five. They have [their own section](#the-confirming-run-seeds-6-to-10),
+and unless a sentence names them, the numbers on this page are those of seeds 1 to 5.
 
 Words used below, all defined in the protocol: a **policy** turns camera pictures into hand
 movements. A **look** is how the scene is drawn. The **monitor** scores how unfamiliar a picture
@@ -31,7 +33,8 @@ unfamiliar looks (40 per kind).
 
 The last column of the figure is a method added after the first result. It is reported in
 [its own section](#one-method-added-after-the-first-result) and is not part of the planned
-comparisons.
+comparisons. Five new seeds later [confirmed its lead over whole
+attempts](#the-confirming-run-seeds-6-to-10).
 
 Unfamiliar test attempts passed, of 200, for seeds 1, 2, 3, 4, 5:
 
@@ -247,12 +250,116 @@ Limits of this added result:
 - It shows that whole attempts in the chosen looks help where the same number of steps from the
   firing step do not. It does not show which part of the start of an attempt matters.
 
+## The confirming run: seeds 6 to 10
+
+Two leads over whole attempts were seen in seeds 1 to 5 and rested on less than the planned
+comparisons do. "Failure monitor, from the start" was designed after part of those seeds had been
+seen. The novelty monitor's interval sat at the edge of zero. So five new seeds were run, and how
+their result would be read was fixed before any of them ran (the protocol's section "A confirming
+run, planned before it is run").
+
+**The lead of "Failure monitor, from the start" is confirmed. The lead of the novelty monitor is
+not confirmed.**
+
+![Lead over whole attempts in seeds 1 to 5 and in seeds 6 to 10](figures/confirming_run.png)
+
+Each dot is one seed. The black tick is the mean, the thick line the planned interval, and the
+thin line the interval in which all seeds share one draw of test attempts. A lead is confirmed
+when both lines of the lower row lie right of zero.
+
+Unfamiliar test attempts passed at 8,000 expert steps, of 200 per seed:
+
+| Policy | Seeds 1, 2, 3, 4, 5 | Share | Seeds 6, 7, 8, 9, 10 | Share |
+|---|---|---|---|---|
+| No new data | 106, 100, 113, 102, 103 | 52.4% | 108, 104, 108, 107, 103 | 53.0% |
+| Whole attempts | 130, 125, 132, 124, 138 | 64.9% | 134, 139, 133, 130, 123 | 65.9% |
+| Novelty monitor | 134, 138, 137, 135, 135 | 67.9% | 136, 131, 143, 134, 142 | 68.6% |
+| Failure monitor, from the start | 137, 129, 142, 137, 147 | 69.2% | 145, 144, 142, 141, 138 | 71.0% |
+
+The two confirming comparisons, on seeds 6 to 10 alone, in percentage points:
+
+| Comparison | Difference | Planned interval | Interval with shared attempts | Seeds 6, 7, 8, 9, 10 | Reading |
+|---|---|---|---|---|---|
+| From the start minus Whole attempts | +5.1 | +3.0 to +7.3 | +2.3 to +8.1 | +5.5, +2.5, +4.5, +5.5, +7.5 | confirmed |
+| Novelty monitor minus Whole attempts | +2.7 | -1.5 to +6.9 | -2.1 to +7.6 | +1.0, -4.0, +5.0, +2.0, +9.5 | not confirmed |
+
+- **From the start** is ahead of whole attempts in every new seed. With seeds 1 to 5 that makes
+  ten of ten. The new difference is not smaller than the first one (+4.3), so the first lead was
+  not a product of the seeds the method was designed on.
+- **The novelty monitor's** lead seen in seeds 1 to 5 (+3.0) was not confirmed. The new mean is
+  almost the same (+2.7), but the seeds disagree by up to 13.5 points, so five of them cannot
+  tell it from zero. This does not show that the lead is absent. The protocol gave a true lead
+  of the size seen in seeds 1 to 5 about 32 chances in 100 of being confirmed.
+- No correction was made for there being two comparisons. Each is read alone.
+
+### The other comparisons on the new seeds
+
+These are descriptions. The result of the planned comparisons stays the one from seeds 1 to 5.
+"Pooled" is seeds 1 to 10 together. It mixes the seeds that suggested the leads with the seeds
+that tested them, and it mixes two computers.
+
+| Comparison | Budget | Seeds 1 to 5 | Seeds 6 to 10 | Pooled |
+|---|---|---|---|---|
+| Failure monitor minus Whole attempts | 4,000 | +2.8 (-0.1 to +6.1) | -0.8 (-2.8 to +1.0) | +1.0 (-1.0 to +3.3) |
+| | 8,000 | +0.1 (-3.8 to +4.3) | -0.3 (-4.8 to +4.5) | -0.1 (-3.2 to +3.1) |
+| Failure monitor minus Random time | 4,000 | +5.8 (+2.7 to +9.1) | +1.1 (-0.8 to +3.1) | +3.5 (+1.3 to +6.0) |
+| | 8,000 | +3.7 (+1.3 to +6.3) | +2.6 (-0.3 to +6.3) | +3.2 (+1.1 to +5.4) |
+| Novelty monitor minus Whole attempts | 4,000 | +3.1 (+0.3 to +6.3) * | +2.6 (+1.0 to +4.2) | +2.9 (+1.3 to +4.7) |
+| | 8,000 | +3.0 (-0.1 to +5.9) | +2.7 (-1.5 to +6.9) | +2.9 (+0.2 to +5.5) * |
+| Failure monitor minus Novelty monitor | 4,000 | -0.3 (-3.1 to +2.2) | -3.4 (-5.4 to -1.7) | -1.9 (-3.7 to +0.1) |
+| | 8,000 | -2.9 (-5.7 to +0.2) | -3.0 (-5.6 to -0.7) | -3.0 (-4.9 to -1.0) |
+| From the start minus Whole attempts | 4,000 | +3.4 (+0.9 to +6.0) | +3.4 (+1.5 to +5.4) | +3.4 (+1.8 to +5.1) |
+| | 8,000 | +4.3 (+2.2 to +6.5) | +5.1 (+3.0 to +7.3) | +4.7 (+3.2 to +6.2) |
+| From the start minus Failure monitor | 4,000 | +0.6 (-2.2 to +3.6) | +4.2 (+1.6 to +6.8) | +2.4 (+0.2 to +4.7) * |
+| | 8,000 | +4.2 (+0.6 to +8.1) * | +5.4 (+1.6 to +9.0) | +4.8 (+2.2 to +7.6) |
+
+The brackets hold the planned interval. A star marks a difference whose interval with shared test
+attempts reaches zero although the planned one does not.
+
+The same differences in each new seed:
+
+| Comparison | 4,000, seeds 6, 7, 8, 9, 10 | 8,000, seeds 6, 7, 8, 9, 10 |
+|---|---|---|
+| Failure monitor minus Whole attempts | -1.5, -0.5, -3.0, +0.5, +0.5 | -3.5, -6.5, -1.5, +2.0, +8.0 |
+| Failure monitor minus Random time | +3.5, -1.0, +2.0, +2.0, -1.0 | +9.0, +1.0, -0.5, 0.0, +3.5 |
+| Novelty monitor minus Whole attempts | +3.0, +1.5, +2.5, +3.5, +2.5 | +1.0, -4.0, +5.0, +2.0, +9.5 |
+| Failure monitor minus Novelty monitor | -4.5, -2.0, -5.5, -3.0, -2.0 | -4.5, -2.5, -6.5, 0.0, -1.5 |
+| From the start minus Whole attempts | +4.5, +5.5, +3.0, +1.5, +2.5 | +5.5, +2.5, +4.5, +5.5, +7.5 |
+| From the start minus Failure monitor | +6.0, +6.0, +6.0, +1.0, +2.0 | +9.0, +9.0, +6.0, +3.5, -0.5 |
+
+What the new seeds add:
+
+1. **Failure monitor equals whole attempts, again.** The mean is within one point of zero at both
+   budgets.
+2. **The lead of the failure monitor over random time is smaller in the new seeds, and there its
+   interval includes zero** at both budgets. At 8,000 expert steps most of it comes from seed 6.
+   In seeds 1 to 5 the lead was clear, and pooled it is about 3 points with an interval above
+   zero. Whether the true lead is smaller than seeds 1 to 5 showed was not tested.
+3. **Recording the start of the chosen attempts helps, and this is firmer than before.** In the
+   new seeds both intervals lie above zero at both budgets. At 8,000 the one with shared test
+   attempts is +0.9 to +10.3, and at 4,000 it is +0.9 to +7.9.
+4. **The difference is in the surface looks again.** At 8,000 expert steps the two failure
+   monitor methods recorded about the same number of expert steps there (16,158 from the start,
+   17,082 from the firing step). From the start, the policy passed 60 of 200 surface test
+   attempts. From the firing step, it passed 10. Whole attempts passed 31.
+
+### How the confirming run was run
+
+All five seeds ran on one rented cloud computer with an NVIDIA L4, as the protocol says. The
+provider stopped that computer once, just after the last test of seed 10 had begun: the policy
+"Failure monitor, from the start" at 8,000 expert steps. A test writes its result only when it
+ends, so no part of a result existed. The test was run again from its start on the same computer.
+No other stage was interrupted or failed. No report on the new seeds was run until every stage
+had finished.
+
 ## What is not established
 
 - **That any of the ideas is new.** They were published before. [Prior work](prior_work.md) says
   where.
-- **Whether the novelty monitor is better than whole attempts.** Its mean is higher at both
-  budgets and the intervals sit at the edge of zero. Five seeds do not settle it.
+- **Whether the novelty monitor is better than whole attempts.** Its mean is about 3 points
+  higher in both sets of five seeds, and the confirming run did not confirm it.
+- **How much the failure monitor gains over random time.** It was clear in seeds 1 to 5 and
+  smaller in seeds 6 to 10.
 - **Why random time falls below whole attempts** has not been tested either.
 - **The failure threshold needs 100 attempts with known outcome** that no other method uses.
 - **One task, one monitor, one simulator.** The protocol lists the extensions that would test
@@ -269,6 +376,9 @@ uv run python scripts/report_seed.py --study-seeds 1 2 3 4 5 --budget 8000
 uv run python scripts/plot_result.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
 ```
 
-The first command takes about 19 hours on one RTX 4080 SUPER and writes about 41 GB. Every
-number on this page is printed by the two report commands or stored in the .json files they
-write.
+The first command takes about 19 hours on one RTX 4080 SUPER and writes about 41 GB. The
+confirming run is the same three steps with `--study-seeds 6 7 8 9 10`, except that its figure
+comes from `scripts/plot_confirmation.py`. The pooled numbers come from the report commands with
+all ten seeds. Every number on this page is printed by the report commands or stored in the .json
+files they write, except the chance of being confirmed, which `scripts/confirmation_chance.py`
+prints.

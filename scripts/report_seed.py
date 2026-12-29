@@ -27,7 +27,8 @@ gives the step at which the monitor fired in place of the takeover step, which i
 Writes outputs/<name>_budget<budget>.json and .png, where <name> is "pilot" for the pilot seed,
 seed<k> for one other seed, and seeds<a>-<b>-... for several. The figure shows success with its
 95 percent interval per policy, one panel for the training look and one for unfamiliar looks.
-plot_result.py draws the three figures of the results page from the .json files.
+plot_result.py and plot_confirmation.py draw the figures of the results page from the .json
+files.
 
     uv run python scripts/report_seed.py --runs records --study-seeds 1 2 3 4 5 --budget 4000
     uv run python scripts/report_seed.py --study-seeds 0 --budget 4000

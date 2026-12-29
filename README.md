@@ -14,23 +14,31 @@ It was written before any result existed.
 
 ![Successes on the unfamiliar test attempts](docs/figures/unfamiliar_success.png)
 
-Each dot is one seed, which is one full repetition of the study. Each policy ran the same 200
-test attempts in unfamiliar looks.
+Each dot is one seed, which is one full repetition of the study. The picture shows seeds 1 to 5.
+Each policy ran the same 200 test attempts in unfamiliar looks.
 
 - Data recorded after the failure monitor fired was worth the same as whole expert attempts.
 - It was worth more than data recorded at random moments, so the monitor's choice does carry
-  information.
+  information. In five further seeds this lead was smaller and not clear of zero.
 - The failure monitor put 82 percent of its expert steps into the looks the policy fails in
   most, and the policy still fails in one of them.
 - A monitor that takes over earlier, at the first unfamiliar picture, has a lead of about 3
-  points over whole attempts that is not established: the interval sits at the edge of zero.
+  points over whole attempts that is not established.
 - One method was added after the first three seeds (last column): when the failure monitor
   fires, the expert records that attempt from its first step. Its policy passed 4.3 points more
   unfamiliar test attempts than whole attempts at 8,000 expert steps, and more in all five
-  seeds. It is reported apart from the planned comparisons, and it relies on setting the scene
-  back to the same starting condition, which a real robot cannot do exactly.
+  seeds. It relies on setting the scene back to the same starting condition, which a real robot
+  cannot do exactly.
 
-The study covers one task, one monitor and one simulator, with five seeds. Its ideas were
+The last two leads were then tested on five new seeds, with the reading fixed before they ran:
+
+![Lead over whole attempts in seeds 1 to 5 and in seeds 6 to 10](docs/figures/confirming_run.png)
+
+- **Recording the chosen attempts from the start: confirmed.** 5.1 points ahead of whole
+  attempts in the new seeds (interval +3.0 to +7.3), and ahead in every one of them.
+- **The earlier monitor: not confirmed.** 2.7 points ahead (interval -1.5 to +6.9).
+
+The study covers one task, one monitor and one simulator, with ten seeds. Its ideas were
 published before, most closely in SAFARI (2020) and Mulligan (2026).
 [docs/prior_work.md](docs/prior_work.md) says which paper did what and what this comparison adds.
 [docs/results.md](docs/results.md) has every number, the checks on them and what is not
@@ -59,22 +67,28 @@ uv run pytest
 
 The tests take about five minutes. Tests that need a CUDA device are skipped on a machine
 without one. Running the study, exporting the viewer's data and rendering the video need an
-NVIDIA GPU. The study was built and run on Windows 11. The tests that need no simulator also
-run on Linux on every push.
+NVIDIA GPU. The study was built and run on Windows 11, and seeds 6 to 10 ran on Windows Server.
+The tests that need no simulator also run on Linux on every push.
 
 ## Checking the numbers without running the study
 
 [records/](records) holds the small result files of every run: whether each test attempt of
 each policy passed, the summary of each collection run, and the attempts each threshold was set
-on. The report reads them and prints every table of the results page in about a minute:
+on. The report reads them and prints the numbers of the results page. Together these commands take
+about two minutes:
 
 ```
 uv run python scripts/report_seed.py --runs records --study-seeds 1 2 3 4 5 --budget 4000
 uv run python scripts/report_seed.py --runs records --study-seeds 1 2 3 4 5 --budget 8000
+uv run python scripts/report_seed.py --runs records --study-seeds 6 7 8 9 10 --budget 4000
+uv run python scripts/report_seed.py --runs records --study-seeds 6 7 8 9 10 --budget 8000
+uv run python scripts/report_seed.py --runs records --study-seeds 1 2 3 4 5 6 7 8 9 10 --budget 4000
+uv run python scripts/report_seed.py --runs records --study-seeds 1 2 3 4 5 6 7 8 9 10 --budget 8000
 uv run python scripts/plot_result.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
+uv run python scripts/plot_confirmation.py
 ```
 
-The last command draws the three figures of the results page from what the reports wrote.
+The last two commands draw the four figures of the results page from what the reports wrote.
 
 ## Running the study
 
@@ -85,7 +99,8 @@ again, and it skips every stage whose output exists.
 uv run python scripts/run_study.py --study-seeds 1 2 3 4 5 --budgets 4000 8000
 ```
 
-This takes about 19 hours on one RTX 4080 SUPER and writes about 41 GB to `runs/`. Training on a
+This takes about 19 hours on one RTX 4080 SUPER and writes about 41 GB to `runs/`. The confirming
+run is the same command with seeds 6 to 10. Training on a
 GPU is not repeatable bit for bit, so a new run gives numbers close to the published ones, not
 the same ones. The report reads `runs/` when `--runs` is left out, and this command draws the
 figures of the walkthrough from the run files:
@@ -147,7 +162,7 @@ uv run python scripts/make_video.py
 |---|---|
 | `run_study.py` | Runs the stages below in order for some seeds and budgets |
 | `collect_base.py`, `train_policy.py`, `fit_monitor.py`, `collect_round.py`, `continue_policy.py`, `evaluate_policy.py` | The stages: expert attempts in the training look, the first policy, the monitor and its thresholds, one collection run, continued training, the test |
-| `report_seed.py`, `plot_result.py` | The tables and figures of the results page |
+| `report_seed.py`, `plot_result.py`, `plot_confirmation.py` | The tables and figures of the results page |
 | `plot_walkthrough.py`, `export_viewer.py`, `make_video.py` | The walkthrough's diagrams, the viewer's data and the video |
 | `copy_records.py` | Copies the small result files from `runs/` to `records/` |
 | `confirmation_chance.py` | How often the confirming run of the protocol would confirm a lead |

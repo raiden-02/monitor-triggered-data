@@ -114,8 +114,13 @@ first one's policies passed 59 of 200 tests in such looks, and the second one's 
 This observation has limits. The method was added after the first result, so this is not a
 planned comparison. Over all unfamiliar looks its lead over "Failure monitor" is 4.2 points at
 8,000 expert steps, and the wider of the two intervals reaches just below zero (-0.1 to +8.9). At
-4,000 no difference was measured. It comes from one task in one simulator.
-[The results page](results.md#one-method-added-after-the-first-result) gives every number.
+4,000 no difference was measured. Five new seeds showed the same pattern in looks with changed
+surfaces (60 of 200 tests against 10) and a lead of 5.4 points over all unfamiliar looks, with
+both intervals above zero (+1.6 to +9.0 and +0.9 to +10.3). It comes from one task in one
+simulator.
+The results page gives every number, for [the first five
+seeds](results.md#one-method-added-after-the-first-result) and for [the five new
+ones](results.md#the-confirming-run-seeds-6-to-10).
 
 The search was made in December 2026, after the study was designed and its five repetitions
 (seeds 1 to 5) were run. It covered papers found by web search, and some were read in their main

@@ -301,7 +301,8 @@ too well.
 The rules were written down in the protocol before any result existed. Every later change is
 listed there with its reason.
 
-In total the study trained 60 policies and ran 22,000 test attempts.
+Those five seeds trained 60 policies and ran 22,000 test attempts. Five more seeds of the same
+size came later, for a check that chapter 14 explains.
 
 **Terms.** Holding everything equal except one thing is a *controlled experiment*. The policy
 with no new data is a *baseline*. Test data the methods never saw is *held out*. Writing the
@@ -400,24 +401,48 @@ They differ in one thing: whether the recordings include the beginning.
 So choosing attempts with the monitor is worth more than a plain mix, once the chosen attempts
 are recorded whole.
 
-### 14. What the study does and does not show
+### 14. The check on new seeds
+
+Someone who throws darts at a wall and then draws the target around them always looks accurate.
+The fair test is to leave the target where it is and throw again.
+
+The added method was designed after looking at the first seeds, so those seeds could flatter it.
+The novelty monitor was planned before any seed ran, but its lead was singled out only after the
+results were seen. So five new repetitions, seeds 6 to 10, were run. What would count as "confirmed" was written down before the first of them started:
+both intervals, on the new seeds alone, must lie above zero.
+
+![Lead over whole attempts in seeds 1 to 5 and in seeds 6 to 10](figures/confirming_run.png)
+
+The long black line is whole attempts. Each dot is one seed, and the short black tick is their
+mean. The thick and the thin bar are the two intervals of chapter 10.
+
+- **Failure monitor, from the start: confirmed.** All five new dots lie right of the line. The
+  lead is 5.1 points, with an interval from +3.0 to +7.3.
+- **Novelty monitor: not confirmed.** The mean is about where it was, 2.7 points, but the dots
+  spread over both sides of the line. The interval runs from -1.5 to +6.9. That does not show the
+  lead is absent. It shows that five seeds are too few to tell.
+
+The new seeds also made one earlier finding weaker. The failure monitor's lead over random time
+was 2.6 points at 8,000 expert steps, and this time the interval includes zero (-0.3 to +6.3).
+
+### 15. What the study does and does not show
 
 It shows, for one task in simulation:
 
 - A monitor that fires when the policy is about to fail does choose useful attempts.
 - Recording only from the moment it fires wastes that choice. The data is then worth no more
   than whole attempts in a plain mix of looks.
-- Recording the chosen attempts from the beginning is worth more than the plain mix.
+- Recording the chosen attempts from the beginning is worth more than the plain mix. This held
+  again in five new seeds.
 
 It does not show:
 
 - **That this holds on a real robot.** Everything is simulated. The added method also needs the
   scene put back exactly as it was, which a simulator does for free and a real robot cannot do.
 - **That it holds for other tasks or other monitors.** There is one of each.
-- **Whether the novelty monitor beats whole attempts.** Five seeds do not settle it.
+- **Whether the novelty monitor beats whole attempts.** Its mean is higher in both sets of five
+  seeds, and the check on new seeds did not confirm it.
 - **Which part of the beginning matters.**
-- The added method was designed after three seeds had been seen. Two further seeds, not yet run
-  at that time, showed the same direction.
 
 ---
 

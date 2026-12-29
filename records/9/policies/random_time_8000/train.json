@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "updates": 10000,
+    "lr": 0.0001
+  },
+  "datasets": [
+    "base.hdf5",
+    "random_time_8000.hdf5"
+  ],
+  "dataset_versions": [
+    "base-s9",
+    "random_time_8000-s9"
+  ],
+  "policy_version": "540e6e822d0ab84e",
+  "parent_policy_version": "0d4598359871aa46",
+  "first_loss": 0.11728386878967285,
+  "final_loss": 0.08563729286193848,
+  "updates_per_second": 12.5,
+  "seconds": 798.2
+}

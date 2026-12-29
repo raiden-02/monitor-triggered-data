@@ -31,7 +31,7 @@ def local_path_in(path: Path) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--study-seeds", type=int, nargs="+", default=[PILOT_SEED, 1, 2, 3, 4, 5])
+    parser.add_argument("--study-seeds", type=int, nargs="+", default=[PILOT_SEED, *range(1, 11)])
     args = parser.parse_args()
 
     files = [
