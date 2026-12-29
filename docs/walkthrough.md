@@ -390,7 +390,8 @@ still picks the attempts. When it fires, the attempt is thrown away and the expe
 attempt again from the first step.
 
 Now the two failure monitor methods record about the same number of steps in the same looks.
-They differ in one thing: whether the recordings include the beginning.
+The difference by design is whether the recordings include the beginning. One more came with it: a
+few takeovers ended without success and stayed in the training data (chapter 15).
 
 - Against **whole attempts** it is ahead by 4.3 points at 8,000 expert steps, with an interval
   from +2.2 to +6.5, and ahead in all five seeds at both budgets.
@@ -444,6 +445,9 @@ It does not show:
 - **Whether the novelty monitor beats whole attempts.** Its mean is higher in both sets of five
   seeds, and the check on new seeds did not confirm it.
 - **Which part of the beginning matters.**
+- **That the missing beginning is the whole reason.** Over the ten seeds, 31 of 615 failure monitor
+  takeovers ended without success, and those recordings, 9 percent of the expert steps, stayed in
+  the training data. No attempt recorded from the start failed.
 
 ---
 
