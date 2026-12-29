@@ -1,7 +1,9 @@
 # Study protocol
 
-This file fixes the question, the methods and the measures before any result exists.
-Changes are listed at the bottom with their reason.
+The question was written down before any result existed. A pilot seed, left out of every reported
+number, then shaped the methods: the failure monitor, for example, was added after it. The four
+planned methods, the measures and the main comparisons were fixed before the first reported seed.
+Every change is listed at the bottom with its reason.
 
 ## 1. The situation
 

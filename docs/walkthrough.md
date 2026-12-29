@@ -298,8 +298,9 @@ repetition is a **seed**. A sixth one, the **pilot**, was used to make design de
 left out of every reported number, because decisions made while looking at data fit that data
 too well.
 
-The rules were written down in the protocol before any result existed. Every later change is
-listed there with its reason.
+The question was written down in the protocol before any result existed. The pilot then shaped the
+methods, and the rules were fixed before the first of the five seeds. Every change is listed there
+with its reason.
 
 Those five seeds trained 60 policies and ran 22,000 test attempts. Five more seeds of the same
 size came later, for a check that chapter 14 explains.
@@ -407,7 +408,7 @@ Someone who throws darts at a wall and then draws the target around them always 
 The fair test is to leave the target where it is and throw again.
 
 The added method was designed after looking at the first seeds, so those seeds could flatter it.
-The novelty monitor was planned before any seed ran, but its lead was singled out only after the
+The novelty monitor was planned before seed 1 ran, but its lead was singled out only after the
 results were seen. So five new repetitions, seeds 6 to 10, were run. What would count as "confirmed" was written down before the first of them started:
 both intervals, on the new seeds alone, must lie above zero.
 

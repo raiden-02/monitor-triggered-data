@@ -8,7 +8,8 @@ recorded at other times?**
 
 Four ways of collecting expert data are compared at an equal number of expert steps, on a
 simulated Franka Panda arm in MuJoCo. The full design is in [docs/protocol.md](docs/protocol.md).
-It was written before any result existed.
+The question was written down before any result existed. A pilot seed, left out of every reported
+number, then shaped the methods, and they were fixed before the first reported seed.
 
 ## Result
 

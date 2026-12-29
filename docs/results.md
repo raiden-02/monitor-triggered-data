@@ -361,6 +361,12 @@ had finished.
 - **How much the failure monitor gains over random time.** It was clear in seeds 1 to 5 and
   smaller in seeds 6 to 10.
 - **Why random time falls below whole attempts** has not been tested either.
+- **Why the failure monitor does worse than "Failure monitor, from the start".** The missing start
+  of the attempts is one possible reason. Failed takeovers are another. At 8,000 expert steps over the
+  ten seeds, 31 of 615 failure monitor takeovers ended without success. Their recordings, 6,929 of
+  80,000 expert steps, stayed in the training data. For random time it was 38 of 731 takeovers and
+  9,569 steps. No attempt recorded from the start failed. A run without the failed recordings would
+  be needed to tell the two reasons apart.
 - **The failure threshold needs 100 attempts with known outcome** that no other method uses.
 - **One task, one monitor, one simulator.** The protocol lists the extensions that would test
   each of these.
