@@ -1,5 +1,8 @@
 # Results
 
+> **This study is still in progress.** A new ten-seed run with updated settings and fresh tests is
+> under way. Its results will replace the ones on this page, so treat these as provisional.
+
 This page first reports the full study named in [the protocol](protocol.md), section 5: seeds 1 to
 5, at both budgets. The pilot seed is not part of it. Five more seeds were then run to test two
 leads seen in the first five. They have [their own section](#the-confirming-run-seeds-6-to-10),

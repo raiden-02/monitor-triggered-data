@@ -11,6 +11,9 @@ simulated Franka Panda arm in MuJoCo. The full design is in [docs/protocol.md](d
 The question was written down before any result existed. A pilot seed, left out of every reported
 number, then shaped the methods, and they were fixed before the first reported seed.
 
+> **This study is still in progress.** A new ten-seed run with updated settings and fresh tests is
+> under way. Its results will replace the ones below, so treat these as provisional.
+
 ## Result
 
 ![Successes on the unfamiliar test attempts](docs/figures/unfamiliar_success.png)
